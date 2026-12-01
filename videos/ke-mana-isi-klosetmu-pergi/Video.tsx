@@ -237,19 +237,21 @@ const Dunia: React.FC<{start: number}> = ({start}) => (
       <Obj pos={[3.23, 1.82, -1.1]} color={PAL.krem2} outline={0.05}>
         <boxGeometry args={[2.1, 0.12, 0.1]} />
       </Obj>
-      {/* pipa turun dari atap ke tanah */}
-      <Obj pos={[0.2, 2.0, 4.3]} color={PAL.krem2} outline={0}>
-        <cylinderGeometry args={[0.3, 0.3, 2.3, 10]} />
+      {/* pipa turun dari atap ke tanah: di sudut depan rumah, jangan di tengah frame */}
+      <Obj pos={[1.74, 2.05, 1.72]} color={PAL.krem2} outline={0.05}>
+        <cylinderGeometry args={[0.1, 0.1, 2.2, 8]} />
       </Obj>
-      <Obj pos={[0.2, 3.05, 4.3]} rot={[Math.PI / 2, 0, 0]} color={PAL.krem2} outline={0.12}>
-        <torusGeometry args={[0.31, 0.09, 6, 12]} />
+      <Obj pos={[1.74, 3.12, 1.72]} rot={[Math.PI / 2, 0, 0]} color={PAL.krem2} outline={0.12}>
+        <torusGeometry args={[0.16, 0.05, 6, 10]} />
       </Obj>
     </Pop3>
     {/* pipa dari kloset/rumah menuju tangki, terlihat di potongan tanah */}
     <Pop3 start={start + 0.5}>
-      <Tube a={[1.15, 1.02, 1.55]} b={[-1.4, 1.02, 3.85]} r={0.19} color={PAL.teal} outline={0.05} />
-      <Obj pos={[1.15, 1.02, 1.55]} color={PAL.sun} outline={0} shadow={false}>
-        <cylinderGeometry args={[0.24, 0.24, 0.14, 10]} />
+      {/* pipa masuk dari rumah: menempel di dinding belakang tangki, turun ke permukaan air.
+          Jangan dibentangkan melintasi ruang tangki — terlihat seperti balok melayang. */}
+      <Tube a={[-1.15, 0.86, 2.86]} b={[-1.15, -0.22, 2.86]} r={0.16} color={PAL.teal} outline={0.05} />
+      <Obj pos={[-1.15, 0.9, 2.86]} color={PAL.sun} outline={0} shadow={false}>
+        <cylinderGeometry args={[0.22, 0.22, 0.1, 10]} />
       </Obj>
     </Pop3>
   </>
@@ -266,16 +268,16 @@ const Tangki: React.FC<{start: number; tLumpur: number; tBak: number; tKerak: nu
   return (
     <group position={[jit, 0, 0]}>
       <Pop3 start={start}>
-        <Obj pos={[0, -2.16, 4.3]} color={PAL.krem2} outline={0.018}>
+        <Obj pos={[0, -2.16, 4.3]} color={PAL.krem2} outline={0.032}>
           <boxGeometry args={[5.0, 0.34, 3.5]} />
         </Obj>
-        <Obj pos={[-2.3, -0.65, 4.3]} color={PAL.krem2} outline={0.018}>
+        <Obj pos={[-2.3, -0.65, 4.3]} color={PAL.krem2} outline={0.032}>
           <boxGeometry args={[0.44, 3.0, 3.5]} />
         </Obj>
-        <Obj pos={[2.3, -0.65, 4.3]} color={PAL.krem2} outline={0.018}>
+        <Obj pos={[2.3, -0.65, 4.3]} color={PAL.krem2} outline={0.032}>
           <boxGeometry args={[0.44, 3.0, 3.5]} />
         </Obj>
-        <Obj pos={[0, -0.65, 2.7]} color={PAL.krem2} outline={0.018}>
+        <Obj pos={[0, -0.65, 2.7]} color={PAL.krem2} outline={0.032}>
           <boxGeometry args={[5.0, 3.0, 0.4]} />
         </Obj>
         {/* sambungan cor pada dinding kanan */}
@@ -312,10 +314,10 @@ const Tangki: React.FC<{start: number; tLumpur: number; tBak: number; tKerak: nu
           );
         })}
         {/* pipa udara */}
-        <Obj pos={[1.7, 1.75, 3.3]} color={PAL.krem2} outline={0.06}>
+        <Obj pos={[2.62, 1.75, 5.5]} color={PAL.krem2} outline={0.06}>
           <cylinderGeometry args={[0.13, 0.13, 1.5, 8]} />
         </Obj>
-        <Obj pos={[1.7, 2.52, 3.3]} color={PAL.koral} outline={0.1}>
+        <Obj pos={[2.62, 2.52, 5.5]} color={PAL.koral} outline={0.1}>
           <cylinderGeometry args={[0.22, 0.22, 0.08, 8]} />
         </Obj>
       </Pop3>
@@ -535,18 +537,19 @@ const Sedot: React.FC<{tIn: number}> = ({tIn}) => {
   const t = useSec();
   const down = useTween(tIn, 0.9, ease.out);
   if (down <= 0.001) return null;
-  const yTop = 4.8;
+  // Ujung atas di luar frame, jadi selang terlihat turun dari atas, bukan seperti tiang berdiri.
+  const yTop = 7.5;
   const yBot = lerp(2.4, -1.2, down);
   return (
     <group>
-      <Tube a={[-0.7, yTop, 4.3]} b={[-0.7, yBot, 4.3]} r={0.3} color={PAL.krem2} outline={0.07} />
-      <Obj pos={[-0.7, yBot + 0.05, 4.3]} color={PAL.ink} outline={0} shadow={false}>
+      <Tube a={[-1.5, yTop, 4.6]} b={[-1.5, yBot, 4.6]} r={0.16} color={PAL.krem2} outline={0.06} />
+      <Obj pos={[-1.5, yBot + 0.05, 4.6]} color={PAL.ink} outline={0} shadow={false}>
         <cylinderGeometry args={[0.36, 0.36, 0.18, 10]} />
       </Obj>
       {Array.from({length: 4}).map((_, i) => {
         const u = (t * 0.7 + i * 0.25) % 1;
         return (
-          <mesh key={i} position={[-0.7, lerp(yBot + 0.1, yTop - 0.4, u), 4.3]} scale={0.17}>
+          <mesh key={i} position={[-1.5, lerp(yBot + 0.1, yTop - 0.4, u), 4.6]} scale={0.14}>
             <icosahedronGeometry args={[1, 0]} />
             <Mat color={PAL.pink} />
           </mesh>
@@ -583,24 +586,26 @@ const Video: React.FC = () => {
     {t: sHook + 0.2, p: [40.2, 1.7, 9.4], l: [40, 1.15, 0]},
     {t: sNih - 0.45, p: [40.1, 1.7, 9.2], l: [40, 1.15, 0]},
     {t: sNih - 0.02, p: [40.1, 1.7, 9.2], l: [40, 1.15, 0]},
-    {t: sNih, p: [0.8, 2.2, 21.0], l: [0.5, 0.35, 0]},
-    {t: sTank + 0.3, p: [0.5, 0.7, 15.4], l: [-0.1, -0.75, 0]},
-    {t: sDasar + 0.4, p: [-1.4, 0.2, 14.6], l: [0, -1.0, 0]},
-    {t: sBak + 0.4, p: [1.5, 0.3, 14.2], l: [0, -1.1, 0]},
-    {t: sKerak + 0.4, p: [-1.1, 1.0, 14.6], l: [0, -0.7, 0]},
-    {t: sCair + 0.1, p: [1.3, 0.2, 14.0], l: [0.1, -0.9, 0]},
-    {t: sResap - 0.35, p: [1.4, 0.6, 16.0], l: [1.6, -1.2, 0]},
-    {t: sBidang + 0.3, p: [3.2, 0.0, 14.6], l: [4.6, -1.9, 0]},
-    {t: sSyarat + 0.1, p: [2.4, 0.6, 15.0], l: [2.4, -1.1, 0]},
-    {t: sKedap + 0.4, p: [0.2, 0.4, 15.0], l: [0, -0.8, 0]},
-    {t: sJarak - 0.25, p: [6.2, 0.9, 16.8], l: [6.2, -0.4, 0]},
-    {t: sJarak + 1.4, p: [6.2, 0.9, 16.8], l: [6.2, -0.4, 0]},
-    {t: sTahun - 0.3, p: [1.0, 1.4, 16.4], l: [0.4, -0.5, 0]},
-    {t: sSedot + 0.3, p: [0.6, 1.0, 14.4], l: [0.2, -0.7, 0]},
-    {t: sKalau - 0.15, p: [1.6, 1.6, 17.0], l: [1.4, -0.5, 0]},
-    {t: sPenuh + 0.5, p: [2.6, 1.2, 16.0], l: [2.6, -0.9, 0]},
-    {t: sBakteri - 0.3, p: [7.4, 1.2, 14.0], l: [7.6, -0.3, 0]},
-    {t: sBakteri + 1.4, p: [7.6, 0.8, 12.0], l: [7.6, -0.6, 0]},
+    {t: sNih, p: [0.8, 2.2, 22.0], l: [0.5, 0.3, 0]},
+    // Semua bidikan bawah tanah mundur cukup jauh supaya seluruh tangki (5 m x 3,5 m)
+    // masuk frame: kalau terlalu dekat, kamera ada di dalam mulut tangki dan dindingnya hilang.
+    {t: sTank + 0.3, p: [0.0, 2.2, 20.5], l: [0.0, -0.35, 0]},
+    {t: sDasar + 0.4, p: [-0.7, 2.0, 19.0], l: [0.0, -0.6, 0]},
+    {t: sBak + 0.4, p: [0.5, 2.0, 19.0], l: [0.1, -0.7, 0]},
+    {t: sKerak + 0.4, p: [-0.6, 2.5, 19.4], l: [0.0, -0.25, 0]},
+    {t: sCair + 0.1, p: [0.6, 2.0, 19.0], l: [0.1, -0.6, 0]},
+    {t: sResap - 0.35, p: [2.0, 2.4, 20.0], l: [2.2, -0.7, 0]},
+    {t: sBidang + 0.3, p: [4.0, 2.2, 19.4], l: [4.6, -1.1, 0]},
+    {t: sSyarat + 0.1, p: [2.8, 2.4, 20.0], l: [3.2, -0.7, 0]},
+    {t: sKedap + 0.4, p: [0.3, 2.2, 19.2], l: [0.0, -0.45, 0]},
+    {t: sJarak - 0.25, p: [6.4, 2.6, 21.4], l: [6.2, -0.15, 0]},
+    {t: sJarak + 1.4, p: [6.4, 2.6, 21.4], l: [6.2, -0.15, 0]},
+    {t: sTahun - 0.3, p: [1.1, 2.5, 20.2], l: [0.5, -0.25, 0]},
+    {t: sSedot + 0.3, p: [0.5, 2.3, 18.2], l: [0.2, -0.4, 0]},
+    {t: sKalau - 0.15, p: [1.5, 2.5, 20.6], l: [1.3, -0.3, 0]},
+    {t: sPenuh + 0.5, p: [0.5, 2.5, 20.6], l: [0.5, -0.45, 0]},
+    {t: sBakteri - 0.3, p: [7.4, 2.4, 18.0], l: [7.6, -0.5, 0]},
+    {t: sBakteri + 1.4, p: [7.6, 1.8, 15.2], l: [7.6, -0.7, 0]},
   ];
 
   const sh = useShake(sTank, 0.45, 0.4);

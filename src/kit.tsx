@@ -427,6 +427,12 @@ export const Subtitles: React.FC<SubtitleOptions> = ({
   const pop = spring({frame: since, fps, config: {damping: 15, stiffness: 200}});
   const boxed = bg !== "none";
   const pos: React.CSSProperties = bottom != null ? {bottom} : {top};
+  // Perkecil huruf kalau kelompok kata ini kepanjangan, supaya subtitle tidak pernah
+  // melewati tepi layar (dulu kalimat panjang terpotong di kanan).
+  const inner = maxWidth - (boxed ? 68 : 0);
+  const need = (sz: number) => c.reduce((n, w) => n + w.text.length * 0.56 * sz, 0) + (c.length - 1) * sz * 0.3;
+  let fs = size;
+  while (fs > 26 && need(fs) > inner) fs -= 2;
   return (
     <div style={{position: "absolute", left: 0, right: 0, display: "flex", justifyContent: "center", ...pos}}>
       <div
@@ -439,7 +445,7 @@ export const Subtitles: React.FC<SubtitleOptions> = ({
           padding: boxed ? "18px 34px" : "0",
           borderRadius: radius,
           fontFamily: FONT,
-          fontSize: size,
+          fontSize: fs,
           fontWeight: weight,
           lineHeight: 1.15,
           color,
@@ -453,8 +459,10 @@ export const Subtitles: React.FC<SubtitleOptions> = ({
               style={{
                 display: "inline-block",
                 color: on ? accent : color,
-                transform: `scale(${on ? 1.08 : 1})`,
-                marginRight: i < c.length - 1 ? 14 : 0,
+                // Jangan pakai scale: kata yang membesar memakan jarak antar kata sampai
+                // terlihat menempel ("perginyaisi"). Naik-turun sedikit saja sudah cukup.
+                transform: `translateY(${on ? -fs * 0.05 : 0}px)`,
+                marginRight: i < c.length - 1 ? fs * 0.3 : 0,
               }}
             >
               {w.text}
