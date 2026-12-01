@@ -21,7 +21,7 @@ Rendering berjalan di GitHub Actions dan **dijalankan manual**: upload file ke r
 ## Pasang sekali saja
 
 1. Buat repo GitHub baru (private boleh), atau pakai repo lama dan ganti isinya.
-2. Upload semua isi folder ini ke repo (Add file > Upload files). Pastikan folder `.github` ikut terupload. Kalau tidak muncul (folder berawalan titik sering tersembunyi), buat manual: Add file > Create new file, ketik nama `.github/workflows/render.yml`, lalu tempel isi dari `render-workflow-salin.yml`. Lakukan hal yang sama untuk `.github/workflows/stt.yml` dengan isi `stt-workflow-salin.yml`.
+2. Upload semua isi folder ini ke repo (Add file > Upload files). Pastikan folder `.github` ikut terupload — di dalamnya sudah ada dua workflow: `render.yml` dan `stt.yml`. Kalau foldernya tidak ikut terupload (folder berawalan titik sering tersembunyi), buat manual: Add file > Create new file, ketik nama `.github/workflows/render.yml` lalu tempel isi `render-workflow-salin.yml`, dan lakukan hal yang sama untuk `.github/workflows/stt.yml` dengan isi `stt-workflow-salin.yml`.
 3. Uji coba: buka tab **Actions** > **Render video** > **Run workflow**, isi `contoh-gelitik`, lalu Run workflow. Contoh ini belum punya `stt.json`, jadi waktunya memakai perkiraan (itu normal, hanya untuk uji).
 4. Klik run itu, scroll ke **Artifacts** paling bawah, download `video-contoh-gelitik-<nomor>`. Di dalam zip-nya ada file mp4. Artifact dihapus otomatis setelah 1 hari, jadi download hari itu juga.
 

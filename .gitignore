@@ -10,6 +10,7 @@ out/
 public/voiceover.mp3
 public/naskah.txt
 public/stt.json
+public/music.mp3
 
 # Sisa Python
 __pycache__/

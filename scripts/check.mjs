@@ -71,7 +71,16 @@ export function validateProject(root, slug) {
   if (/<svg\b/.test(src)) warn("Video.tsx memakai <svg>. Video ini seharusnya full 3D: bentuk digambar dengan mesh, bukan SVG 2D.");
   const meshCount = (src.match(/<mesh\b/g) || []).length;
   if (meshCount > 60) warn(`Ada ${meshCount} tag <mesh> di Video.tsx (batas anjuran sekitar 60 per adegan). Render tanpa GPU bisa sangat lambat.`);
-  if (/<Audio\b/.test(src)) err("Video.tsx tidak boleh memakai <Audio>: suara dipasang otomatis oleh mesin.");
+  if (/<Audio\b/.test(src)) err("Video.tsx tidak boleh memakai <Audio>: pakai <Sfx> dari kit untuk efek suara (musik latar dipasang mesin).");
+  // ---- efek suara: nama kind harus salah satu yang ada di public/sfx/
+  const SFX_KINDS = ["pop", "whoosh", "tick", "impact", "riser"];
+  for (const m of src.matchAll(/<Sfx\b[^>]*?\bkind\s*=\s*["']([^"']*)["']/g)) {
+    if (!SFX_KINDS.includes(m[1]))
+      err(
+        `Video.tsx baris ${lineOf(src, m.index)}: <Sfx kind="${m[1]}"> tidak dikenal. ` +
+          `Pilihan: ${SFX_KINDS.join(", ")}. (File ${m[1]}.wav tidak ada di public/sfx/, render akan gagal.)`
+      );
+  }
   if (/Math\.random\s*\(/.test(src)) err("Video.tsx memakai Math.random(): hasil render jadi tidak stabil. Pakai random(\"seed\") dari remotion.");
   if (/\b(?:src|href)\s*=\s*["']https?:/.test(src) || /url\(\s*["']?https?:/.test(src))
     warn("Video.tsx tampaknya memuat file dari internet (http). Render bisa gagal. Gambar sebaiknya digambar sendiri dengan SVG.");
@@ -129,6 +138,10 @@ export function validateProject(root, slug) {
   } else {
     warn("stt.json tidak ada: subtitle dan pemicu waktu memakai perkiraan dan bisa meleset beberapa detik.");
   }
+
+  // ---- musik latar (opsional)
+  if (fs.existsSync(path.join(dir, "music.mp3"))) info.push("Musik latar: ada (volume diatur mesin, jauh di bawah suara).");
+
   return {errors, warnings, info};
 }
 
