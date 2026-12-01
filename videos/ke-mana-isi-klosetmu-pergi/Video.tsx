@@ -64,8 +64,20 @@ const Sticker: React.FC<{from: number; to: number; top: number; text: string; bg
 );
 
 const Sumber: React.FC = () => (
-  <div style={{position: "absolute", top: 1310, left: 0, width: W, textAlign: "center", fontFamily: FONT, fontSize: 34, fontWeight: 700, color: PAL.ink, opacity: 0.68}}>
-    Sumber angka: SNI 2398:2017
+  <div style={{position: "absolute", top: 1300, left: 0, width: W, display: "flex", justifyContent: "center"}}>
+    <div
+      style={{
+        fontFamily: FONT,
+        fontSize: 32,
+        fontWeight: 700,
+        color: PAL.ink,
+        background: "rgba(247,241,226,0.88)",
+        padding: "6px 20px",
+        borderRadius: 999,
+      }}
+    >
+      Sumber angka: SNI 2398:2017
+    </div>
   </div>
 );
 
@@ -539,17 +551,18 @@ const Sedot: React.FC<{tIn: number}> = ({tIn}) => {
   if (down <= 0.001) return null;
   // Ujung atas di luar frame, jadi selang terlihat turun dari atas, bukan seperti tiang berdiri.
   const yTop = 7.5;
-  const yBot = lerp(2.4, -1.2, down);
+  // Ujung bawah harus menyentuh lapisan lumpur (y -1,93), bukan berhenti di tengah air.
+  const yBot = lerp(2.4, -1.8, down);
   return (
     <group>
-      <Tube a={[-1.5, yTop, 4.6]} b={[-1.5, yBot, 4.6]} r={0.16} color={PAL.krem2} outline={0.06} />
-      <Obj pos={[-1.5, yBot + 0.05, 4.6]} color={PAL.ink} outline={0} shadow={false}>
+      <Tube a={[-0.2, yTop, 5.15]} b={[-0.2, yBot, 5.15]} r={0.19} color={PAL.krem2} outline={0.06} />
+      <Obj pos={[-0.2, yBot + 0.05, 5.15]} color={PAL.ink} outline={0} shadow={false}>
         <cylinderGeometry args={[0.36, 0.36, 0.18, 10]} />
       </Obj>
       {Array.from({length: 4}).map((_, i) => {
         const u = (t * 0.7 + i * 0.25) % 1;
         return (
-          <mesh key={i} position={[-1.5, lerp(yBot + 0.1, yTop - 0.4, u), 4.6]} scale={0.14}>
+          <mesh key={i} position={[-0.2, lerp(yBot + 0.1, yTop - 0.4, u), 5.15]} scale={0.14}>
             <icosahedronGeometry args={[1, 0]} />
             <Mat color={PAL.pink} />
           </mesh>
@@ -594,14 +607,20 @@ const Video: React.FC = () => {
     {t: sBak + 0.4, p: [0.5, 2.0, 19.0], l: [0.1, -0.7, 0]},
     {t: sKerak + 0.4, p: [-0.6, 2.5, 19.4], l: [0.0, -0.25, 0]},
     {t: sCair + 0.1, p: [0.6, 2.0, 19.0], l: [0.1, -0.6, 0]},
-    {t: sResap - 0.35, p: [2.0, 2.4, 20.0], l: [2.2, -0.7, 0]},
-    {t: sBidang + 0.3, p: [4.0, 2.2, 19.4], l: [4.6, -1.1, 0]},
-    {t: sSyarat + 0.1, p: [2.8, 2.4, 20.0], l: [3.2, -0.7, 0]},
+    // Bidikan resapan lebih dekat: pipa keluar + bidang resapan harus jadi pusat gambar,
+    // bukan bercak kecil di pojok bawah. Tetap di atas garis tanah supaya lapisan tanah terbaca.
+    // Dinaikkan sedikit: dari dekat garis tanah, dinding tanah yang rata menutup
+    // separuh layar. Dari atas, bidang resapan terbaca sebagai kotak berisi kerikil.
+    {t: sResap - 0.35, p: [3.4, 3.0, 17.4], l: [4.5, -2.3, 0]},
+    {t: sBidang + 0.3, p: [4.0, 3.0, 16.8], l: [4.9, -2.5, 0]},
+    {t: sSyarat + 0.1, p: [3.4, 2.8, 18.0], l: [3.9, -1.2, 0]},
     {t: sKedap + 0.4, p: [0.3, 2.2, 19.2], l: [0.0, -0.45, 0]},
-    {t: sJarak - 0.25, p: [6.4, 2.6, 21.4], l: [6.2, -0.15, 0]},
-    {t: sJarak + 1.4, p: [6.4, 2.6, 21.4], l: [6.2, -0.15, 0]},
+    // Jarak 10 meter: kamera dinaikkan & dimundurkan supaya resapan dan sumur masuk
+    // satu frame, jadi garis ukur benar-benar mengukur jarak keduanya.
+    {t: sJarak - 0.25, p: [4.6, 4.2, 26.5], l: [5.6, 0.1, 0]},
+    {t: sJarak + 1.4, p: [4.6, 4.2, 26.5], l: [5.6, 0.1, 0]},
     {t: sTahun - 0.3, p: [1.1, 2.5, 20.2], l: [0.5, -0.25, 0]},
-    {t: sSedot + 0.3, p: [0.5, 2.3, 18.2], l: [0.2, -0.4, 0]},
+    {t: sSedot + 0.3, p: [0.9, 2.0, 15.6], l: [0.1, -1.1, 0]},
     {t: sKalau - 0.15, p: [1.5, 2.5, 20.6], l: [1.3, -0.3, 0]},
     {t: sPenuh + 0.5, p: [0.5, 2.5, 20.6], l: [0.5, -0.45, 0]},
     {t: sBakteri - 0.3, p: [7.4, 2.4, 18.0], l: [7.6, -0.5, 0]},
@@ -689,7 +708,9 @@ const Video: React.FC = () => {
       <Sticker from={sBidang} to={sSyarat - 0.1} top={300} text="BIDANG RESAPAN" bg={PAL.teal} />
       <Sticker from={sKedap} to={sJarak - 0.2} top={300} text="WAJIB KEDAP" bg={PAL.pink} />
       <Show from={sJarak} to={sJarak + 5.2} fade={0.2}>
-        <Callout x={858} y={532} tx={720} ty={408} text="10 meter" at={sJarak} bg={PAL.sun} size={52} />
+        {/* Titik penunjuknya harus menempel di garis ukur (bukan di langit kosong),
+            labelnya melayang di atas garis itu. */}
+        <Callout x={618} y={800} tx={714} ty={700} text="10 meter" at={sJarak} bg={PAL.sun} size={52} />
       </Show>
       <Show from={sJarak} to={sTahun - 0.15} fade={0.2}>
         <Sumber />
