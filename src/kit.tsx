@@ -5,6 +5,7 @@ import React from "react";
 import {AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 import {ThreeCanvas} from "@remotion/three";
 import {useThree} from "@react-three/fiber";
+import * as THREE from "three";
 import {loadFont} from "@remotion/google-fonts/Poppins";
 import {locatePhrase} from "./engine/timing.mjs";
 import {FPS, H, W} from "./engine/config";
@@ -156,24 +157,97 @@ export const Pop: React.FC<{
 type V3 = [number, number, number];
 
 /** Material datar: warna solid + flatShading (tampilan low-poly). Pakai untuk SEMUA benda 3D. */
-export const Mat: React.FC<{color: string; opacity?: number}> = ({color, opacity = 1}) => (
-  <meshStandardMaterial color={color} flatShading roughness={1} metalness={0} transparent={opacity < 1} opacity={opacity} />
+export const Mat: React.FC<{color: string; opacity?: number; rough?: number}> = ({color, opacity = 1, rough = 0.85}) => (
+  <meshStandardMaterial color={color} flatShading roughness={rough} metalness={0} transparent={opacity < 1} opacity={opacity} />
 );
 
 /**
- * Panggung 3D: latar solid, satu cahaya ambient + satu directional, kanvas 1080x1920.
+ * Benda 3D bergaya ilustrasi: mesh + garis tepi ink + bayangan.
+ * `outline` = tebal garis sebagai pecahan ukuran benda (0 = tanpa garis, bawaan 0.04).
+ * Pakai untuk benda utama (tangki, rumah, kloset, pipa, sumur). Butiran kecil seperti bakteri,
+ * kerikil, dan tetesan cukup <mesh> + <Mat> supaya jumlah mesh tetap wajar.
+ */
+export const Obj: React.FC<{
+  pos?: V3;
+  rot?: V3;
+  scale?: number | V3;
+  color: string;
+  opacity?: number;
+  outline?: number;
+  shadow?: boolean;
+  children?: React.ReactNode;
+}> = ({pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, color, opacity = 1, outline = 0.04, shadow = true, children}) => (
+  <group position={pos} rotation={rot} scale={scale}>
+    <mesh castShadow={shadow} receiveShadow={shadow}>
+      {children}
+      <Mat color={color} opacity={opacity} />
+    </mesh>
+    {outline > 0 && opacity >= 0.99 ? (
+      <mesh scale={1 + outline}>
+        {children}
+        <meshBasicMaterial color={PAL.ink} side={THREE.BackSide} />
+      </mesh>
+    ) : null}
+  </group>
+);
+
+// Bayangan: shadow map diaktifkan langsung di renderer (tanpa prop, supaya aman di semua versi).
+const GLSetup: React.FC = () => {
+  const {gl} = useThree();
+  React.useLayoutEffect(() => {
+    const g = gl as any;
+    g.shadowMap.enabled = true;
+    g.shadowMap.type = THREE.PCFSoftShadowMap;
+  }, [gl]);
+  return null;
+};
+
+// Lampu utama: satu cahaya directional yang membuang bayangan, dengan cakupan kamera bayangan.
+const KeyLight: React.FC = () => {
+  const ref = React.useRef<any>(null);
+  React.useLayoutEffect(() => {
+    const l = ref.current;
+    if (!l) return;
+    l.castShadow = true;
+    l.shadow.mapSize.set(1024, 1024);
+    l.shadow.bias = -0.0009;
+    const c = l.shadow.camera;
+    c.left = -14;
+    c.right = 14;
+    c.top = 14;
+    c.bottom = -14;
+    c.near = 0.5;
+    c.far = 45;
+    c.updateProjectionMatrix();
+  }, []);
+  return <directionalLight ref={ref} position={[6, 10, 8]} intensity={2.0} color={PAL.krem} />;
+};
+
+/**
+ * Panggung 3D: latar solid, cahaya tiga arah (utama + isi + tepi) dengan bayangan, kanvas 1080x1920.
  * Taruh <Rig> dan semua benda 3D sebagai anak. Teks HTML (Show, Pop, div) dipasang SETELAH <Scene3D>, bukan di dalamnya.
+ * `flat` mematikan bayangan dan kembali ke satu lampu datar (untuk video lama).
  */
 export const Scene3D: React.FC<{
   bg: string;
   fov?: number;
   camera?: V3;
+  flat?: boolean;
   children?: React.ReactNode;
-}> = ({bg, fov = 40, camera = [0, 1.2, 12], children}) => (
+}> = ({bg, fov = 40, camera = [0, 1.2, 12], flat = false, children}) => (
   <AbsoluteFill style={{background: bg}}>
     <ThreeCanvas width={W} height={H} camera={{fov, position: camera}}>
-      <ambientLight intensity={0.9} />
-      <directionalLight position={[4, 8, 6]} intensity={1.4} />
+      {!flat && <GLSetup />}
+      <ambientLight intensity={flat ? 0.9 : 0.5} color={PAL.krem} />
+      {flat ? (
+        <directionalLight position={[4, 8, 6]} intensity={1.4} />
+      ) : (
+        <>
+          <KeyLight />
+          <directionalLight position={[-8, 4, 7]} intensity={0.45} color={PAL.teal} />
+          <directionalLight position={[-4, 8, -9]} intensity={0.8} color={PAL.sun} />
+        </>
+      )}
       {children}
     </ThreeCanvas>
   </AbsoluteFill>

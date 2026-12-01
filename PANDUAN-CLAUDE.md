@@ -2,7 +2,7 @@
 
 Upload file ini di awal chat. **Satu chat = satu video.**
 
-Semua video Nyasar Lab adalah **3D low-poly**: bentuk sederhana, warna solid dari palet channel, `flatShading`, kamera yang bergerak di ruang 3D. **Tidak ada diagram 2D, SVG, atau flat design** sebagai visual utama. Teks dan subtitle tetap HTML yang ditumpuk di atas kanvas 3D.
+Semua video Nyasar Lab adalah **3D low-poly bergaya ilustrasi**: bentuk sederhana, warna solid dari palet channel, `flatShading`, **garis tepi ink** di benda utama (lewat `<Obj>`), dan cahaya tiga arah + bayangan yang dipasang otomatis oleh `<Scene3D>`. Kamera bergerak di ruang 3D. **Tidak ada diagram 2D, SVG, atau flat design** sebagai visual utama. Teks dan subtitle tetap HTML yang ditumpuk di atas kanvas 3D.
 
 Kamu **tidak mengisi template**. Kamu merancang adegan 3D-nya lalu menulis kodenya. Dua lapis aturan:
 
@@ -97,13 +97,13 @@ Ketentuan:
 
 - Satu video memakai **4 sampai 6 warna** dari tabel itu.
 - **Latar**: `ink` (paling kontras untuk benda berwarna), `krem`, atau satu warna solid berani (`teal` atau `koral`). Ganti-ganti latar antar video adalah salah satu cara membuat variasi. Latar diberikan lewat `bg` di `<Scene3D>`.
-- **Material**: selalu `<Mat color={PAL.xxx} />` dari kit (warna solid + `flatShading`). Jangan memakai tekstur, gradien, `map`, atau bayangan. Transparansi boleh sedikit (`<Mat color opacity={0.5}/>`), misalnya untuk "bayangan" atau hantu sebuah benda.
+- **Benda**: bungkus benda utama dengan `<Obj color={PAL.xxx}><boxGeometry …/></Obj>` — komponen ini menambahkan garis tepi ink dan bayangan. Butiran kecil (bakteri, kerikil, tetesan) cukup `<mesh>` + `<Mat>`. `<Mat color opacity?>` tetap dipakai untuk material datar; jangan memakai tekstur, gradien, atau `map`. Transparansi boleh sedikit (`<Mat color opacity={0.5}/>`), misalnya untuk air atau kaca.
 - **Bentuk**: sederhana dan berfaset kasar (low-poly), sudut dan sisi terlihat jelas. Lihat daftar geometri di "Resep 3D".
 - **Font**: selalu `FONT` bawaan (Poppins), judul weight 800. Jangan memuat font lain.
 - **Teks**: HTML di atas kanvas 3D, bukan teks 3D. Disarankan berbentuk **stiker** (kapsul berwarna dengan teks `PAL.ink`) supaya terbaca di atas benda 3D apa pun.
 - **Subtitle** selalu pakai warna dari palet: di latar gelap `bg` `PAL.krem`, `color` `PAL.ink`, `accent` `PAL.koral`; di latar terang `bg` `PAL.ink`, `color` `PAL.krem`, `accent` `PAL.sun`. Posisi `top` sekitar 1450.
 - **Logo kecil** tetap otomatis di pojok. Jangan dimatikan kecuali desain benar-benar bentrok.
-- **Tanpa**: gradien, bayangan, kilau, blur, efek kaca, foto, SVG 2D sebagai visual utama. (Panah, label, dan lingkaran penanda dari kit **boleh**, sebagai aksen di atas 3D.)
+- **Tanpa**: gradien, kilau, blur, efek kaca, foto, SVG 2D sebagai visual utama. (Panah, label, dan lingkaran penanda dari kit **boleh**, sebagai aksen di atas 3D.)
 
 ---
 
@@ -205,7 +205,7 @@ Ini yang membuat video terasa seperti motion graphic, bukan slideshow. Wajib dip
 - **Satu file.** Komponen kecil boleh ditulis di dalam file yang sama. Usahakan di bawah sekitar 450 baris.
 - **Impor hanya dari**: `react`, `remotion`, `../kit` (persis `"../kit"`), `three`, `@remotion/three`, `@react-three/fiber`, dan font `@remotion/google-fonts/<NamaFont>` (tidak dianjurkan, pakai `FONT` bawaan). Paket lain (drei, framer-motion, lucide, dll.) **tidak terpasang**, jangan dipakai. Tipe diimpor terpisah: `import type {Meta} from "../kit";`.
 - **`export default`** komponen utama tanpa props. Opsional `export const meta: Meta = {...}`.
-- **Dilarang**: `<Audio>` (suara dipasang mesin; pakai `<Sfx>` dari kit), `Math.random()` (pakai `random("seed")` dari remotion), CSS `transition` / `animation` / `@keyframes`, `setTimeout` / `setInterval`, `useState` / `useEffect` untuk animasi, `useFrame` dari react-three-fiber, `fetch`, gambar atau font dari internet, bayangan 3D (`castShadow`, `receiveShadow`, `shadows`), tekstur.
+- **Dilarang**: `<Audio>` (suara dipasang mesin; pakai `<Sfx>` dari kit), `Math.random()` (pakai `random("seed")` dari remotion), CSS `transition` / `animation` / `@keyframes`, `setTimeout` / `setInterval`, `useState` / `useEffect` untuk animasi, `useFrame` dari react-three-fiber, `fetch`, gambar atau font dari internet, tekstur, dan menambah lampu sendiri (cahaya diurus `<Scene3D>`).
 - **Semua animasi dihitung dari waktu**: `useSec`, `useTween`, `useSpringAt`, atau `interpolate` / `spring` dari remotion, lalu langsung dipasang ke `position`, `rotation`, `scale`.
 - **Hook** (`useSec`, `useTween`, `useSpringAt`, `useThree`) hanya di tingkat atas komponen, tidak di dalam `if`, loop, atau callback `.map`. Kalau butuh per elemen, buat komponen kecil.
 - **`at("frasa")` hanya dipanggil di dalam komponen**, bukan di tingkat atas file. Frasa harus: string literal (bukan variabel), disalin persis dari `naskah.txt` (huruf besar/kecil dan tanda baca tidak berpengaruh), 2 sampai 5 kata, dan unik. Kalau frasa muncul berulang, pilih kemunculan ke-n: `at("frasa", 2)`. Offset boleh: `at("frasa") + 0.3`. Mesin mengecek semua frasa sebelum render.
@@ -224,10 +224,11 @@ Ini yang membuat video terasa seperti motion graphic, bukan slideshow. Wajib dip
 | `useTween(mulai, durasi=0.6, easing=ease.out)` | nilai 0 sampai 1 yang naik mulai detik tertentu (hook) |
 | `useSpringAt(mulai, config?)` | nilai pegas 0 sampai sekitar 1, sedikit melenting (hook) |
 | `ease.linear / in / out / inOut / back / bounce`, `clamp(v, a=0, b=1)` | easing dan pembatas |
-| `<Scene3D bg fov camera>` | **panggung 3D wajib**: latar solid, satu ambient + satu directional light, kanvas 1080x1920. Benda 3D dan `<Rig>` jadi anaknya |
+| `<Scene3D bg fov camera flat?>` | **panggung 3D wajib**: latar solid, cahaya tiga arah (utama + isi + tepi) dengan bayangan, kanvas 1080x1920. `flat` mematikan bayangan (khusus video lama). Benda 3D dan `<Rig>` jadi anaknya |
 | `<Rig keys fn easing>` | kamera 3D dari waktu. `keys={[{t, pos:[x,y,z], look:[x,y,z], fov}]}` bergerak halus antar key (yang tidak diisi mengikuti key sebelumnya), atau `fn={(t) => ({pos, look, fov})}` untuk gerak bebas |
 | `orbit(sudut, radius, tinggi, pusat?)` | titik kamera di lingkaran (dipakai di `fn` Rig untuk orbit) |
-| `<Mat color opacity?>` | material datar (solid + flatShading). Pakai untuk semua benda |
+| `<Obj color pos? rot? scale? outline? opacity?>` | **benda bergaya ilustrasi**: mesh + garis tepi ink + bayangan. `outline` = tebal garis (pecahan ukuran, bawaan 0.04; 0 = tanpa garis). Pakai untuk benda utama |
+| `<Mat color opacity? rough?>` | material datar (solid + flatShading) untuk butiran kecil dan benda transparan |
 | `<Pop3 start position rotation scale>` | grup 3D yang muncul dengan pegas mulai detik `start` |
 | `<Show from to fade>` | lapisan HTML layar penuh yang hanya tampil di rentang detik (untuk teks) |
 | `<Pop start from dist>` | elemen HTML muncul dengan pegas |
@@ -255,9 +256,9 @@ Ini yang membuat video terasa seperti motion graphic, bukan slideshow. Wajib dip
 ## Resep 3D
 
 Render 3D berjalan di server tanpa GPU, jadi **batasi beban**:
-- Paling banyak sekitar 60 mesh terlihat sekaligus, tanpa bayangan, tanpa tekstur, tanpa efek pasca-proses. Benda yang belum/sudah tidak dipakai disembunyikan dengan `visible={false}` atau tidak dirender sama sekali (`{kondisi && <Benda/>}`).
+- Paling banyak sekitar 110 mesh terlihat sekaligus (satu `<Obj>` = dua mesh: benda + garis tepi), satu shadow map 1024, tanpa tekstur, tanpa efek pasca-proses. Benda yang belum/sudah tidak dipakai disembunyikan dengan `visible={false}` atau tidak dirender sama sekali (`{kondisi && <Benda/>}`).
 - Geometri kasar: `icosahedronGeometry args={[r, 1]}` (detail 0 atau 1), `sphereGeometry args={[r, 10, 8]}`, `cylinderGeometry` dengan 6 sampai 12 sisi, `boxGeometry`, `coneGeometry`, `octahedronGeometry`, `torusGeometry args={[r, tebal, 6, 14]}`.
-- Cahaya sudah diurus `<Scene3D>`. Jangan menambah lampu.
+- Cahaya sudah diurus `<Scene3D>` (utama dari kanan-atas, isi teal dari kiri, tepi sun dari belakang). Jangan menambah lampu. `ambientLight` sengaja rendah supaya bentuk benda terbaca dari bayangan.
 
 Aturan penting:
 - `<Show>`, `<Pop>` dan elemen HTML lain **tidak boleh di dalam `<Scene3D>`**. Teks dipasang **setelah** `<Scene3D>` (di dalam fragment atau `AbsoluteFill` yang sama).

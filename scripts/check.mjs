@@ -69,8 +69,13 @@ export function validateProject(root, slug) {
   if (/<(?:Camera|PopSvg)\b|\bstarPoints\b/.test(src))
     err("Video.tsx memakai perkakas 2D lama (Camera, PopSvg, starPoints) yang sudah dihapus. Gerakkan kamera dengan <Rig> di dalam <Scene3D>.");
   if (/<svg\b/.test(src)) warn("Video.tsx memakai <svg>. Video ini seharusnya full 3D: bentuk digambar dengan mesh, bukan SVG 2D.");
-  const meshCount = (src.match(/<mesh\b/g) || []).length;
-  if (meshCount > 60) warn(`Ada ${meshCount} tag <mesh> di Video.tsx (batas anjuran sekitar 60 per adegan). Render tanpa GPU bisa sangat lambat.`);
+  const meshCount = (src.match(/<mesh\b/g) || []).length + 2 * (src.match(/<Obj\b/g) || []).length;
+  if (meshCount > 110)
+    warn(
+      `Perkiraan ${meshCount} mesh di Video.tsx (batas anjuran sekitar 110, termasuk garis tepi <Obj>). Render tanpa GPU bisa sangat lambat.`
+    );
+  if (!/<Obj\b/.test(src))
+    warn("Video.tsx belum memakai <Obj>: benda 3D tanpa garis tepi ink terlihat belum jadi. Bungkus benda utama dengan <Obj> dari kit.");
   if (/<Audio\b/.test(src)) err("Video.tsx tidak boleh memakai <Audio>: pakai <Sfx> dari kit untuk efek suara (musik latar dipasang mesin).");
   // ---- efek suara: nama kind harus salah satu yang ada di public/sfx/
   const SFX_KINDS = ["pop", "whoosh", "tick", "impact", "riser"];
@@ -89,8 +94,6 @@ export function validateProject(root, slug) {
   if (/\bat\s*\(/.test(src) === false) warn("Video.tsx tidak memakai at(\"frasa\"). Visual tidak akan terikat ke kata di voice over.");
   if (/\buseFrame\s*\(/.test(src))
     warn("Video.tsx memakai useFrame() dari react-three-fiber. Itu tidak sinkron dengan render video. Hitung gerak dari useSec()/useTween() lalu atur posisi objek langsung.");
-  if (/\bcastShadow\b|\breceiveShadow\b|\bshadows\b/.test(src))
-    warn("Video.tsx memakai bayangan 3D. Selain berat dirender tanpa GPU, itu melanggar gaya datar. Hapus castShadow/receiveShadow/shadows.");
   if (/<(?:meshStandardMaterial|meshPhongMaterial|meshLambertMaterial)\b(?![^>]*flatShading)/.test(src))
     warn("Ada material 3D tanpa flatShading. Untuk tampilan low-poly yang datar, tambahkan flatShading pada materialnya.");
   const lines = src.split("\n").length;

@@ -1,16 +1,15 @@
-// 3D: "Ke mana isi klosetmu pergi?" — potongan tanah dibelah: kloset di atas,
-// tangki septik beton di bawahnya (dinding belakang dibuang supaya isinya terlihat),
+// 3D bergaya ilustrasi: "Ke mana isi klosetmu pergi?" — potongan tanah dibelah: kloset di atas,
+// tangki septik beton di bawahnya (dinding depan dibuang supaya isinya terlihat),
 // lalu pipa rembesan menuju bidang resapan dan sumur air di sebelahnya.
-// Latar INK. Kamera: dolly masuk di kloset, tarik ke penampang tanah, lalu geser
-// mengikuti aliran dari tangki ke resapan sampai ke sumur.
+// Semua benda utama memakai <Obj> (garis tepi ink + bayangan). Latar krem terang.
 import React from "react";
 import {random} from "remotion";
-import {Mat, PAL, Pop3, Rig, Scene3D, Show, FONT, W, at, clamp, ease, fit, useSec, useShake, useSpringAt, useTween, Sfx, Flash, Wipe, WordPop, Label} from "../kit";
+import {Mat, Obj, PAL, Pop3, Rig, Scene3D, Show, FONT, W, at, clamp, ease, fit, useSec, useShake, useSpringAt, useTween, Sfx, Flash, Wipe, WordPop, Label} from "../kit";
 import type {Meta} from "../kit";
 
 export const meta: Meta = {
   tailSec: 3,
-  subtitles: {top: 1450, bg: PAL.krem, color: PAL.ink, accent: PAL.koral},
+  subtitles: {top: 1450, bg: PAL.ink, color: PAL.krem, accent: PAL.sun},
 };
 
 type V3 = [number, number, number];
@@ -47,6 +46,7 @@ const StickerInner: React.FC<{from: number; top: number; text: string; bg: strin
           padding: "10px 40px",
           borderRadius: 999,
           whiteSpace: "nowrap",
+          boxShadow: `0 8px 0 ${PAL.ink}`,
           transform: `scale(${Math.max(p, 0.0001)}) rotate(${(1 - clamp(p)) * -5}deg)`,
         }}
       >
@@ -63,7 +63,7 @@ const Sticker: React.FC<{from: number; to: number; top: number; text: string; bg
 );
 
 const Sumber: React.FC = () => (
-  <div style={{position: "absolute", top: 1310, left: 0, width: W, textAlign: "center", fontFamily: FONT, fontSize: 34, fontWeight: 600, color: PAL.krem, opacity: 0.72}}>
+  <div style={{position: "absolute", top: 1310, left: 0, width: W, textAlign: "center", fontFamily: FONT, fontSize: 34, fontWeight: 700, color: PAL.ink, opacity: 0.68}}>
     Sumber angka: SNI 2398:2017
   </div>
 );
@@ -77,7 +77,8 @@ const Bakteri: React.FC<{start: number; x: number; y: number; z: number; seed: s
     <mesh
       position={[x + 0.13 * Math.sin(t * 2.2 + random(seed + "w") * 6), y + riseTo * u, z]}
       rotation={[t * 1.1, t * 0.85, 0]}
-      scale={Math.max(p * (0.12 + 0.07 * random(seed + "s")), 0.0001)}
+      scale={Math.max(p * (0.16 + 0.07 * random(seed + "s")), 0.0001)}
+      castShadow
     >
       <octahedronGeometry args={[1, 0]} />
       <Mat color={color} />
@@ -85,33 +86,41 @@ const Bakteri: React.FC<{start: number; x: number; y: number; z: number; seed: s
   );
 };
 
-/* ---------- adegan 1: kloset di atas latar kosong ---------- */
+/* ---------- adegan 1: kloset utuh di atas latar kosong ---------- */
 const Kloset: React.FC<{start: number}> = ({start}) => {
   const t = useSec();
   return (
-    <Pop3 start={start} position={[40, 0, 0]}>
-      <group rotation={[0.05 * Math.sin(t * 1.1), 0.4 * Math.sin(t * 0.7), 0]}>
-        <mesh position={[0, 0.75, 0]}>
-          <cylinderGeometry args={[0.95, 0.68, 1.5, 10]} />
-          <Mat color={PAL.krem} />
-        </mesh>
-        <mesh position={[0, 1.52, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.9, 0.15, 6, 14]} />
-          <Mat color={PAL.pink} />
-        </mesh>
-        <mesh position={[0, 1.44, 0]}>
-          <cylinderGeometry args={[0.66, 0.66, 0.2, 10]} />
-          <Mat color={PAL.sun} />
-        </mesh>
-        <mesh position={[0, 2.45, -0.85]}>
-          <boxGeometry args={[1.9, 1.35, 0.85]} />
-          <Mat color={PAL.krem} />
-        </mesh>
+    <Pop3 start={start} position={[40, -0.35, 0]}>
+      <group rotation={[0.03 * Math.sin(t * 1.1), 0.42 * Math.sin(t * 0.6), 0]}>
+        <Obj pos={[0, 0.34, 0]} color={PAL.krem} outline={0.05}>
+          <cylinderGeometry args={[0.46, 0.54, 0.68, 12]} />
+        </Obj>
+        <Obj pos={[0, 1.02, 0.04]} color={PAL.krem} outline={0.045}>
+          <cylinderGeometry args={[0.94, 0.58, 0.72, 14]} />
+        </Obj>
+        <Obj pos={[0, 1.46, 0.04]} rot={[Math.PI / 2, 0, 0]} color={PAL.pink} outline={0.09}>
+          <torusGeometry args={[0.88, 0.13, 8, 20]} />
+        </Obj>
+        <Obj pos={[0, 1.6, -0.66]} rot={[-0.28, 0, 0]} color={PAL.krem2} outline={0.05}>
+          <boxGeometry args={[1.62, 0.1, 1.16]} />
+        </Obj>
+        <Obj pos={[0, 2.34, -0.8]} color={PAL.krem} outline={0.035}>
+          <boxGeometry args={[1.78, 1.24, 0.78]} />
+        </Obj>
+        <Obj pos={[0, 3.0, -0.8]} color={PAL.krem2} outline={0.06}>
+          <boxGeometry args={[1.9, 0.16, 0.9]} />
+        </Obj>
+        <Obj pos={[0, 3.12, -0.8]} color={PAL.sun} outline={0.12}>
+          <cylinderGeometry args={[0.17, 0.17, 0.08, 10]} />
+        </Obj>
+        <Obj pos={[0, 0.5, -1.02]} color={PAL.krem2} outline={0}>
+          <cylinderGeometry args={[0.26, 0.26, 1.15, 10]} />
+        </Obj>
       </group>
       {Array.from({length: 3}).map((_, i) => {
         const u = (t * 0.75 + i * 0.33) % 1;
         return (
-          <mesh key={i} position={[40 + (i - 1) * 0.24, 3.3 - 1.85 * u, 0.1]} scale={0.14 + 0.05 * random("kd" + i)}>
+          <mesh key={i} position={[40 + (i - 1) * 0.26, 3.5 - 2.0 * u, 0.1]} scale={0.14 + 0.05 * random("kd" + i)}>
             <icosahedronGeometry args={[1, 0]} />
             <Mat color={PAL.koral} />
           </mesh>
@@ -125,28 +134,32 @@ const Kloset: React.FC<{start: number}> = ({start}) => {
 const Dunia: React.FC<{start: number}> = ({start}) => (
   <>
     <Pop3 start={start}>
-      <mesh position={[0.5, -2.6, 0.1]}>
+      <Obj pos={[0.5, -2.6, 0.1]} color={PAL.teal} outline={0.012}>
         <boxGeometry args={[16, 7, 5]} />
-        <Mat color={PAL.teal} />
-      </mesh>
-      <mesh position={[0.5, 0.95, 0.1]}>
-        <boxGeometry args={[16, 0.4, 5]} />
-        <Mat color={PAL.krem} />
-      </mesh>
+      </Obj>
+      <Obj pos={[0.5, 0.95, 0.1]} color={PAL.krem2} outline={0.012}>
+        <boxGeometry args={[16, 0.36, 5]} />
+      </Obj>
     </Pop3>
     <Pop3 start={start + 0.25}>
-      <mesh position={[0.2, 2.3, 0.3]}>
-        <boxGeometry args={[3.2, 2.3, 2.6]} />
-        <Mat color={PAL.krem} />
-      </mesh>
-      <mesh position={[0.2, 4.05, 0.3]} rotation={[0, Math.PI / 4, 0]}>
-        <coneGeometry args={[2.3, 1.2, 4]} />
-        <Mat color={PAL.koral} />
-      </mesh>
-      <mesh position={[0.2, 1.2, 4.3]}>
-        <cylinderGeometry args={[0.22, 0.22, 0.7, 8]} />
-        <Mat color={PAL.krem} />
-      </mesh>
+      <Obj pos={[0.2, 2.45, 0.3]} color={PAL.krem} outline={0.026}>
+        <boxGeometry args={[3.4, 2.4, 2.7]} />
+      </Obj>
+      <Obj pos={[0.2, 4.05, 0.3]} rot={[0, Math.PI / 4, 0]} color={PAL.koral} outline={0.03}>
+        <coneGeometry args={[2.5, 1.3, 4]} />
+      </Obj>
+      <Obj pos={[0.2, 1.5, 1.68]} color={PAL.ink} outline={0}>
+        <boxGeometry args={[0.86, 1.62, 0.1]} />
+      </Obj>
+      <Obj pos={[-0.98, 2.55, 1.68]} color={PAL.sun} outline={0.07}>
+        <boxGeometry args={[0.78, 0.72, 0.1]} />
+      </Obj>
+      <Obj pos={[0.2, 2.0, 4.3]} color={PAL.krem2} outline={0}>
+        <cylinderGeometry args={[0.3, 0.3, 2.3, 10]} />
+      </Obj>
+      <Obj pos={[0.2, 3.05, 4.3]} rot={[Math.PI / 2, 0, 0]} color={PAL.krem2} outline={0.12}>
+        <torusGeometry args={[0.31, 0.09, 6, 12]} />
+      </Obj>
     </Pop3>
   </>
 );
@@ -157,42 +170,58 @@ const Tangki: React.FC<{start: number; tLumpur: number; tBak: number; tKerak: nu
   const settle = useTween(tLumpur, 1.3, ease.inOut);
   const up = useTween(tKerak, 1.3, ease.out);
   const full = useTween(tFull, 1.5, ease.inOut);
-  const yKerak = -1.9 + 1.25 * up + 2.15 * full;
+  const yKerak = -1.85 + 1.15 * up + 2.05 * full;
   const jit = t > start && t < start + 0.5 ? 0.03 * Math.sin(t * 60) : 0;
   return (
     <group position={[jit, 0, 0]}>
       <Pop3 start={start}>
-        <mesh position={[0, -2.05, 4.3]}>
-          <boxGeometry args={[4.6, 0.3, 3.2]} />
+        <Obj pos={[0, -2.16, 4.3]} color={PAL.krem2} outline={0.018}>
+          <boxGeometry args={[5.0, 0.34, 3.5]} />
+        </Obj>
+        <Obj pos={[-2.3, -0.65, 4.3]} color={PAL.krem2} outline={0.018}>
+          <boxGeometry args={[0.44, 3.0, 3.5]} />
+        </Obj>
+        <Obj pos={[2.3, -0.65, 4.3]} color={PAL.krem2} outline={0.018}>
+          <boxGeometry args={[0.44, 3.0, 3.5]} />
+        </Obj>
+        <Obj pos={[0, -0.65, 2.7]} color={PAL.krem2} outline={0.018}>
+          <boxGeometry args={[5.0, 3.0, 0.4]} />
+        </Obj>
+        {/* bibir atas beton */}
+        <mesh position={[-2.3, 0.9, 4.3]}>
+          <boxGeometry args={[0.56, 0.18, 3.62]} />
           <Mat color={PAL.krem} />
         </mesh>
-        <mesh position={[-2.15, -0.6, 4.3]}>
-          <boxGeometry args={[0.3, 3.0, 3.2]} />
+        <mesh position={[2.3, 0.9, 4.3]}>
+          <boxGeometry args={[0.56, 0.18, 3.62]} />
           <Mat color={PAL.krem} />
         </mesh>
-        <mesh position={[2.15, -0.6, 4.3]}>
-          <boxGeometry args={[0.3, 3.0, 3.2]} />
+        <mesh position={[0, 0.9, 2.66]}>
+          <boxGeometry args={[5.0, 0.18, 0.56]} />
           <Mat color={PAL.krem} />
         </mesh>
-        <mesh position={[0, -0.6, 2.85]}>
-          <boxGeometry args={[4.6, 3.0, 0.3]} />
-          <Mat color={PAL.krem} />
-        </mesh>
+        {/* lubang periksa */}
+        <Obj pos={[-1.4, 1.02, 3.9]} color={PAL.krem2} outline={0.03}>
+          <cylinderGeometry args={[0.52, 0.58, 0.32, 10]} />
+        </Obj>
+        <Obj pos={[-1.4, 1.2, 3.9]} color={PAL.krem} outline={0.05}>
+          <cylinderGeometry args={[0.58, 0.58, 0.1, 10]} />
+        </Obj>
       </Pop3>
       <Pop3 start={start + 0.15}>
-        <mesh position={[0, -1.25, 4.3]}>
-          <boxGeometry args={[3.9, 1.3, 2.5]} />
-          <Mat color={PAL.sun} opacity={0.45} />
+        <mesh position={[0, -1.2, 4.3]}>
+          <boxGeometry args={[4.1, 1.62, 3.1]} />
+          <Mat color={PAL.sun} opacity={0.4} />
         </mesh>
       </Pop3>
       {Array.from({length: 5}).map((_, i) => (
         <Pop3
           key={i}
           start={tLumpur + 0.08 * i}
-          position={[lerp(-1.5, 1.5, random("ex" + i)), lerp(-0.85, -1.78, settle) + 0.05 * Math.sin(t * 3 + i), 4.3 - 1.5 * random("ez" + i)]}
-          scale={0.16 + 0.09 * random("es" + i)}
+          position={[lerp(-1.5, 1.5, random("ex" + i)), lerp(-0.85, -1.82, settle) + 0.05 * Math.sin(t * 3 + i), 4.3 - 1.5 * random("ez" + i)]}
+          scale={0.18 + 0.09 * random("es" + i)}
         >
-          <mesh>
+          <mesh castShadow>
             <icosahedronGeometry args={[1, 0]} />
             <Mat color={PAL.koral} />
           </mesh>
@@ -210,21 +239,20 @@ const Tangki: React.FC<{start: number; tLumpur: number; tBak: number; tKerak: nu
           riseTo={0.85}
         />
       ))}
-      <group position={[0, yKerak, 4.3]} scale={[1, 1 + 1.3 * full, 1]}>
-        <mesh>
-          <boxGeometry args={[3.9, 0.3, 2.5]} />
-          <Mat color={PAL.pink} />
-        </mesh>
+      <group position={[0, yKerak, 4.3]} scale={[1, 1 + 1.2 * full, 1]}>
+        <Obj color={PAL.pink} outline={0.03}>
+          <boxGeometry args={[4.05, 0.28, 3.05]} />
+        </Obj>
       </group>
       {Array.from({length: 3}).map((_, i) => (
         <Pop3
           key={"k" + i}
           start={tKerak + 0.5 + 0.15 * i}
-          position={[(i - 1) * 1.15, yKerak + 0.22, 4.3 + (random("kz" + i) - 0.5) * 1.4]}
+          position={[(i - 1) * 1.2, yKerak + 0.24, 4.3 + (random("kz" + i) - 0.5) * 1.4]}
           scale={0.3 + 0.1 * random("ks" + i)}
         >
-          <mesh>
-            <boxGeometry args={[1, 0.5, 1]} />
+          <mesh castShadow>
+            <boxGeometry args={[1, 0.55, 1]} />
             <Mat color={PAL.pink} />
           </mesh>
         </Pop3>
@@ -237,28 +265,32 @@ const Tangki: React.FC<{start: number; tLumpur: number; tBak: number; tKerak: nu
 const Pipa: React.FC<{start: number; tFlow: number; tSolid: number}> = ({start, tFlow, tSolid}) => {
   const t = useSec();
   const p = useSpringAt(start);
-  const a: V3 = [2.2, -1.0, 4.3];
+  const a: V3 = [2.3, -1.0, 4.3];
   const b: V3 = [3.5, -1.85, 4.3];
-  const c: V3 = [4.3, -1.85, 4.3];
+  const c: V3 = [4.35, -1.85, 4.3];
   const ang1 = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2;
   const len1 = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const flowing = t >= tFlow;
   return (
     <group visible={p > 0.001} scale={Math.max(p, 0.0001)}>
-      <mesh position={lerp3(a, b, 0.5)} rotation={[0, 0, ang1]}>
-        <cylinderGeometry args={[0.26, 0.26, len1, 8]} />
-        <Mat color={PAL.krem} />
-      </mesh>
-      <mesh position={lerp3(b, c, 0.5)} rotation={[0, 0, -Math.PI / 2]}>
-        <cylinderGeometry args={[0.26, 0.26, Math.abs(c[0] - b[0]), 8]} />
-        <Mat color={PAL.krem} />
-      </mesh>
+      <Obj pos={lerp3(a, b, 0.5)} rot={[0, 0, ang1]} color={PAL.krem2} outline={0.09}>
+        <cylinderGeometry args={[0.28, 0.28, len1, 8]} />
+      </Obj>
+      <Obj pos={lerp3(b, c, 0.5)} rot={[0, 0, -Math.PI / 2]} color={PAL.krem2} outline={0.09}>
+        <cylinderGeometry args={[0.28, 0.28, Math.abs(c[0] - b[0]), 8]} />
+      </Obj>
+      <Obj pos={a} color={PAL.teal} outline={0} shadow={false}>
+        <cylinderGeometry args={[0.33, 0.33, 0.14, 10]} />
+      </Obj>
+      <Obj pos={[b[0] + 0.02, b[1], b[2]]} color={PAL.teal} outline={0} shadow={false}>
+        <cylinderGeometry args={[0.33, 0.33, 0.14, 10]} />
+      </Obj>
       {flowing &&
         Array.from({length: 4}).map((_, i) => {
           const u = (t * 0.55 + i * 0.25) % 1;
           const pos = u < 0.5 ? lerp3(a, b, u * 2) : lerp3(b, c, (u - 0.5) * 2);
           return (
-            <mesh key={i} position={[pos[0], pos[1], pos[2]]} scale={0.15}>
+            <mesh key={i} position={[pos[0], pos[1], pos[2]]} scale={0.16}>
               <icosahedronGeometry args={[1, 0]} />
               <Mat color={PAL.sun} />
             </mesh>
@@ -269,7 +301,7 @@ const Pipa: React.FC<{start: number; tFlow: number; tSolid: number}> = ({start, 
           const u = ((t - tSolid) * 0.4 + i * 0.33) % 1;
           const pos = u < 0.5 ? lerp3(a, b, u * 2) : lerp3(b, c, (u - 0.5) * 2);
           return (
-            <mesh key={"s" + i} position={[pos[0], pos[1], pos[2]]} scale={0.2} rotation={[t * 3, t * 2, 0]}>
+            <mesh key={"s" + i} position={[pos[0], pos[1], pos[2]]} scale={0.21} rotation={[t * 3, t * 2, 0]}>
               <icosahedronGeometry args={[1, 0]} />
               <Mat color={PAL.koral} />
             </mesh>
@@ -285,16 +317,19 @@ const Resapan: React.FC<{start: number; tFlow: number}> = ({start, tFlow}) => {
   return (
     <group>
       <Pop3 start={start} position={[5.2, -2.0, 4.3]}>
-        <mesh>
-          <boxGeometry args={[2.6, 0.4, 2.8]} />
-          <Mat color={PAL.krem} />
+        <Obj color={PAL.krem2} outline={0.03}>
+          <boxGeometry args={[2.8, 0.36, 3.0]} />
+        </Obj>
+        <mesh position={[0, 0.21, 0]}>
+          <boxGeometry args={[2.4, 0.06, 2.6]} />
+          <Mat color={PAL.teal} />
         </mesh>
       </Pop3>
       {Array.from({length: 4}).map((_, i) => (
-        <Pop3 key={i} start={start + 0.12 * i} position={[4.3 + i * 0.6, -1.68, 4.3 + (random("rx" + i) - 0.5) * 1.6]} scale={0.2 + 0.07 * random("rs" + i)}>
+        <Pop3 key={i} start={start + 0.12 * i} position={[4.3 + i * 0.6, -1.66, 4.3 + (random("rx" + i) - 0.5) * 1.6]} scale={0.2 + 0.07 * random("rs" + i)}>
           <mesh>
             <octahedronGeometry args={[1, 0]} />
-            <Mat color={PAL.krem} />
+            <Mat color={PAL.teal} />
           </mesh>
         </Pop3>
       ))}
@@ -319,24 +354,29 @@ const Sumur: React.FC<{start: number; tBakteri: number}> = ({start, tBakteri}) =
     <group>
       <Pop3 start={start}>
         <mesh position={[7.6, -0.35, 4.3]}>
-          <cylinderGeometry args={[0.85, 0.85, 3.7, 10]} />
-          <Mat color={PAL.krem} opacity={0.34} />
+          <cylinderGeometry args={[0.88, 0.88, 3.7, 12]} />
+          <Mat color={PAL.krem2} opacity={0.45} />
         </mesh>
-        <mesh position={[7.6, 1.5, 4.3]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.85, 0.17, 6, 14]} />
-          <Mat color={PAL.krem} />
-        </mesh>
+        <Obj pos={[7.6, 1.5, 4.3]} rot={[Math.PI / 2, 0, 0]} color={PAL.krem} outline={0.1}>
+          <torusGeometry args={[0.9, 0.18, 6, 16]} />
+        </Obj>
+        <Obj pos={[7.6, 0.55, 4.3]} rot={[Math.PI / 2, 0, 0]} color={PAL.krem2} outline={0.08} shadow={false}>
+          <torusGeometry args={[0.88, 0.1, 6, 16]} />
+        </Obj>
+        <Obj pos={[7.6, -0.7, 4.3]} rot={[Math.PI / 2, 0, 0]} color={PAL.krem2} outline={0.08} shadow={false}>
+          <torusGeometry args={[0.88, 0.1, 6, 16]} />
+        </Obj>
       </Pop3>
       <Pop3 start={start + 0.12}>
-        <mesh position={[7.6, -0.55, 4.3]}>
-          <cylinderGeometry args={[0.6, 0.6, 3.2, 10]} />
+        <mesh position={[7.6, -0.6, 4.3]}>
+          <cylinderGeometry args={[0.62, 0.62, 3.1, 12]} />
           <Mat color={PAL.sun} opacity={0.9} />
         </mesh>
       </Pop3>
       {murky > 0.01 && (
-        <mesh position={[7.6, -0.55, 4.3]}>
-          <cylinderGeometry args={[0.61, 0.61, 3.2, 10]} />
-          <Mat color={PAL.koral} opacity={0.55 * murky} />
+        <mesh position={[7.6, -0.6, 4.3]}>
+          <cylinderGeometry args={[0.63, 0.63, 3.1, 12]} />
+          <Mat color={PAL.koral} opacity={0.6 * murky} />
         </mesh>
       )}
       {Array.from({length: 6}).map((_, i) => (
@@ -364,14 +404,16 @@ const Sedot: React.FC<{tIn: number}> = ({tIn}) => {
   const yBot = lerp(2.4, -1.2, down);
   return (
     <group>
-      <mesh position={[-0.65, (yTop + yBot) / 2, 4.3]}>
-        <cylinderGeometry args={[0.3, 0.22, yTop - yBot, 8]} />
-        <Mat color={PAL.krem} />
-      </mesh>
+      <Obj pos={[-0.7, (yTop + yBot) / 2, 4.3]} color={PAL.krem2} outline={0.07}>
+        <cylinderGeometry args={[0.32, 0.24, yTop - yBot, 10]} />
+      </Obj>
+      <Obj pos={[-0.7, yBot + 0.05, 4.3]} color={PAL.ink} outline={0} shadow={false}>
+        <cylinderGeometry args={[0.36, 0.36, 0.18, 10]} />
+      </Obj>
       {Array.from({length: 4}).map((_, i) => {
         const u = (t * 0.7 + i * 0.25) % 1;
         return (
-          <mesh key={i} position={[-0.65, lerp(yBot + 0.1, yTop - 0.4, u), 4.3]} scale={0.16}>
+          <mesh key={i} position={[-0.7, lerp(yBot + 0.1, yTop - 0.4, u), 4.3]} scale={0.17}>
             <icosahedronGeometry args={[1, 0]} />
             <Mat color={PAL.pink} />
           </mesh>
@@ -432,7 +474,7 @@ const Video: React.FC = () => {
 
   return (
     <>
-      <Scene3D bg={PAL.ink} fov={40}>
+      <Scene3D bg={PAL.krem} fov={40}>
         <Rig
           fn={(time) => {
             const c = camAt(time, keys);
@@ -449,20 +491,20 @@ const Video: React.FC = () => {
         {t >= sKedap - 0.1 && t < sJarak + 0.6 && (
           <Pop3 start={sKedap - 0.1}>
             <group>
-              <mesh position={[0, 0.96, 5.98]}>
-                <boxGeometry args={[4.9, 0.13, 0.13]} />
+              <mesh position={[0, 0.96, 5.72]}>
+                <boxGeometry args={[5.1, 0.14, 0.14]} />
                 <Mat color={PAL.sun} />
               </mesh>
-              <mesh position={[0, -2.2, 5.98]}>
-                <boxGeometry args={[4.9, 0.13, 0.13]} />
+              <mesh position={[0, -2.32, 5.72]}>
+                <boxGeometry args={[5.1, 0.14, 0.14]} />
                 <Mat color={PAL.sun} />
               </mesh>
-              <mesh position={[-2.35, -0.6, 5.98]}>
-                <boxGeometry args={[0.13, 3.2, 0.13]} />
+              <mesh position={[-2.5, -0.68, 5.72]}>
+                <boxGeometry args={[0.14, 3.4, 0.14]} />
                 <Mat color={PAL.sun} />
               </mesh>
-              <mesh position={[2.35, -0.6, 5.98]}>
-                <boxGeometry args={[0.13, 3.2, 0.13]} />
+              <mesh position={[2.5, -0.68, 5.72]}>
+                <boxGeometry args={[0.14, 3.4, 0.14]} />
                 <Mat color={PAL.sun} />
               </mesh>
             </group>
@@ -471,17 +513,17 @@ const Video: React.FC = () => {
         {t >= sJarak - 0.1 && t < sTahun + 0.4 && (
           <Pop3 start={sJarak - 0.1}>
             <group>
-              <mesh position={[6.6, 1.45, 4.3]}>
-                <boxGeometry args={[2.1, 0.09, 0.1]} />
-                <Mat color={PAL.sun} />
+              <mesh position={[6.6, 1.95, 4.3]}>
+                <boxGeometry args={[2.2, 0.1, 0.1]} />
+                <Mat color={PAL.ink} />
               </mesh>
-              <mesh position={[5.6, 1.2, 4.3]}>
-                <boxGeometry args={[0.09, 0.55, 0.1]} />
-                <Mat color={PAL.sun} />
+              <mesh position={[5.5, 1.6, 4.3]}>
+                <boxGeometry args={[0.1, 0.8, 0.1]} />
+                <Mat color={PAL.ink} />
               </mesh>
-              <mesh position={[7.6, 1.2, 4.3]}>
-                <boxGeometry args={[0.09, 0.55, 0.1]} />
-                <Mat color={PAL.sun} />
+              <mesh position={[7.7, 1.6, 4.3]}>
+                <boxGeometry args={[0.1, 0.8, 0.1]} />
+                <Mat color={PAL.ink} />
               </mesh>
             </group>
           </Pop3>
@@ -489,8 +531,8 @@ const Video: React.FC = () => {
       </Scene3D>
 
       <Show from={0.1} to={sNih - 0.55} fade={0.15}>
-        <div style={{position: "absolute", top: 250, left: 0, width: W, display: "flex", justifyContent: "center"}}>
-          <WordPop text="KE MANA PERGI?" at={0.12} color={PAL.krem} style={{fontFamily: FONT, fontWeight: 800, fontSize: fit("KE MANA PERGI?", 118, 880), textAlign: "center"}} />
+        <div style={{position: "absolute", top: 220, left: 0, width: W, display: "flex", justifyContent: "center"}}>
+          <WordPop text="KE MANA PERGI?" at={0.12} color={PAL.ink} style={{fontFamily: FONT, fontWeight: 800, fontSize: fit("KE MANA PERGI?", 122, 900), textAlign: "center"}} />
         </div>
       </Show>
 
@@ -499,8 +541,8 @@ const Video: React.FC = () => {
       <Sticker from={sBak} to={sKerak - 0.15} top={300} text="BAKTERI TANPA OKSIGEN" bg={PAL.teal} />
       <Sticker from={sKerak} to={sCair - 0.15} top={300} text="KERAK" bg={PAL.pink} />
       <Sticker from={sCair} to={sResap + 0.2} top={1160} text="TETAP CAIR" bg={PAL.sun} />
-      <Sticker from={sBidang} to={sSyarat - 0.1} top={300} text="BIDANG RESAPAN" bg={PAL.krem} />
-      <Sticker from={sKedap} to={sJarak - 0.2} top={300} text="WAJIB KEDAP" bg={PAL.teal} />
+      <Sticker from={sBidang} to={sSyarat - 0.1} top={300} text="BIDANG RESAPAN" bg={PAL.teal} />
+      <Sticker from={sKedap} to={sJarak - 0.2} top={300} text="WAJIB KEDAP" bg={PAL.pink} />
       <Show from={sJarak} to={sJarak + 5.2} fade={0.2}>
         <Label x={540} y={560} text="10 meter" at={sJarak} bg={PAL.sun} size={52} />
       </Show>

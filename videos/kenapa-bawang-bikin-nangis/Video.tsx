@@ -418,7 +418,7 @@ const Video: React.FC = () => {
 
   return (
     <>
-      <Scene3D bg={PAL.ink} fov={40}>
+      <Scene3D bg={PAL.ink} fov={40} flat>
         <Rig fn={() => ({pos: cam.p, look: cam.l, fov: 40})} />
         <Onion tEnd={s2 + 0.3} tHurt={sHurt} />
         <OnionTears start={sCry} />

@@ -167,7 +167,7 @@ const Video: React.FC = () => {
 
   return (
     <>
-      <Scene3D bg={PAL.ink}>
+      <Scene3D bg={PAL.ink} flat>
         <Rig
           keys={[
             {t: 0, pos: [0, -0.2, 12], look: [0, -0.7, 0]},
