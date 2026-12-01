@@ -1,0 +1,560 @@
+{
+  "source": "faster-whisper:small",
+  "language_code": "id",
+  "duration": 42.031,
+  "text": "Kamu pernah mikirin kemana perginya isi klosetmu? Nih, di bawah rumahmu ada satu kotak beton yang kerja tiap hari tanpa kamu sadari. Tanki septik. Di dalamnya, kotoran mengendap di dasar dan diurai bakteri tanpa oksigen. Yang naik ke atas jadi kerak. Yang di tengah tetap cair. Cairan itu lalu merembes keluar lewat bidang resapan. Tapi ada syaratnya. Tankinya harus kedap. Dan resapannya minimal 10 meter dari sumur airmu. Tiap 2 -5 tahun, lumpurnya juga wajib disedot. Kalau tidak, tanki penuh, benda padat ikut keluar, dan air sumurmu bisa kemasukan bakteri dari tinja.",
+  "words": [
+    {
+      "text": "Kamu",
+      "start": 0.0,
+      "end": 0.3,
+      "type": "word"
+    },
+    {
+      "text": "pernah",
+      "start": 0.3,
+      "end": 0.5,
+      "type": "word"
+    },
+    {
+      "text": "mikirin",
+      "start": 0.5,
+      "end": 1.06,
+      "type": "word"
+    },
+    {
+      "text": "kemana",
+      "start": 1.06,
+      "end": 1.56,
+      "type": "word"
+    },
+    {
+      "text": "perginya",
+      "start": 1.56,
+      "end": 2.08,
+      "type": "word"
+    },
+    {
+      "text": "isi",
+      "start": 2.08,
+      "end": 2.26,
+      "type": "word"
+    },
+    {
+      "text": "klosetmu?",
+      "start": 2.26,
+      "end": 2.82,
+      "type": "word"
+    },
+    {
+      "text": "Nih,",
+      "start": 3.32,
+      "end": 3.68,
+      "type": "word"
+    },
+    {
+      "text": "di",
+      "start": 4.02,
+      "end": 4.2,
+      "type": "word"
+    },
+    {
+      "text": "bawah",
+      "start": 4.2,
+      "end": 4.44,
+      "type": "word"
+    },
+    {
+      "text": "rumahmu",
+      "start": 4.44,
+      "end": 4.96,
+      "type": "word"
+    },
+    {
+      "text": "ada",
+      "start": 4.96,
+      "end": 5.36,
+      "type": "word"
+    },
+    {
+      "text": "satu",
+      "start": 5.36,
+      "end": 5.68,
+      "type": "word"
+    },
+    {
+      "text": "kotak",
+      "start": 5.68,
+      "end": 6.0,
+      "type": "word"
+    },
+    {
+      "text": "beton",
+      "start": 6.0,
+      "end": 6.42,
+      "type": "word"
+    },
+    {
+      "text": "yang",
+      "start": 6.42,
+      "end": 6.62,
+      "type": "word"
+    },
+    {
+      "text": "kerja",
+      "start": 6.62,
+      "end": 7.16,
+      "type": "word"
+    },
+    {
+      "text": "tiap",
+      "start": 7.16,
+      "end": 7.46,
+      "type": "word"
+    },
+    {
+      "text": "hari",
+      "start": 7.46,
+      "end": 7.74,
+      "type": "word"
+    },
+    {
+      "text": "tanpa",
+      "start": 7.74,
+      "end": 8.36,
+      "type": "word"
+    },
+    {
+      "text": "kamu",
+      "start": 8.36,
+      "end": 8.58,
+      "type": "word"
+    },
+    {
+      "text": "sadari.",
+      "start": 8.58,
+      "end": 9.04,
+      "type": "word"
+    },
+    {
+      "text": "Tanki",
+      "start": 9.56,
+      "end": 9.88,
+      "type": "word"
+    },
+    {
+      "text": "septik.",
+      "start": 9.88,
+      "end": 10.64,
+      "type": "word"
+    },
+    {
+      "text": "Di",
+      "start": 11.02,
+      "end": 11.18,
+      "type": "word"
+    },
+    {
+      "text": "dalamnya,",
+      "start": 11.18,
+      "end": 11.7,
+      "type": "word"
+    },
+    {
+      "text": "kotoran",
+      "start": 12.02,
+      "end": 12.42,
+      "type": "word"
+    },
+    {
+      "text": "mengendap",
+      "start": 12.42,
+      "end": 12.9,
+      "type": "word"
+    },
+    {
+      "text": "di",
+      "start": 12.9,
+      "end": 13.04,
+      "type": "word"
+    },
+    {
+      "text": "dasar",
+      "start": 13.04,
+      "end": 13.5,
+      "type": "word"
+    },
+    {
+      "text": "dan",
+      "start": 13.5,
+      "end": 13.74,
+      "type": "word"
+    },
+    {
+      "text": "diurai",
+      "start": 13.74,
+      "end": 14.3,
+      "type": "word"
+    },
+    {
+      "text": "bakteri",
+      "start": 14.3,
+      "end": 14.78,
+      "type": "word"
+    },
+    {
+      "text": "tanpa",
+      "start": 14.78,
+      "end": 15.36,
+      "type": "word"
+    },
+    {
+      "text": "oksigen.",
+      "start": 15.36,
+      "end": 15.88,
+      "type": "word"
+    },
+    {
+      "text": "Yang",
+      "start": 16.36,
+      "end": 16.58,
+      "type": "word"
+    },
+    {
+      "text": "naik",
+      "start": 16.58,
+      "end": 16.82,
+      "type": "word"
+    },
+    {
+      "text": "ke",
+      "start": 16.82,
+      "end": 16.98,
+      "type": "word"
+    },
+    {
+      "text": "atas",
+      "start": 16.98,
+      "end": 17.36,
+      "type": "word"
+    },
+    {
+      "text": "jadi",
+      "start": 17.36,
+      "end": 17.62,
+      "type": "word"
+    },
+    {
+      "text": "kerak.",
+      "start": 17.62,
+      "end": 18.02,
+      "type": "word"
+    },
+    {
+      "text": "Yang",
+      "start": 18.4,
+      "end": 18.56,
+      "type": "word"
+    },
+    {
+      "text": "di",
+      "start": 18.56,
+      "end": 18.72,
+      "type": "word"
+    },
+    {
+      "text": "tengah",
+      "start": 18.72,
+      "end": 19.1,
+      "type": "word"
+    },
+    {
+      "text": "tetap",
+      "start": 19.1,
+      "end": 19.5,
+      "type": "word"
+    },
+    {
+      "text": "cair.",
+      "start": 19.5,
+      "end": 19.82,
+      "type": "word"
+    },
+    {
+      "text": "Cairan",
+      "start": 20.16,
+      "end": 20.64,
+      "type": "word"
+    },
+    {
+      "text": "itu",
+      "start": 20.64,
+      "end": 20.9,
+      "type": "word"
+    },
+    {
+      "text": "lalu",
+      "start": 20.9,
+      "end": 21.22,
+      "type": "word"
+    },
+    {
+      "text": "merembes",
+      "start": 21.22,
+      "end": 21.68,
+      "type": "word"
+    },
+    {
+      "text": "keluar",
+      "start": 21.68,
+      "end": 22.06,
+      "type": "word"
+    },
+    {
+      "text": "lewat",
+      "start": 22.06,
+      "end": 22.48,
+      "type": "word"
+    },
+    {
+      "text": "bidang",
+      "start": 22.48,
+      "end": 22.86,
+      "type": "word"
+    },
+    {
+      "text": "resapan.",
+      "start": 22.86,
+      "end": 23.3,
+      "type": "word"
+    },
+    {
+      "text": "Tapi",
+      "start": 23.76,
+      "end": 24.22,
+      "type": "word"
+    },
+    {
+      "text": "ada",
+      "start": 24.22,
+      "end": 24.6,
+      "type": "word"
+    },
+    {
+      "text": "syaratnya.",
+      "start": 24.6,
+      "end": 25.16,
+      "type": "word"
+    },
+    {
+      "text": "Tankinya",
+      "start": 25.16,
+      "end": 26.18,
+      "type": "word"
+    },
+    {
+      "text": "harus",
+      "start": 26.18,
+      "end": 26.54,
+      "type": "word"
+    },
+    {
+      "text": "kedap.",
+      "start": 26.54,
+      "end": 27.06,
+      "type": "word"
+    },
+    {
+      "text": "Dan",
+      "start": 27.44,
+      "end": 27.48,
+      "type": "word"
+    },
+    {
+      "text": "resapannya",
+      "start": 27.48,
+      "end": 28.12,
+      "type": "word"
+    },
+    {
+      "text": "minimal",
+      "start": 28.12,
+      "end": 28.54,
+      "type": "word"
+    },
+    {
+      "text": "10",
+      "start": 28.54,
+      "end": 29.16,
+      "type": "word"
+    },
+    {
+      "text": "meter",
+      "start": 29.16,
+      "end": 29.52,
+      "type": "word"
+    },
+    {
+      "text": "dari",
+      "start": 29.52,
+      "end": 29.92,
+      "type": "word"
+    },
+    {
+      "text": "sumur",
+      "start": 29.92,
+      "end": 30.32,
+      "type": "word"
+    },
+    {
+      "text": "airmu.",
+      "start": 30.32,
+      "end": 30.76,
+      "type": "word"
+    },
+    {
+      "text": "Tiap",
+      "start": 31.08,
+      "end": 31.36,
+      "type": "word"
+    },
+    {
+      "text": "2",
+      "start": 31.36,
+      "end": 31.6,
+      "type": "word"
+    },
+    {
+      "text": "-5",
+      "start": 31.6,
+      "end": 32.24,
+      "type": "word"
+    },
+    {
+      "text": "tahun,",
+      "start": 32.24,
+      "end": 32.6,
+      "type": "word"
+    },
+    {
+      "text": "lumpurnya",
+      "start": 32.94,
+      "end": 33.46,
+      "type": "word"
+    },
+    {
+      "text": "juga",
+      "start": 33.46,
+      "end": 33.68,
+      "type": "word"
+    },
+    {
+      "text": "wajib",
+      "start": 33.68,
+      "end": 34.22,
+      "type": "word"
+    },
+    {
+      "text": "disedot.",
+      "start": 34.22,
+      "end": 34.66,
+      "type": "word"
+    },
+    {
+      "text": "Kalau",
+      "start": 34.96,
+      "end": 35.14,
+      "type": "word"
+    },
+    {
+      "text": "tidak,",
+      "start": 35.14,
+      "end": 35.5,
+      "type": "word"
+    },
+    {
+      "text": "tanki",
+      "start": 35.94,
+      "end": 36.26,
+      "type": "word"
+    },
+    {
+      "text": "penuh,",
+      "start": 36.26,
+      "end": 36.7,
+      "type": "word"
+    },
+    {
+      "text": "benda",
+      "start": 36.94,
+      "end": 37.18,
+      "type": "word"
+    },
+    {
+      "text": "padat",
+      "start": 37.18,
+      "end": 37.58,
+      "type": "word"
+    },
+    {
+      "text": "ikut",
+      "start": 37.58,
+      "end": 37.9,
+      "type": "word"
+    },
+    {
+      "text": "keluar,",
+      "start": 37.9,
+      "end": 38.16,
+      "type": "word"
+    },
+    {
+      "text": "dan",
+      "start": 38.7,
+      "end": 38.74,
+      "type": "word"
+    },
+    {
+      "text": "air",
+      "start": 38.74,
+      "end": 39.1,
+      "type": "word"
+    },
+    {
+      "text": "sumurmu",
+      "start": 39.1,
+      "end": 39.64,
+      "type": "word"
+    },
+    {
+      "text": "bisa",
+      "start": 39.64,
+      "end": 39.92,
+      "type": "word"
+    },
+    {
+      "text": "kemasukan",
+      "start": 39.92,
+      "end": 40.42,
+      "type": "word"
+    },
+    {
+      "text": "bakteri",
+      "start": 40.42,
+      "end": 41.02,
+      "type": "word"
+    },
+    {
+      "text": "dari",
+      "start": 41.02,
+      "end": 41.26,
+      "type": "word"
+    },
+    {
+      "text": "tinja.",
+      "start": 41.26,
+      "end": 41.74,
+      "type": "word"
+    }
+  ]
+}

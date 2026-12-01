@@ -66,9 +66,11 @@ jobs:
           key: whisper-${{ inputs.model }}
 
       - name: Pasang faster-whisper
-        # av dikunci di 15.1.0: av 19 menghapus argumen `metadata_errors` yang masih
-        # dipakai faster-whisper 1.2.1, sehingga transkrip gagal dengan TypeError.
-        run: pip install --quiet "faster-whisper==1.2.1" "av==15.1.0"
+        # Versi dikunci di requirements.txt (av 15.1.0, karena av 19 menghapus
+        # argumen `metadata_errors` yang masih dipakai faster-whisper 1.2.1).
+        # File itu juga yang dipakai langkah `cache: pip` di atas; tanpa file
+        # dependensi, setup-python berhenti dengan "unable to cache dependencies".
+        run: pip install --quiet -r requirements.txt
 
       - name: Buat stt.json
         env:
