@@ -2,7 +2,7 @@
 // Semua video Nyasar Lab adalah 3D low-poly. Kit ini menyediakan panggung 3D (cahaya + kamera),
 // gerak kamera dari waktu, muncul dengan pegas, material datar, dan palet warna channel.
 import React from "react";
-import {AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
+import {AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 import {ThreeCanvas} from "@remotion/three";
 import {useThree} from "@react-three/fiber";
 import {loadFont} from "@remotion/google-fonts/Poppins";
@@ -48,10 +48,15 @@ export type WatermarkOptions = {
   opacity?: number;
 };
 
+export type MusicOptions = {
+  volume?: number; // kekuatan musik latar, bawaan 0.12 (selalu jauh di bawah suara)
+};
+
 export type Meta = {
   tailSec?: number; // detik hening setelah suara selesai (bawaan 3)
   subtitles?: false | SubtitleOptions; // false = matikan subtitle otomatis
   watermark?: false | WatermarkOptions; // false = matikan logo kecil
+  music?: false | MusicOptions; // false = tanpa musik walau music.mp3 ada
 };
 
 // ---------------------------------------------------------------- waktu dari naskah
@@ -343,6 +348,288 @@ export const Subtitles: React.FC<SubtitleOptions> = ({
           );
         })}
       </div>
+    </div>
+  );
+};
+
+// ================================================================ SUARA
+
+/** Efek suara yang tersedia di public/sfx/ (dibuat sendiri oleh scripts/gen-sfx.mjs). */
+export type SfxKind = "pop" | "whoosh" | "tick" | "impact" | "riser";
+
+const SFX_VOLUME: Record<SfxKind, number> = {pop: 0.5, whoosh: 0.55, tick: 0.4, impact: 0.6, riser: 0.4};
+
+/**
+ * Efek suara pada detik tertentu, biasanya tepat di kata kunci: <Sfx kind="whoosh" at={s2} />.
+ * Musik latar dipasang mesin kalau ada videos/<slug>/music.mp3, jadi jangan pakai <Audio>.
+ */
+export const Sfx: React.FC<{kind: SfxKind; at: number; volume?: number}> = ({kind, at: t0, volume}) => {
+  const {fps} = useVideoConfig();
+  return (
+    <Sequence from={Math.max(0, Math.round(t0 * fps))} layout="none" name={`sfx ${kind}`}>
+      <Audio src={staticFile(`sfx/${kind}.wav`)} volume={volume ?? SFX_VOLUME[kind]} />
+    </Sequence>
+  );
+};
+
+// ================================================================ TRANSISI
+
+/** Kilatan warna layar penuh. Cara termurah menyembunyikan potongan tajam antar adegan. */
+export const Flash: React.FC<{at: number; dur?: number; color?: string; peak?: number}> = ({
+  at: t0,
+  dur = 0.24,
+  color = "#FFFFFF",
+  peak = 0.8,
+}) => {
+  const t = useSec();
+  const u = (t - t0) / Math.max(dur, 0.001);
+  if (u < 0 || u > 1) return null;
+  return <AbsoluteFill style={{background: color, opacity: Math.sin(Math.PI * u) * peak, pointerEvents: "none"}} />;
+};
+
+/**
+ * Panel warna yang menyapu layar. Letakkan potongan adegan di tengah sapuan:
+ * scene lama menghilang di `at + dur/2`, scene baru muncul di detik yang sama.
+ */
+export const Wipe: React.FC<{at: number; dur?: number; color?: string; dir?: "left" | "right" | "up" | "down"}> = ({
+  at: t0,
+  dur = 0.5,
+  color = PAL.krem,
+  dir = "left",
+}) => {
+  const t = useSec();
+  const u = clamp((t - t0) / Math.max(dur, 0.001));
+  if (t < t0 || u > 1) return null;
+  const e = ease.inOut(u);
+  const tx = dir === "left" ? W - 2 * W * e : dir === "right" ? -W + 2 * W * e : 0;
+  const ty = dir === "up" ? H - 2 * H * e : dir === "down" ? -H + 2 * H * e : 0;
+  return <AbsoluteFill style={{background: color, transform: `translate(${tx}px, ${ty}px)`, pointerEvents: "none"}} />;
+};
+
+/** Getaran kamera mulai detik `at`. Tambahkan hasilnya ke posisi kamera di `Rig fn`. */
+export const useShake = (at: number, dur = 0.4, amp = 0.3): [number, number, number] => {
+  const t = useSec();
+  const dt = t - at;
+  if (dt < 0 || dt > dur) return [0, 0, 0];
+  const k = Math.pow(1 - dt / dur, 2) * amp;
+  return [k * Math.sin(dt * 47), k * Math.sin(dt * 61 + 1.7), k * 0.6 * Math.sin(dt * 37)];
+};
+
+// ================================================================ TEKS BERGERAK
+
+const WordIn: React.FC<{word: string; start: number; color?: string}> = ({word, start, color}) => {
+  const p = useSpringAt(start);
+  return (
+    <span
+      style={{
+        display: "inline-block",
+        opacity: Math.min(1, p * 1.6),
+        transform: `translateY(${(1 - p) * 40}px) scale(${0.85 + 0.15 * p})`,
+        color,
+      }}
+    >
+      {word}
+    </span>
+  );
+};
+
+/** Teks yang muncul kata per kata. Paling terasa untuk hook pembuka dan penekanan. */
+export const WordPop: React.FC<{text: string; at: number; stagger?: number; color?: string; style?: React.CSSProperties}> = ({
+  text,
+  at: t0,
+  stagger = 0.09,
+  color,
+  style,
+}) => {
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <div style={{display: "flex", flexWrap: "wrap", gap: "0 18px", justifyContent: "center", ...style}}>
+      {words.map((w, i) => (
+        <WordIn key={i} word={w} start={t0 + i * stagger} color={color} />
+      ))}
+    </div>
+  );
+};
+
+/** Angka yang menghitung naik. Jangan tampilkan angka tanpa sumber (lihat panduan). */
+export const Counter: React.FC<{
+  to: number;
+  at: number;
+  dur?: number;
+  from?: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  style?: React.CSSProperties;
+}> = ({to, at: t0, dur = 0.9, from = 0, decimals = 0, prefix = "", suffix = "", style}) => {
+  const t = useSec();
+  const u = clamp((t - t0) / Math.max(dur, 0.001));
+  const v = from + (to - from) * ease.out(u);
+  const shown = decimals > 0 ? v.toFixed(decimals) : Math.round(v).toLocaleString("id-ID");
+  return (
+    <div style={{fontVariantNumeric: "tabular-nums", fontFamily: FONT, ...style}}>
+      {prefix}
+      {shown}
+      {suffix}
+    </div>
+  );
+};
+
+/** Garis bawah yang tumbuh dari kiri. Taruh di dalam pembungkus teks, tepat di bawah kata. */
+export const Underline: React.FC<{at: number; dur?: number; color?: string; thickness?: number; style?: React.CSSProperties}> = ({
+  at: t0,
+  dur = 0.5,
+  color = PAL.sun,
+  thickness = 10,
+  style,
+}) => {
+  const p = useTween(t0, dur, ease.out);
+  return (
+    <div
+      style={{
+        height: thickness,
+        background: color,
+        borderRadius: thickness,
+        transform: `scaleX(${p})`,
+        transformOrigin: "left center",
+        ...style,
+      }}
+    />
+  );
+};
+
+/** Teks yang diketik huruf per huruf (dengan kursor). */
+export const Typed: React.FC<{text: string; at: number; cps?: number; cursor?: boolean; style?: React.CSSProperties}> = ({
+  text,
+  at: t0,
+  cps = 18,
+  cursor = true,
+  style,
+}) => {
+  const t = useSec();
+  const n = Math.floor(clamp((t - t0) * cps, 0, text.length));
+  const done = n >= text.length;
+  const blink = Math.floor(t * 2.5) % 2 === 0;
+  return (
+    <div style={{whiteSpace: "pre-wrap", fontFamily: FONT, ...style}}>
+      {text.slice(0, n)}
+      {cursor && (!done || blink) ? <span style={{opacity: done ? 0.35 : 0.9}}>|</span> : null}
+    </div>
+  );
+};
+
+// ================================================================ AKSEN 2D (SVG di atas 3D)
+
+const OVERLAY: React.CSSProperties = {position: "absolute", left: 0, top: 0, width: W, height: H, pointerEvents: "none"};
+
+/** Panah yang tergambar dari titik A ke B. Koordinat layar 1080x1920. `bend` melengkungkan. */
+export const Arrow: React.FC<{
+  from: {x: number; y: number};
+  to: {x: number; y: number};
+  at: number;
+  dur?: number;
+  color?: string;
+  width?: number;
+  head?: boolean;
+  bend?: number;
+}> = ({from: a, to: b, at: t0, dur = 0.45, color = PAL.sun, width = 12, head = true, bend = 0}) => {
+  const p = useTween(t0, dur, ease.out);
+  if (p <= 0.001) return null;
+  const mx = (a.x + b.x) / 2;
+  const my = (a.y + b.y) / 2;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const cx = mx - (dy / len) * bend;
+  const cy = my + (dx / len) * bend;
+  const ang = Math.atan2(b.y - cy, b.x - cx);
+  const hs = width * 2.2;
+  const hx = b.x - Math.cos(ang) * hs * 0.9;
+  const hy = b.y - Math.sin(ang) * hs * 0.9;
+  const nx = Math.sin(ang) * hs * 0.55;
+  const ny = -Math.cos(ang) * hs * 0.55;
+  return (
+    <svg style={OVERLAY} viewBox={`0 0 ${W} ${H}`}>
+      <path
+        d={`M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`}
+        fill="none"
+        stroke={color}
+        strokeWidth={width}
+        strokeLinecap="round"
+        pathLength={1}
+        strokeDasharray={1}
+        strokeDashoffset={1 - p}
+      />
+      {head && p > 0.15 ? (
+        <polygon
+          points={`${b.x},${b.y} ${hx + nx},${hy + ny} ${hx - nx},${hy - ny}`}
+          fill={color}
+          opacity={Math.min(1, (p - 0.15) * 2)}
+        />
+      ) : null}
+    </svg>
+  );
+};
+
+/** Lingkaran penanda (mis. “di sini”). Membesar dengan sedikit melenting. */
+export const Ring: React.FC<{x: number; y: number; r?: number; at: number; dur?: number; color?: string; width?: number}> = ({
+  x,
+  y,
+  r = 180,
+  at: t0,
+  dur = 0.45,
+  color = PAL.koral,
+  width = 12,
+}) => {
+  const p = useTween(t0, dur, ease.back);
+  if (p <= 0.001) return null;
+  return (
+    <svg style={OVERLAY} viewBox={`0 0 ${W} ${H}`}>
+      <circle
+        cx={x}
+        cy={y}
+        r={r * (0.5 + 0.5 * p)}
+        fill="none"
+        stroke={color}
+        strokeWidth={width}
+        opacity={Math.min(1, p * 1.5)}
+      />
+    </svg>
+  );
+};
+
+/** Label kecil penunjuk (bukan stiker besar): teks pendek di dekat benda yang ditunjuk. */
+export const Label: React.FC<{
+  x: number;
+  y: number;
+  text: string;
+  at: number;
+  bg?: string;
+  color?: string;
+  size?: number;
+  anchor?: "center" | "left" | "right";
+}> = ({x, y, text, at: t0, bg = PAL.krem, color = PAL.ink, size = 42, anchor = "center"}) => {
+  const p = useSpringAt(t0);
+  if (p <= 0.001) return null;
+  const tx = anchor === "center" ? "-50%" : anchor === "right" ? "-100%" : "0";
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        transform: `translate(${tx}, -50%) scale(${Math.max(p, 0.0001)})`,
+        background: bg,
+        color,
+        fontFamily: FONT,
+        fontWeight: 700,
+        fontSize: fit(text, size, 620, 0.55),
+        padding: "8px 22px",
+        borderRadius: 999,
+        whiteSpace: "nowrap",
+      }}
+    >
+      {text}
     </div>
   );
 };

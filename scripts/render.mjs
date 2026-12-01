@@ -34,6 +34,10 @@ fs.mkdirSync("public", {recursive: true});
 fs.mkdirSync(path.join("src", "current"), {recursive: true});
 fs.copyFileSync(path.join("videos", slug, "voiceover.mp3"), path.join("public", "voiceover.mp3"));
 fs.copyFileSync(path.join("videos", slug, "naskah.txt"), path.join("public", "naskah.txt"));
+// Musik latar opsional: kalau ada videos/<slug>/music.mp3, ikut dipasang mesin.
+const music = path.join("videos", slug, "music.mp3");
+if (fs.existsSync(music)) fs.copyFileSync(music, path.join("public", "music.mp3"));
+else fs.rmSync(path.join("public", "music.mp3"), {force: true});
 const stt = path.join("videos", slug, "stt.json");
 if (fs.existsSync(stt)) fs.copyFileSync(stt, path.join("public", "stt.json"));
 else fs.rmSync(path.join("public", "stt.json"), {force: true});

@@ -37,6 +37,19 @@ export const RemotionRoot: React.FC = () => {
         } catch (e) {
           script = "";
         }
+        // Musik latar opsional: videos/<slug>/music.mp3 disalin render.mjs ke public/.
+        let hasMusic = false;
+        try {
+          const res = await fetch(staticFile("music.mp3"));
+          hasMusic = res.ok;
+          try {
+            await res.body?.cancel();
+          } catch (e) {
+            // sudah terlanjur dibaca: abaikan
+          }
+        } catch (e) {
+          hasMusic = false;
+        }
         let stt: any = null;
         try {
           const res = await fetch(staticFile("stt.json"));
@@ -48,7 +61,7 @@ export const RemotionRoot: React.FC = () => {
         const totalSec = audioSec + (meta.tailSec ?? 3);
         return {
           durationInFrames: Math.ceil(totalSec * FPS),
-          props: {timeline: {...tl, totalSec}},
+          props: {timeline: {...tl, totalSec, hasMusic}},
         };
       }}
     />

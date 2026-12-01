@@ -1,0 +1,16 @@
+# Kunci rahasia (kalau nanti dipakai): jangan pernah ikut ter-upload
+.env
+.env.*
+
+# Hasil instalasi dan render
+node_modules/
+out/
+
+# File yang disalin otomatis oleh scripts/render.mjs
+public/voiceover.mp3
+public/naskah.txt
+public/stt.json
+
+# Sisa Python
+__pycache__/
+*.pyc

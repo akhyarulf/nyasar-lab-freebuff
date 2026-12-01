@@ -1,10 +1,10 @@
 // Panggung: memasang suara, video buatan Claude, subtitle otomatis, dan logo kecil.
 // File ini bagian mesin. Jangan diubah per video.
 import React from "react";
-import {AbsoluteFill, Audio, staticFile} from "remotion";
+import {AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 import * as VideoModule from "../current/Video";
-import {FONT, Logo, Subtitles} from "../kit";
-import type {Meta, WatermarkOptions} from "../kit";
+import {FONT, Logo, Subtitles, clamp} from "../kit";
+import type {Meta, MusicOptions, WatermarkOptions} from "../kit";
 import {setTimeline} from "./store";
 
 const Watermark: React.FC<WatermarkOptions> = ({position = "top-right", size = 110, opacity = 0.7}) => {
@@ -18,6 +18,17 @@ const Watermark: React.FC<WatermarkOptions> = ({position = "top-right", size = 1
       <Logo size={size} />
     </div>
   );
+};
+
+// Musik latar: videos/<slug>/music.mp3 (opsional). Otomatis dikecilkan jauh di bawah
+// suara, dengan fade masuk dan fade keluar, lalu diulang kalau lebih pendek dari video.
+const Music: React.FC<{totalSec: number; volume: number}> = ({totalSec, volume}) => {
+  const {fps} = useVideoConfig();
+  const vol = (fr: number) => {
+    const s = fr / fps;
+    return volume * Math.min(clamp(s / 1.2), clamp((totalSec - s) / 1.6));
+  };
+  return <Audio src={staticFile("music.mp3")} loop volume={vol} />;
 };
 
 // Baca ekspor lewat kunci dinamis supaya Webpack tidak mengeluh kalau `meta` (opsional) tidak ada.
@@ -34,6 +45,9 @@ export const Stage: React.FC<{timeline: any}> = ({timeline}) => {
   return (
     <AbsoluteFill style={{background: "#000", fontFamily: FONT}}>
       <Audio src={staticFile("voiceover.mp3")} />
+      {timeline.hasMusic && meta.music !== false && (
+        <Music totalSec={timeline.totalSec ?? 0} volume={(meta.music as MusicOptions)?.volume ?? 0.12} />
+      )}
       <Video />
       {meta.subtitles !== false && <Subtitles {...(meta.subtitles || {})} />}
       {meta.watermark !== false && <Watermark {...(meta.watermark || {})} />}
