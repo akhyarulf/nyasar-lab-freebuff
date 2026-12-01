@@ -174,22 +174,59 @@ export const Obj: React.FC<{
   color: string;
   opacity?: number;
   outline?: number;
+  outlineColor?: string;
+  rough?: number;
   shadow?: boolean;
   children?: React.ReactNode;
-}> = ({pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, color, opacity = 1, outline = 0.04, shadow = true, children}) => (
+}> = ({
+  pos = [0, 0, 0],
+  rot = [0, 0, 0],
+  scale = 1,
+  color,
+  opacity = 1,
+  outline = 0.04,
+  outlineColor = PAL.ink,
+  rough = 0.9,
+  shadow = true,
+  children,
+}) => (
   <group position={pos} rotation={rot} scale={scale}>
     <mesh castShadow={shadow} receiveShadow={shadow}>
       {children}
-      <Mat color={color} opacity={opacity} />
+      <Mat color={color} opacity={opacity} rough={rough} />
     </mesh>
     {outline > 0 && opacity >= 0.99 ? (
       <mesh scale={1 + outline}>
         {children}
-        <meshBasicMaterial color={PAL.ink} side={THREE.BackSide} />
+        <meshBasicMaterial color={outlineColor} side={THREE.BackSide} />
       </mesh>
     ) : null}
   </group>
 );
+
+/**
+ * Pipa atau batang yang menyambung dua titik 3D (a ke b). Panjang dan putarannya dihitung otomatis.
+ * Pakai untuk pipa, selang, tali, dan lengan yang menghubungkan dua benda.
+ */
+export const Tube: React.FC<{a: V3; b: V3; r?: number; color: string; outline?: number; shadow?: boolean}> = ({
+  a,
+  b,
+  r = 0.18,
+  color,
+  outline = 0.08,
+  shadow = true,
+}) => {
+  const dir = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  const len = Math.max(dir.length(), 0.0001);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  const e = new THREE.Euler().setFromQuaternion(q);
+  const mid: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  return (
+    <Obj pos={mid} rot={[e.x, e.y, e.z] as V3} color={color} outline={outline} shadow={shadow}>
+      <cylinderGeometry args={[r, r, len, 8]} />
+    </Obj>
+  );
+};
 
 // Bayangan: shadow map diaktifkan langsung di renderer (tanpa prop, supaya aman di semua versi).
 const GLSetup: React.FC = () => {
@@ -211,6 +248,8 @@ const KeyLight: React.FC = () => {
     l.castShadow = true;
     l.shadow.mapSize.set(1024, 1024);
     l.shadow.bias = -0.0009;
+    l.shadow.normalBias = 0.02;
+    l.shadow.radius = 3;
     const c = l.shadow.camera;
     c.left = -14;
     c.right = 14;
@@ -238,6 +277,7 @@ export const Scene3D: React.FC<{
   <AbsoluteFill style={{background: bg}}>
     <ThreeCanvas width={W} height={H} camera={{fov, position: camera}}>
       {!flat && <GLSetup />}
+      {!flat && <hemisphereLight args={[PAL.krem, PAL.teal, 0.35]} />}
       <ambientLight intensity={flat ? 0.9 : 0.5} color={PAL.krem} />
       {flat ? (
         <directionalLight position={[4, 8, 6]} intensity={1.4} />
@@ -669,6 +709,88 @@ export const Ring: React.FC<{x: number; y: number; r?: number; at: number; dur?:
         opacity={Math.min(1, p * 1.5)}
       />
     </svg>
+  );
+};
+
+/**
+ * Tekstur kertas + vignette di atas kanvas 3D: butiran halus dan sudut yang sedikit menggelap.
+ * Ini yang membuat render terasa seperti ilustrasi cetak, bukan plastik mengkilap.
+ * Pasang SEKALI, tepat setelah <Scene3D> (sebelum teks dan stiker).
+ */
+export const Grain: React.FC<{opacity?: number; vignette?: number}> = ({opacity = 0.16, vignette = 0.26}) => (
+  <AbsoluteFill style={{pointerEvents: "none"}}>
+    <AbsoluteFill
+      style={{
+        opacity,
+        backgroundImage: `radial-gradient(${PAL.ink} 0.5px, transparent 0.6px), radial-gradient(${PAL.ink} 0.4px, transparent 0.5px)`,
+        backgroundSize: "7px 7px, 11px 11px",
+        backgroundPosition: "0 0, 3px 5px",
+      }}
+    />
+    <AbsoluteFill style={{boxShadow: `inset 0 0 ${Math.round(H * 0.5)}px ${PAL.ink}`, opacity: vignette}} />
+  </AbsoluteFill>
+);
+
+/**
+ * Label penunjuk bergaya catatan ilustrasi: titik di benda, garis siku, lalu kapsul teks.
+ * `x,y` = titik yang ditunjuk (koordinat layar), `tx,ty` = posisi tengah label.
+ * Pasang setelah <Scene3D>, di zona aman.
+ */
+export const Callout: React.FC<{
+  x: number;
+  y: number;
+  tx?: number;
+  ty?: number;
+  text: string;
+  at: number;
+  bg?: string;
+  color?: string;
+  size?: number;
+  line?: string;
+}> = ({x, y, tx, ty, text, at: t0, bg = PAL.sun, color = PAL.ink, size = 40, line = PAL.ink}) => {
+  const p = useTween(t0, 0.35, ease.out);
+  const q = useTween(t0 + 0.1, 0.4, ease.out);
+  if (p <= 0.001) return null;
+  const lx = tx ?? x;
+  const ly = ty ?? y - 150;
+  const mid = (y + ly) / 2;
+  return (
+    <>
+      <svg style={OVERLAY} viewBox={`0 0 ${W} ${H}`}>
+        <path
+          d={`M ${x} ${y} L ${x} ${mid} L ${lx} ${mid} L ${lx} ${ly + size * 0.62}`}
+          fill="none"
+          stroke={line}
+          strokeWidth={6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          pathLength={1}
+          strokeDasharray={1}
+          strokeDashoffset={1 - q}
+          opacity={0.75}
+        />
+        <circle cx={x} cy={y} r={11 * p} fill={line} />
+      </svg>
+      <div
+        style={{
+          position: "absolute",
+          left: lx,
+          top: ly,
+          transform: `translate(-50%, -50%) scale(${Math.max(p, 0.0001)})`,
+          background: bg,
+          color,
+          fontFamily: FONT,
+          fontWeight: 800,
+          fontSize: fit(text, size, 520, 0.55),
+          padding: "10px 26px",
+          borderRadius: 999,
+          border: `5px solid ${line}`,
+          whiteSpace: "nowrap",
+        }}
+      >
+        {text}
+      </div>
+    </>
   );
 };
 

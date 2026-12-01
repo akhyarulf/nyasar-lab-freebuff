@@ -70,9 +70,9 @@ export function validateProject(root, slug) {
     err("Video.tsx memakai perkakas 2D lama (Camera, PopSvg, starPoints) yang sudah dihapus. Gerakkan kamera dengan <Rig> di dalam <Scene3D>.");
   if (/<svg\b/.test(src)) warn("Video.tsx memakai <svg>. Video ini seharusnya full 3D: bentuk digambar dengan mesh, bukan SVG 2D.");
   const meshCount = (src.match(/<mesh\b/g) || []).length + 2 * (src.match(/<Obj\b/g) || []).length;
-  if (meshCount > 110)
+  if (meshCount > 150)
     warn(
-      `Perkiraan ${meshCount} mesh di Video.tsx (batas anjuran sekitar 110, termasuk garis tepi <Obj>). Render tanpa GPU bisa sangat lambat.`
+      `Perkiraan ${meshCount} mesh di Video.tsx (batas anjuran sekitar 150, termasuk garis tepi <Obj>). Render tanpa GPU bisa sangat lambat.`
     );
   if (!/<Obj\b/.test(src))
     warn("Video.tsx belum memakai <Obj>: benda 3D tanpa garis tepi ink terlihat belum jadi. Bungkus benda utama dengan <Obj> dari kit.");

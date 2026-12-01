@@ -227,7 +227,10 @@ Ini yang membuat video terasa seperti motion graphic, bukan slideshow. Wajib dip
 | `<Scene3D bg fov camera flat?>` | **panggung 3D wajib**: latar solid, cahaya tiga arah (utama + isi + tepi) dengan bayangan, kanvas 1080x1920. `flat` mematikan bayangan (khusus video lama). Benda 3D dan `<Rig>` jadi anaknya |
 | `<Rig keys fn easing>` | kamera 3D dari waktu. `keys={[{t, pos:[x,y,z], look:[x,y,z], fov}]}` bergerak halus antar key (yang tidak diisi mengikuti key sebelumnya), atau `fn={(t) => ({pos, look, fov})}` untuk gerak bebas |
 | `orbit(sudut, radius, tinggi, pusat?)` | titik kamera di lingkaran (dipakai di `fn` Rig untuk orbit) |
-| `<Obj color pos? rot? scale? outline? opacity?>` | **benda bergaya ilustrasi**: mesh + garis tepi ink + bayangan. `outline` = tebal garis (pecahan ukuran, bawaan 0.04; 0 = tanpa garis). Pakai untuk benda utama |
+| `<Obj color pos? rot? scale? outline? outlineColor? rough? opacity?> ` | **benda bergaya ilustrasi**: mesh + garis tepi ink + bayangan. `outline` = tebal garis (pecahan ukuran, bawaan 0.04; 0 = tanpa garis), `outlineColor` (bawaan `PAL.ink`), `rough` = kekasaran material (bawaan 0.9). Pakai untuk benda utama |
+| `<Tube a={[x,y,z]} b={[x,y,z]} r color outline?>` | pipa/batang/tali yang menyambung dua titik 3D; panjang dan putarannya dihitung otomatis |
+| `<Grain opacity? vignette?>` | tekstur kertas + vignette di atas kanvas. Pasang **sekali**, tepat setelah `<Scene3D>` dan sebelum teks |
+| `<Callout x y tx? ty? text at bg?>` | label penunjuk bergaya catatan ilustrasi: titik di benda, garis siku, lalu kapsul teks |
 | `<Mat color opacity? rough?>` | material datar (solid + flatShading) untuk butiran kecil dan benda transparan |
 | `<Pop3 start position rotation scale>` | grup 3D yang muncul dengan pegas mulai detik `start` |
 | `<Show from to fade>` | lapisan HTML layar penuh yang hanya tampil di rentang detik (untuk teks) |
@@ -256,7 +259,8 @@ Ini yang membuat video terasa seperti motion graphic, bukan slideshow. Wajib dip
 ## Resep 3D
 
 Render 3D berjalan di server tanpa GPU, jadi **batasi beban**:
-- Paling banyak sekitar 110 mesh terlihat sekaligus (satu `<Obj>` = dua mesh: benda + garis tepi), satu shadow map 1024, tanpa tekstur, tanpa efek pasca-proses. Benda yang belum/sudah tidak dipakai disembunyikan dengan `visible={false}` atau tidak dirender sama sekali (`{kondisi && <Benda/>}`).
+- Paling banyak sekitar 150 mesh terlihat sekaligus (satu `<Obj>` = dua mesh: benda + garis tepi), satu shadow map 1024, tanpa tekstur gambar, tanpa efek pasca-proses. Butiran dekoratif (rumput, kerikil, batu dalam tanah) pakai `<mesh>` + `<Mat>` tanpa garis tepi supaya murah.
+- Kekayaan visual datang dari **susunan dan detail bentuk**, bukan dari jumlah mesh: lapisan tanah, garis sambungan beton, baut, pipa yang benar-benar tersambung (`<Tube>`), rumput di permukaan, dan `<Grain>` untuk tekstur kertas. Segala gradien/tekstur hanya boleh lewat `<Grain>`; material benda tetap warna solid. Benda yang belum/sudah tidak dipakai disembunyikan dengan `visible={false}` atau tidak dirender sama sekali (`{kondisi && <Benda/>}`).
 - Geometri kasar: `icosahedronGeometry args={[r, 1]}` (detail 0 atau 1), `sphereGeometry args={[r, 10, 8]}`, `cylinderGeometry` dengan 6 sampai 12 sisi, `boxGeometry`, `coneGeometry`, `octahedronGeometry`, `torusGeometry args={[r, tebal, 6, 14]}`.
 - Cahaya sudah diurus `<Scene3D>` (utama dari kanan-atas, isi teal dari kiri, tepi sun dari belakang). Jangan menambah lampu. `ambientLight` sengaja rendah supaya bentuk benda terbaca dari bayangan.
 
