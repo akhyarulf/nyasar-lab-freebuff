@@ -1,0 +1,156 @@
+// Cek file video SEBELUM render, supaya salah ketik ketahuan dalam hitungan detik,
+// bukan setelah render 10 menit. Tidak butuh npm install.
+// Pakai:  node scripts/check.mjs [slug]
+import fs from "node:fs";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+import {alignWords, locatePhrase, parseStt, tokenizeScript} from "../src/engine/timing.mjs";
+
+const ALLOWED_IMPORTS = [
+  /^react$/,
+  /^remotion$/,
+  /^\.\.\/kit$/,
+  /^@remotion\/google-fonts\/[A-Za-z0-9]+$/,
+  // 3D low-poly (wajib untuk semua video)
+  /^three$/,
+  /^@remotion\/three$/,
+  /^@react-three\/fiber$/,
+];
+
+const lineOf = (src, index) => src.slice(0, index).split("\n").length;
+
+export function validateProject(root, slug) {
+  const errors = [];
+  const warnings = [];
+  const info = [];
+  const err = (m) => errors.push(m);
+  const warn = (m) => warnings.push(m);
+  const dir = path.join(root, "videos", slug);
+
+  if (!fs.existsSync(dir)) {
+    err(`Folder videos/${slug}/ tidak ada.`);
+    return {errors, warnings, info};
+  }
+  const vPath = path.join(dir, "Video.tsx");
+  const nPath = path.join(dir, "naskah.txt");
+  const mp3 = path.join(dir, "voiceover.mp3");
+  const sttPath = path.join(dir, "stt.json");
+
+  if (!fs.existsSync(mp3)) err(`videos/${slug}/voiceover.mp3 tidak ada.`);
+  if (!fs.existsSync(nPath)) err(`videos/${slug}/naskah.txt tidak ada.`);
+  if (!fs.existsSync(vPath)) err(`videos/${slug}/Video.tsx tidak ada.`);
+  if (errors.length) return {errors, warnings, info};
+
+  // ---- naskah
+  const script = fs.readFileSync(nPath, "utf8");
+  const tokens = tokenizeScript(script);
+  if (!tokens.length) {
+    err("naskah.txt kosong.");
+    return {errors, warnings, info};
+  }
+  info.push(`Naskah: ${tokens.length} kata (sekitar ${Math.round(tokens.length / 2.2)} detik bila dibaca).`);
+  if (tokens.length > 120) warn("Naskah lebih dari 120 kata: video kemungkinan lebih dari 55 detik.");
+
+  // ---- Video.tsx
+  const src = fs.readFileSync(vPath, "utf8");
+  if (!/export\s+default\b/.test(src)) err("Video.tsx tidak punya `export default` (komponen React utama).");
+
+  for (const m of src.matchAll(/(?:^|\n)\s*import\s+(?:[^"';]*?\s+from\s+)?["']([^"']+)["']/g)) {
+    const mod = m[1];
+    if (!ALLOWED_IMPORTS.some((re) => re.test(mod))) {
+      err(
+        `Video.tsx baris ${lineOf(src, m.index + 1)}: import dari "${mod}" tidak diizinkan. ` +
+          `Hanya: react, remotion, ../kit, @remotion/google-fonts/<NamaFont>, three, @remotion/three, @react-three/fiber.`
+      );
+    }
+  }
+  if (!/<Scene3D\b|<ThreeCanvas\b/.test(src))
+    err("Video.tsx bukan 3D: semua video Nyasar Lab harus 3D. Pakai <Scene3D> dari ../kit (atau <ThreeCanvas>) sebagai panggung utama.");
+  if (/<(?:Camera|PopSvg)\b|\bstarPoints\b/.test(src))
+    err("Video.tsx memakai perkakas 2D lama (Camera, PopSvg, starPoints) yang sudah dihapus. Gerakkan kamera dengan <Rig> di dalam <Scene3D>.");
+  if (/<svg\b/.test(src)) warn("Video.tsx memakai <svg>. Video ini seharusnya full 3D: bentuk digambar dengan mesh, bukan SVG 2D.");
+  const meshCount = (src.match(/<mesh\b/g) || []).length;
+  if (meshCount > 60) warn(`Ada ${meshCount} tag <mesh> di Video.tsx (batas anjuran sekitar 60 per adegan). Render tanpa GPU bisa sangat lambat.`);
+  if (/<Audio\b/.test(src)) err("Video.tsx tidak boleh memakai <Audio>: suara dipasang otomatis oleh mesin.");
+  if (/Math\.random\s*\(/.test(src)) err("Video.tsx memakai Math.random(): hasil render jadi tidak stabil. Pakai random(\"seed\") dari remotion.");
+  if (/\b(?:src|href)\s*=\s*["']https?:/.test(src) || /url\(\s*["']?https?:/.test(src))
+    warn("Video.tsx tampaknya memuat file dari internet (http). Render bisa gagal. Gambar sebaiknya digambar sendiri dengan SVG.");
+  if (/\btransition\s*:|@keyframes|\banimation\s*:/.test(src))
+    warn("Video.tsx memakai CSS transition/animation. Itu tidak ikut terekam saat render. Pakai useTween/useSpringAt/useSec.");
+  if (/\bat\s*\(/.test(src) === false) warn("Video.tsx tidak memakai at(\"frasa\"). Visual tidak akan terikat ke kata di voice over.");
+  if (/\buseFrame\s*\(/.test(src))
+    warn("Video.tsx memakai useFrame() dari react-three-fiber. Itu tidak sinkron dengan render video. Hitung gerak dari useSec()/useTween() lalu atur posisi objek langsung.");
+  if (/\bcastShadow\b|\breceiveShadow\b|\bshadows\b/.test(src))
+    warn("Video.tsx memakai bayangan 3D. Selain berat dirender tanpa GPU, itu melanggar gaya datar. Hapus castShadow/receiveShadow/shadows.");
+  if (/<(?:meshStandardMaterial|meshPhongMaterial|meshLambertMaterial)\b(?![^>]*flatShading)/.test(src))
+    warn("Ada material 3D tanpa flatShading. Untuk tampilan low-poly yang datar, tambahkan flatShading pada materialnya.");
+  const lines = src.split("\n").length;
+  if (lines > 700) warn(`Video.tsx ${lines} baris, cukup panjang. Pertimbangkan menyederhanakan supaya mudah diperbaiki.`);
+
+  // ---- frasa di at()/atEnd() harus ada di naskah
+  const re = /\b(at|atEnd)\(\s*(["'`])((?:\\.|(?!\2)[^\\])*)\2\s*(?:,\s*(\d+)\s*)?\)/g;
+  let count = 0;
+  for (const m of src.matchAll(re)) {
+    const phrase = m[3];
+    if (m[2] === "`" && phrase.includes("${")) continue; // frasa dinamis: tidak bisa dicek
+    count++;
+    const nth = m[4] ? Number(m[4]) : 1;
+    if (!locatePhrase(tokens, phrase, nth)) {
+      err(
+        `Video.tsx baris ${lineOf(src, m.index)}: ${m[1]}("${phrase}"${nth > 1 ? ", " + nth : ""}) ` +
+          `tidak ditemukan di naskah.txt. Frasa harus sama persis dengan kata di naskah (huruf besar/kecil dan tanda baca tidak berpengaruh).`
+      );
+    }
+  }
+  info.push(`Pemicu waktu (at/atEnd) yang dicek: ${count}.`);
+
+  // ---- stt.json
+  if (fs.existsSync(sttPath)) {
+    let words = [];
+    try {
+      words = parseStt(JSON.parse(fs.readFileSync(sttPath, "utf8")));
+    } catch (e) {
+      err(`stt.json bukan JSON yang valid: ${e.message}`);
+    }
+    if (!errors.length) {
+      if (!words.length) err("stt.json terbaca tapi tidak ada kata di dalamnya. Pastikan ekspor Speech to Text berformat JSON (bukan SRT).");
+      else {
+        const r = alignWords(tokens, words);
+        const pct = Math.round(r.matchRatio * 100);
+        info.push(`Kecocokan naskah dengan transkrip audio: ${pct}%.`);
+        if (r.matchRatio < 0.5)
+          err(
+            `Kecocokan naskah dengan stt.json hanya ${pct}%. Kemungkinan stt.json masih dari video sebelumnya (lupa ditimpa), ` +
+              `atau naskah.txt berubah setelah voice over dibuat. Upload stt.json yang baru.`
+          );
+        else if (r.matchRatio < 0.7) warn(`Kecocokan naskah dengan audio hanya ${pct}%. Apakah naskah berubah setelah voice over dibuat?`);
+      }
+    }
+  } else {
+    warn("stt.json tidak ada: subtitle dan pemicu waktu memakai perkiraan dan bisa meleset beberapa detik.");
+  }
+  return {errors, warnings, info};
+}
+
+export function printReport(slug, r) {
+  console.log(`\n== ${slug} ==`);
+  r.info.forEach((m) => console.log("  i  " + m));
+  r.warnings.forEach((m) => console.log("  !  " + m));
+  r.errors.forEach((m) => console.log("  X  " + m));
+  console.log(r.errors.length ? `  GAGAL: ${r.errors.length} masalah harus diperbaiki.` : "  OK");
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const arg = process.argv[2];
+  const vdir = path.join(root, "videos");
+  const slugs = arg ? [arg] : fs.existsSync(vdir) ? fs.readdirSync(vdir).filter((d) => fs.statSync(path.join(vdir, d)).isDirectory()) : [];
+  let bad = 0;
+  for (const s of slugs) {
+    const r = validateProject(root, s);
+    printReport(s, r);
+    if (r.errors.length) bad++;
+  }
+  process.exit(bad ? 1 : 0);
+}
