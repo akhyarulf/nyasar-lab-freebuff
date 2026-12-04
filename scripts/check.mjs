@@ -1,5 +1,5 @@
 // Cek file video SEBELUM render, supaya salah ketik ketahuan dalam hitungan detik,
-// bukan setelah render 10 menit. Tidak butuh npm install.
+// bukan setelah render selesai. Tidak butuh npm install.
 // Pakai:  node scripts/check.mjs [slug]
 import fs from "node:fs";
 import path from "node:path";
@@ -11,7 +11,7 @@ const ALLOWED_IMPORTS = [
   /^remotion$/,
   /^\.\.\/kit$/,
   /^@remotion\/google-fonts\/[A-Za-z0-9]+$/,
-  // 3D low-poly (wajib untuk semua video)
+  // 3D low-poly (hanya video lama; video baru digambar 2D/SVG)
   /^three$/,
   /^@remotion\/three$/,
   /^@react-three\/fiber$/,
@@ -64,18 +64,33 @@ export function validateProject(root, slug) {
       );
     }
   }
-  if (!/<Scene3D\b|<ThreeCanvas\b/.test(src))
-    err("Video.tsx bukan 3D: semua video Nyasar Lab harus 3D. Pakai <Scene3D> dari ../kit (atau <ThreeCanvas>) sebagai panggung utama.");
-  if (/<(?:Camera|PopSvg)\b|\bstarPoints\b/.test(src))
-    err("Video.tsx memakai perkakas 2D lama (Camera, PopSvg, starPoints) yang sudah dihapus. Gerakkan kamera dengan <Rig> di dalam <Scene3D>.");
-  if (/<svg\b/.test(src)) warn("Video.tsx memakai <svg>. Video ini seharusnya full 3D: bentuk digambar dengan mesh, bukan SVG 2D.");
-  const meshCount = (src.match(/<mesh\b/g) || []).length + 2 * (src.match(/<Obj\b/g) || []).length;
-  if (meshCount > 150)
-    warn(
-      `Perkiraan ${meshCount} mesh di Video.tsx (batas anjuran sekitar 150, termasuk garis tepi <Obj>). Render tanpa GPU bisa sangat lambat.`
+  const is3D = /<Scene3D\b|<ThreeCanvas\b/.test(src);
+  const is2D = /<svg\b/.test(src);
+  if (!is3D && !is2D)
+    err(
+      "Video.tsx tidak punya panggung: gambar adegan dengan <svg> (2D, cara sekarang: satu peta viewBox) atau <Scene3D> (video lama)."
     );
-  if (!/<Obj\b/.test(src))
-    warn("Video.tsx belum memakai <Obj>: benda 3D tanpa garis tepi ink terlihat belum jadi. Bungkus benda utama dengan <Obj> dari kit.");
+  if (is3D && is2D)
+    warn("Video.tsx mencampur <Scene3D> dan <svg>. Pilih satu gaya: 2D penuh (satu peta SVG) atau 3D penuh.");
+  if (/<(?:Camera|PopSvg)\b|\bstarPoints\b/.test(src))
+    err(
+      "Video.tsx memakai perkakas 2D lama (Camera, PopSvg, starPoints) yang sudah dihapus. Kamera 2D sekarang digerakkan lewat viewBox di dalam <svg>."
+    );
+  if (is2D && !/viewBox=/.test(src))
+    warn("Ada <svg> tanpa viewBox: kamera 2D (pan/zoom) hampir selalu digerakkan lewat viewBox.");
+  if (is2D && /\bscale\(/.test(src) && /non-scaling-stroke/.test(src))
+    warn(
+      "Video.tsx memakai non-scaling-stroke bersama scale(): di Chrome bentuk bisa hilang/berubah. Lebih aman ukur tebal garis dalam satuan dunia dan gerakkan kamera lewat viewBox."
+    );
+  if (is3D) {
+    const meshCount = (src.match(/<mesh\b/g) || []).length + 2 * (src.match(/<Obj\b/g) || []).length;
+    if (meshCount > 150)
+      warn(
+        `Perkiraan ${meshCount} mesh di Video.tsx (batas anjuran sekitar 150, termasuk garis tepi <Obj>). Render tanpa GPU bisa sangat lambat.`
+      );
+    if (!/<Obj\b/.test(src))
+      warn("Video.tsx belum memakai <Obj>: benda 3D tanpa garis tepi ink terlihat belum jadi. Bungkus benda utama dengan <Obj> dari kit.");
+  }
   if (/<Audio\b/.test(src)) err("Video.tsx tidak boleh memakai <Audio>: pakai <Sfx> dari kit untuk efek suara (musik latar dipasang mesin).");
   // ---- efek suara: nama kind harus salah satu yang ada di public/sfx/
   const SFX_KINDS = ["pop", "whoosh", "tick", "impact", "riser"];
@@ -97,7 +112,7 @@ export function validateProject(root, slug) {
   if (/<(?:meshStandardMaterial|meshPhongMaterial|meshLambertMaterial)\b(?![^>]*flatShading)/.test(src))
     warn("Ada material 3D tanpa flatShading. Untuk tampilan low-poly yang datar, tambahkan flatShading pada materialnya.");
   const lines = src.split("\n").length;
-  if (lines > 700) warn(`Video.tsx ${lines} baris, cukup panjang. Pertimbangkan menyederhanakan supaya mudah diperbaiki.`);
+  if (lines > 800) warn(`Video.tsx ${lines} baris, cukup panjang. Pertimbangkan menyederhanakan supaya mudah diperbaiki.`);
 
   // ---- frasa di at()/atEnd() harus ada di naskah
   const re = /\b(at|atEnd)\(\s*(["'`])((?:\\.|(?!\2)[^\\])*)\2\s*(?:,\s*(\d+)\s*)?\)/g;

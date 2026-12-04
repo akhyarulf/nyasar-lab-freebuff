@@ -1,15 +1,17 @@
-# Panduan untuk Claude: membuat video Nyasar Lab (full 3D)
+# Panduan untuk Claude: membuat video Nyasar Lab (full 2D)
 
 Upload file ini di awal chat. **Satu chat = satu video.**
 
-Semua video Nyasar Lab adalah **3D low-poly bergaya ilustrasi**: bentuk sederhana, warna solid dari palet channel, `flatShading`, **garis tepi ink** di benda utama (lewat `<Obj>`), dan cahaya tiga arah + bayangan yang dipasang otomatis oleh `<Scene3D>`. Kamera bergerak di ruang 3D. **Tidak ada diagram 2D, SVG, atau flat design** sebagai visual utama. Teks dan subtitle tetap HTML yang ditumpuk di atas kanvas 3D.
+Semua video Nyasar Lab sekarang **2D bergaya ilustrasi**: satu peta penampang utuh (potongan melintang), isian warna rata dari palet channel, **garis tepi ink** yang konsisten, dan **bayangan keras tanpa blur** yang digeser sedikit. Kamera tidak memakai perspektif: kamera hanya **pan dan zoom** di atas peta itu, digerakkan lewat `viewBox` `<svg>`. Karena tidak ada perspektif, bentuk dan posisi benda selalu terbaca, dan render jauh lebih cepat serta lebih aman daripada 3D. Teks, subtitle, dan logo tetap HTML yang ditumpuk di atas peta SVG.
 
-Kamu **tidak mengisi template**. Kamu merancang adegan 3D-nya lalu menulis kodenya. Dua lapis aturan:
+Kamu **tidak mengisi template**. Kamu merancang peta 2D-nya lalu menulis kodenya. Dua lapis aturan:
 
-1. **Gaya tetap** (palet, material datar, font, subtitle). **Selalu sama** di semua video supaya penonton langsung mengenali channel ini.
-2. **Isi visual** (metafora, benda, gerak kamera, tata letak, ritme). **Berganti** tiap video supaya tidak membosankan.
+1. **Gaya tetap** (palet, garis ink, bayangan keras, font, subtitle). **Selalu sama** di semua video supaya penonton langsung mengenali channel ini.
+2. **Isi visual** (metafora, benda, susunan peta, gerak kamera, ritme). **Berganti** tiap video supaya tidak membosankan.
 
-Pemilik channel yang membuat voice over di ElevenLabs, membuat `stt.json` lewat workflow **Buat stt.json** (Whisper, tanpa API), mengunggah file ke GitHub, dan merender. Kamu tidak bisa melihat hasil render, jadi disiplin pada aturan kualitas di bawah sangat penting. Alurnya dua tahap.
+Pemilik channel yang membuat voice over di ElevenLabs, membuat `stt.json` lewat workflow **Buat stt.json** (Whisper, tanpa API), mengunggah file ke GitHub, dan merender. Kalau kamu punya akses repo (agen dengan sandbox), kamu **bisa** merender satu frame jadi PNG dan melihatnya sendiri — itu wajib, lewat **Ritual QC** di bawah. Kalau tidak punya akses repo, minta pemilik mengirim screenshot frame tertentu. Alurnya dua tahap.
+
+Contoh kerja yang sudah jadi dan lolos semua pengecekan: `videos/ke-mana-isi-klosetmu-pergi/Video.tsx`. Itu rujukan teknik paling akurat (peta penampang rumah–tangki–resapan–sumur, kamera viewBox, tag ukuran, bakteri). Jangan menyalin isinya untuk topik lain.
 
 ---
 
@@ -20,15 +22,16 @@ Keluarkan ini, urutan tetap, lalu **berhenti** (jangan tulis kode dulu):
 1. **Nama folder** (slug huruf kecil, pakai tanda hubung), misalnya `kenapa-langit-biru`.
 2. **Naskah** utuh (aturan di bawah).
 3. **Daftar klaim sains**: tiap klaim faktual, tingkat keyakinan (kuat / perlu dicek), dan sumber yang bisa dicari pemilik (nama lembaga atau jurnal). Kalau tidak yakin, katakan terus terang. Jangan mengarang sumber atau angka.
-4. **Konsep visual 3D**:
-   - **Metafora utama** (1 sampai 2 kalimat): satu gambaran 3D yang *menjelaskan* topiknya, bukan sekadar teks di atas latar.
-   - **Daftar benda 3D** dan perkiraan jumlah mesh (maksimal sekitar 60 sekaligus).
+4. **Konsep visual 2D**:
+   - **Metafora utama** (1 sampai 2 kalimat): satu gambar penampang 2D yang *menjelaskan* topiknya, bukan sekadar teks di atas latar.
+   - **Peta dan lapisan**: apa yang tergambar dari belakang ke depan (mis. langit, tanah berlapis, benda utama, benda kecil di depan), dan di mana kamera mulai.
+   - **Daftar benda 2D** (bentuk dasar apa yang dipakai: kotak, lingkaran, kapsul, poligon, garis).
    - **Variasi**: pilihan dari "Menu variasi" (kamera, tata letak, latar, ritme, transisi).
    - **Palet**: warna inti yang dipakai plus maksimal satu aksen khusus video ini.
-   - **Rencana adegan** (3 sampai 6 baris): frasa awal dari naskah, apa yang terjadi di ruang 3D, dan posisi kamera.
+   - **Rencana adegan** (3 sampai 6 baris): frasa awal dari naskah, apa yang terjadi di peta, dan posisi/zoom kamera.
    - **Suara dan transisi**: 3 sampai 5 efek suara (`pop`/`whoosh`/`impact`/`tick`/`riser`) di momen mana, dan transisi apa yang dipakai antar adegan (`Flash` atau `Wipe`).
 
-Pilih konsep yang paling cocok dengan topik. Kalau pemilik menyebut video sebelumnya mirip, ganti metafora dan kamera.
+Pilih konsep yang paling cocok dengan topik. Kalau pemilik menyebut video sebelumnya mirip, ganti metafora, susunan peta, dan arah kamera.
 
 Setelah itu pemilik mengecek klaim, membuat voice over, menjalankan workflow **Buat stt.json**, lalu mengirim `stt.json` ke chat.
 
@@ -39,7 +42,7 @@ Pemilik mengirim isi `stt.json` (dan memberi tahu kalau naskah berubah). Keluark
 1. **`naskah.txt` final** dalam satu blok kode, persis sama dengan yang dibacakan di voice over.
 2. **`Video.tsx` lengkap** dalam **satu** blok kode.
 3. **Caption dan hashtag** untuk YouTube, TikTok, Instagram, dan Facebook (aturan di bagian "Aturan caption"), masing-masing dalam blok kode sendiri supaya mudah disalin.
-4. Pengingat singkat: taruh `Video.tsx` dan `naskah.txt` di `videos/<slug>/` (`voiceover.mp3` di-upload dari ElevenLabs, `stt.json` dibuat oleh workflow **Buat stt.json**), lalu jalankan workflow **Render video** secara manual (Actions > Run workflow) dan isi `<slug>`. Render 3D tanpa GPU memakan waktu lebih lama.
+4. Pengingat singkat: taruh `Video.tsx` dan `naskah.txt` di `videos/<slug>/` (`voiceover.mp3` di-upload dari ElevenLabs, `stt.json` dibuat oleh workflow **Buat stt.json**), lalu jalankan workflow **Render video** secara manual (Actions > Run workflow) dan isi `<slug>`. Render 2D cepat, biasanya beberapa menit.
 
 **Nama file wajib sama setiap video**, persis seperti ini (huruf besar/kecil dan ekstensi juga harus sama): `Video.tsx`, `naskah.txt`, `voiceover.mp3`, `stt.json`. Nama folder `<slug>` harus sama dengan yang dikeluarkan di Tahap 1. Jangan mengganti, menambah akhiran, atau memberi nama lain.
 
@@ -69,7 +72,7 @@ Ketentuan:
 
 ## Aturan naskah
 
-- Target 65 sampai 95 kata (sekitar 30 sampai 42 detik). Maksimal 110, karena render 3D lebih lama.
+- Target 65 sampai 95 kata (sekitar 30 sampai 42 detik). Maksimal 110.
 - Kalimat pertama adalah pertanyaan atau pernyataan yang memancing rasa penasaran. Bahasa santai, kalimat pendek.
 - Gaya naskah **tidak baku**: seperti ngobrol sama teman, pakai "kamu", "nih", "ternyata", "padahal", dan sejenisnya. Hindari bahasa buku pelajaran atau berita. Tetap jaga supaya klaimnya benar dan istilah sainsnya tidak diubah-ubah. Jangan pakai slang yang sulit dilafalkan atau cepat basi. **Dilarang memakai kata "lho"** di naskah.
 - Susun dalam 3 sampai 5 bagian yang jelas, satu bagian per momen visual.
@@ -77,7 +80,7 @@ Ketentuan:
 - Jangan pakai singkatan yang sulit dilafalkan.
 - Jangan menyederhanakan sampai salah. Kalau sebuah klaim masih diperdebatkan, tulis dengan kata hati-hati ("para ilmuwan menduga").
 - Jangan menampilkan angka di layar tanpa sumber. Kalau angka tampil, tulis sumbernya kecil di layar (misalnya "Sumber: NASA") dan sumber itu harus sama dengan di daftar klaim.
-- Ukuran, jarak, atau bentuk benda 3D yang hanya ilustrasi tidak boleh diberi angka yang terlihat seperti data.
+- Ukuran, jarak, atau bentuk benda 2D yang hanya ilustrasi tidak boleh diberi angka yang terlihat seperti data.
 
 ---
 
@@ -87,7 +90,7 @@ Ketentuan:
 
 | `PAL.` | Hex | Peran |
 |---|---|---|
-| `ink` | `#2B2A4C` | latar gelap, teks di atas stiker |
+| `ink` | `#2B2A4C` | garis tepi, latar gelap, teks di atas stiker |
 | `krem` | `#FFF4E0` | latar terang, benda terang |
 | `krem2` | `#FFE6BD` | benda latar yang lembut |
 | `koral` | `#FF6B5B` | aksen utama, penekanan |
@@ -96,14 +99,32 @@ Ketentuan:
 | `pink` | `#F6A6B2` | pendukung (organ, kulit, benda lembut) |
 
 - Satu video memakai **4 sampai 6 warna** dari tabel itu.
-- **Latar**: `ink` (paling kontras untuk benda berwarna), `krem`, atau satu warna solid berani (`teal` atau `koral`). Ganti-ganti latar antar video adalah salah satu cara membuat variasi. Latar diberikan lewat `bg` di `<Scene3D>`.
-- **Benda**: bungkus benda utama dengan `<Obj color={PAL.xxx}><boxGeometry …/></Obj>` — komponen ini menambahkan garis tepi ink dan bayangan. Butiran kecil (bakteri, kerikil, tetesan) cukup `<mesh>` + `<Mat>`. `<Mat color opacity?>` tetap dipakai untuk material datar; jangan memakai tekstur, gradien, atau `map`. Transparansi boleh sedikit (`<Mat color opacity={0.5}/>`), misalnya untuk air atau kaca.
-- **Bentuk**: sederhana dan berfaset kasar (low-poly), sudut dan sisi terlihat jelas. Lihat daftar geometri di "Resep 3D".
+- **Latar**: `ink`, `krem`, atau satu warna solid berani (`teal` atau `koral`). Ganti-ganti latar antar video adalah salah satu cara membuat variasi. Latar digambar sebagai `<rect>` selebar peta atau `background` di `<AbsoluteFill>`.
+- **Isian benda**: warna solid dari palet, **tanpa gradien, tanpa tekstur, tanpa opacity berlapis-lapis**. Transparansi boleh sedikit untuk air atau kaca.
+- **Garis tepi (ink)**: setiap benda utama punya garis `PAL.ink` dengan tebal konsisten. Ukur tebal garis **dalam satuan dunia** (mis. `L = 0.05` meter untuk benda, `0.032` untuk detail), bukan piksel, supaya ikut mengecil saat kamera zoom keluar.
+- **Bayangan**: bayangan keras, bukan blur. Duplikat bentuk yang digeser 0.06–0.12 satuan dengan `fill={PAL.ink}` dan `opacity` sekitar 0.10–0.16. **Jangan pakai `filter`, `feGaussianBlur`, atau `box-shadow` besar** — gaya channel ini bayangan tajam.
+- **Sudut**: boleh membulat sedikit (`rx` kecil) supaya terasa ilustrasi tangan, tapi tetap sederhana dan berfaset jelas. Hindari bentuk super rumit dari puluhan titik.
 - **Font**: selalu `FONT` bawaan (Poppins), judul weight 800. Jangan memuat font lain.
-- **Teks**: HTML di atas kanvas 3D, bukan teks 3D. Disarankan berbentuk **stiker** (kapsul berwarna dengan teks `PAL.ink`) supaya terbaca di atas benda 3D apa pun.
+- **Teks**: HTML di atas SVG, bukan `<text>` di dalam SVG (kecuali label kecil yang ditempel ke peta seperti "10 meter"). Disarankan berbentuk **stiker** (kapsul berwarna dengan teks `PAL.ink`) supaya terbaca di atas peta apa pun.
 - **Subtitle** selalu pakai warna dari palet: di latar gelap `bg` `PAL.krem`, `color` `PAL.ink`, `accent` `PAL.koral`; di latar terang `bg` `PAL.ink`, `color` `PAL.krem`, `accent` `PAL.sun`. Posisi `top` sekitar 1450.
 - **Logo kecil** tetap otomatis di pojok. Jangan dimatikan kecuali desain benar-benar bentrok.
-- **Tanpa**: gradien, kilau, blur, efek kaca, foto, SVG 2D sebagai visual utama. (Panah, label, dan lingkaran penanda dari kit **boleh**, sebagai aksen di atas 3D.)
+- **Tanpa**: gradien, kilau, blur, efek kaca, foto, bayangan lembut. Butir halus (kertas, butiran tanah, bakteri) boleh lewat `<Grain>` dan bentuk kecil berulang.
+- **Bukan 3D lagi**: jangan menambah `<Scene3D>`, `<mesh>`, `<Obj>`, `<Rig>`, atau paket three. Peta 2D adalah panggungnya.
+
+---
+
+## Kamera 2D (bagian paling penting)
+
+Kamera **bukan** `transform: scale()` pada grup SVG. Pernah dicoba dan hasilnya rusak di Chrome (bentuk hilang atau berubah jadi blob raksasa). Cara yang dipakai:
+
+- Satu `<svg>` layar penuh dengan `viewBox={[x, y, w, h].join(" ")}` dan `preserveAspectRatio="xMidYMid slice"`.
+- Isi peta digambar dalam **satuan meter dunia**, `y` positif ke bawah (makin dalam ke tanah / makin bawah layar). Contoh: tanah 0–8 m, tangki 0.15–2.75 m.
+- **Zoom** = lebar `w` (makin kecil `w`, makin dekat). **Pan** = `x`, `y` (titik kiri-atas yang dilihat kamera).
+- Kamera bergerak halus dengan `useTween` per pindah adegan atau `interpolate` pada detik, lalu hasilnya dipakai sebagai `viewBox`. Contoh pola ada di `videos/ke-mana-isi-klosetmu-pergi/Video.tsx` (`Scene2D` + daftar `keys`).
+- Supaya benda tidak pernah "hilang" saat kamera bergerak: jangan memakai `vectorEffect="non-scaling-stroke"` bersama transform skala. Ukur tebal garis dalam satuan dunia.
+- Label yang harus selalu terbaca (mis. "10 meter") digambar dalam grup yang **di-scale balik** terhadap zoom kamera, atau digambar sebagai HTML di atas SVG.
+
+**Menu variasi kamera**: zoom masuk ke satu benda, zoom keluar memperlihatkan peta utuh, pan samping menyusuri jalur, pan mengikuti alur (dari rumah ke tangki ke resapan), turun/naik mengikuti kedalaman, atau diam dengan benda yang bergerak.
 
 ---
 
@@ -113,9 +134,9 @@ Pilih satu opsi dari tiap baris, sesuai topik.
 
 | Baris | Pilihan |
 |---|---|
-| **Tipe kamera** | Orbit pelan, Dolly masuk, Dolly keluar, Naik atau turun (crane), Geser samping (truck), Diam dengan gerak objek, Miring sedikit sambil bergerak |
-| **Tata letak** | Satu benda besar memenuhi layar, Dua kelompok kiri-kanan, Susun atas-bawah, Diagonal, Lorong atau jalur panjang yang dilalui kamera, Grid benda, Berlapis (depan, tengah, belakang) |
-| **Metafora** | Benda nyata diperbesar, Proses langkah demi langkah, Perbandingan dua sisi, Perjalanan atau lintasan, Skala besar-kecil (kamera mundur jauh), Lapisan atau wadah (benda dibelah), Mesin atau rangkaian sebab-akibat |
+| **Kamera** | Zoom masuk, Zoom keluar, Pan samping, Pan menyusuri jalur, Naik/turun kedalaman, Diam dengan gerak objek |
+| **Tata letak** | Satu peta penampang utuh, Potongan dekat satu benda, Dua kelompok kiri-kanan, Jalur panjang kiri ke kanan, Berlapis (belakang, tengah, depan), Peta dari atas |
+| **Metafora** | Benda nyata diperbesar, Proses langkah demi langkah, Perbandingan dua sisi, Perjalanan atau lintasan, Skala besar-kecil (zoom jauh), Lapisan atau wadah (benda dibelah), Mesin atau rangkaian sebab-akibat |
 | **Latar** | `ink`, `krem`, `teal` solid, `koral` solid |
 | **Ritme** | Cepat (perubahan besar tiap 2 sampai 3 detik), Sedang (tiap 3 sampai 5 detik), Pelan dan fokus (tiap 5 sampai 7 detik) |
 | **Transisi** | Kamera pindah ke area lain, Benda lama menyusut atau jatuh keluar, Benda raksasa lewat menutupi layar lalu terbuka, Potong tajam tepat di kata kunci, Zoom menembus benda |
@@ -124,13 +145,13 @@ Pilih satu opsi dari tiap baris, sesuai topik.
 
 | Jenis topik | Contoh | Cocok |
 |---|---|---|
-| Proses bertahap | cara kerja sesuatu | Proses langkah, kamera menyusuri jalur |
-| Isi atau bagian dalam benda | bawang, jantung, gunung | Benda dibelah, dolly masuk |
+| Proses bertahap | cara kerja sesuatu | Peta penampang, kamera menyusuri alur |
+| Isi atau bagian dalam benda | bawang, jantung, gunung | Benda dibelah, zoom masuk |
 | Mitos vs fakta | kebiasaan yang disangka benar | Dua sisi kiri-kanan, kamera geser |
-| Ukuran, jarak, skala | ukuran bumi | Kamera mundur jauh, benda berderet |
-| Fenomena alam dan ruang | langit, laut, cuaca | Orbit, lanskap berlapis |
+| Ukuran, jarak, skala | ukuran bumi | Zoom keluar jauh, benda berderet |
+| Fenomena alam dan ruang | langit, laut, cuaca | Lanskap berlapis, pan pelan |
 | Tubuh, otak, perilaku | menguap, gelitik | Benda sederhana sebagai pemeran, sebab-akibat |
-| Urutan waktu | sejarah penemuan | Lorong panjang yang dilalui kamera |
+| Urutan waktu | sejarah penemuan | Jalur panjang yang dilalui kamera |
 
 ## Suara, transisi, dan teks bergerak (dipakai tiap video)
 
@@ -143,7 +164,7 @@ Ini yang membuat video terasa seperti motion graphic, bukan slideshow. Wajib dip
 **Transisi**
 - **Jangan potong tajam tanpa penutup.** Minimal pakai `<Flash at={detikPotong} color={PAL.krem} />` di setiap perpindahan adegan.
 - Kalau ingin transisi yang terlihat: `<Wipe at={detik - 0.25} dur={0.5} dir="left" color={PAL.teal} />`, dan adegan baru mulai tepat di `detik` (tengah sapuan).
-- Getarkan kamera di momen hentakan: `const sh = useShake(s, 0.45, 0.35);` lalu `<Rig fn={(t) => ({pos: [x + sh[0], y + sh[1], z], look})} />`.
+- Getarkan kamera di momen hentakan: `const sh = useShake(s, 0.45, 0.35);` lalu tambahkan `sh[0]`/`sh[1]` ke `viewBox` (atau ke posisi grup) — untuk 2D cukup geser satu-dua satuan kecil.
 - Gaya tetap: tidak ada dissolve berasap, blur, atau efek kaca. Flash dan sapuan warna solid saja.
 
 **Teks bergerak**
@@ -151,17 +172,16 @@ Ini yang membuat video terasa seperti motion graphic, bukan slideshow. Wajib dip
 - Angka yang boleh tampil (harus ada sumbernya): `<Counter>`.
 - Penekanan kata kunci di layar: `<Underline>` di bawah tulisan.
 - Kalimat pendek "seolah ditulis": `<Typed>` (maksimal 4 kata).
-- Stiker kapsul lama tetap dipakai untuk label singkat; jangan menumpuk tiga gaya teks dalam satu adegan.
+- Stiker kapsul dipakai untuk label singkat; jangan menumpuk tiga gaya teks dalam satu adegan.
 
 **Aksen 2D**
-- `<Arrow>`, `<Ring>`, `<Label>` dipasang **setelah** `<Scene3D>` (bukan di dalamnya), di zona aman y 220 sampai 1380.
-- Fungsinya menunjuk dan menjelaskan, bukan jadi visual utama: maksimal 2 aksen per adegan, warna dari palet.
-- Jangan menggambar diagram 2D penuh. Benda tetap 3D.
+- `<Arrow>`, `<Ring>`, `<Label>` dipasang **setelah** SVG, di zona aman y 220 sampai 1380, koordinat layar 1080x1920.
+- Fungsinya menunjuk dan menjelaskan: maksimal 2 aksen per adegan, warna dari palet.
 
 **Dilarang** (pola yang terbukti membosankan):
 - Judul besar di bagian atas tiap adegan.
-- Satu benda berputar di tengah tanpa kamera bergerak dan tanpa perubahan apa pun.
-- Semua adegan memakai sudut dan tata letak yang sama.
+- Satu benda diam di tengah tanpa kamera bergerak dan tanpa perubahan apa pun.
+- Semua adegan memakai sudut, zoom, dan tata letak yang sama.
 - Karakter bulat dengan dua mata sebagai pemeran utama. Lebih baik pakai **benda** (bawang, tabung, planet, tangga). Karakter hanya kalau metaforanya benar-benar butuh, dan bentuknya tetap sederhana.
 
 ---
@@ -171,49 +191,71 @@ Ini yang membuat video terasa seperti motion graphic, bukan slideshow. Wajib dip
 **Komposisi**
 - **Satu fokus per adegan**: satu benda utama yang besar (minimal sekitar sepertiga lebar layar), paling banyak sekitar 12 benda penting per adegan. Ruang kosong itu bagus.
 - **Hierarki jelas**: yang paling penting paling besar dan paling kontras. Dekorasi kecil lebih redup.
-- **Siluet dulu**: benda harus dikenali dari bentuk luarnya. Susun dari geometri dasar yang digabung (bola, silinder, kerucut, kotak, ikosahedron). Jangan membuat bentuk rumit dari banyak titik tanpa bisa dicek.
+- **Siluet dulu**: benda harus dikenali dari bentuk luarnya. Susun dari bentuk dasar (kotak, lingkaran, kapsul, poligon, garis).
 - **Kontras tinggi** antara benda dan latar. Jangan menaruh benda terang di latar terang (dan sebaliknya).
 - **Teks**: singkat (maksimal sekitar 6 kata per teks), ukuran utama minimal sekitar 70 px, dipasang dengan `fit()` bila panjang. Kalimat lengkap sudah ada di subtitle, jangan diulang di layar.
 - **Zona aman** (kanvas 1080x1920): isi penting di y sekitar 220 sampai 1380. Subtitle ada di sekitar y 1450 ke bawah. Hindari pojok kanan atas (logo) dan 400 px paling bawah.
 
-**Memperkirakan posisi layar dari koordinat 3D (wajib dihitung, jangan ditebak).** Dengan `fov` 40 (bawaan) dan kamera berjarak `d` dari benda, 1 unit 3D di kedalaman benda kira-kira `960 / (d × 0.364)` piksel. Contoh: d = 12 menghasilkan sekitar 220 px per unit, jadi setengah lebar layar sekitar 2,5 unit dan setengah tinggi sekitar 4,4 unit. Titik yang dipandang kamera (`look`) tampil di tengah layar (y = 960). Agar benda utama jatuh di zona aman, **arahkan `look` sedikit lebih rendah dari pusat benda** (benda lalu naik di layar). Hitung ukuran total susunan benda dalam piksel untuk tiap kunci kamera, pastikan masuk y 220 sampai 1380 dan x 0 sampai 1080 (kecuali benda yang sengaja masuk dari tepi).
+**Memperkirakan ukuran di layar dari viewBox (wajib dihitung, jangan ditebak).** Skala = 1080 / `w` piksel per satuan dunia. Jadi kalau `w = 112`, satu meter ≈ 9.6 px; kalau `w = 215`, satu meter ≈ 5 px. Hitung lebar dan tinggi susunan penting (dalam meter) untuk tiap kunci kamera, kalikan skala, lalu pastikan hasilnya masuk area 1080x1920 dengan isi penting di y 220–1380. Kamera dengan `w` kecil = dekat = detail besar; `w` besar = peta utuh.
 
 **Gerak**
 - Pakai easing (`ease.out`, `ease.back`), jangan linear kaku. Untuk muncul beruntun, beri jeda sekitar 0.08 sampai 0.15 detik antar elemen.
-- **Satu momen gerak utama per adegan**, tepat sinkron dengan kata kunci lewat `at("frasa")`. Tambah gerak kecil terus-menerus (melayang, berdenyut, berputar pelan) supaya layar tidak statis lebih dari sekitar 2 detik. Kamera yang bergerak pelan juga menghitung.
+- **Satu momen gerak utama per adegan**, tepat sinkron dengan kata kunci lewat `at("frasa")`. Tambah gerak kecil terus-menerus (melayang, berdenyut, bergeser pelan) supaya layar tidak statis lebih dari sekitar 2 detik. Kamera yang bergerak pelan juga menghitung.
 - Beri sedikit antisipasi dan lewat-batas (overshoot) pada gerak penting.
 - Adegan berikutnya mulai muncul sekitar 0.2 detik **sebelum** kalimatnya dimulai, jangan sampai layar kosong menunggu.
-- Gerak kamera harus punya tujuan: berpindah ke benda yang sedang dibahas. Hindari kamera yang bergerak tanpa alasan.
+- Gerak kamera harus punya tujuan: berpindah ke benda yang sedang dibahas.
 
 **Alur video**
 - **Frame pertama sudah menarik**: tidak ada layar kosong di detik awal. Benda utama sudah terlihat dan bergerak bersama pertanyaan pembuka.
-- Ganti skala (dekat dan jauh) dan arah kamera di dalam satu video.
+- Ganti skala (dekat dan jauh) dan arah pan di dalam satu video.
 - **Adegan terakhir** punya satu gambar penutup yang kuat dan bertahan sampai video selesai.
 
-**Cek sendiri sebelum mengirim `Video.tsx`** (dalam pikiran, jangan ditulis panjang):
-1. Untuk tiap kunci kamera, hitung posisi layar benda utama (rumus di atas). Pastikan di zona aman dan tidak menyentuh area subtitle.
+**Cek sendiri sebelum mengirim `Video.tsx`** (tahap 1, dalam pikiran; jangan ditulis panjang):
+1. Untuk tiap kunci kamera, hitung skala layar dan pastikan benda utama masuk zona aman dan tidak menyentuh area subtitle.
 2. Semua teks muat di lebarnya (pakai `fit`).
-3. Keadaan awal tiap benda tersembunyi atau berskala nol sebelum pemicunya (pakai `Pop3`, `visible`, atau skala dari `useTween` dengan `Math.max(p, 0.0001)`).
+3. Keadaan awal tiap benda tersembunyi atau berskala nol sebelum pemicunya.
 4. Tiap frasa `at("...")` disalin persis dari `naskah.txt`, string literal, 2 sampai 5 kata, unik.
 5. Hook hanya di tingkat atas komponen (bukan di loop atau `.map`).
 6. Tidak ada aturan yang dilarang di bawah yang terlanggar.
+
+**Ritual QC: render still, lalu lihat sendiri (tahap 2, wajib kalau ada akses repo).**
+Menghitung di kepala tidak cukup; cacat tata letak hampir selalu baru kelihatan setelah jadi gambar. Jadi **jangan pernah** menyerahkan video dari hasil render pertama, dan jangan menunggu pemilik mengirim screenshot untuk menemukan cacat yang bisa kamu lihat sendiri.
+
+1. Pastikan `npx tsc --noEmit` bersih dan `node scripts/check.mjs` OK dulu.
+2. Render masih (satu frame ± 8 detik):
+   ```bash
+   npx remotion still src/index.ts NyasarVideo out/qc-<nama>.png --frame=<frame> --gl=swangle
+   ```
+   Frame = detik × 30. Wajib ambil: **frame 0**, **setiap kunci kamera** (tambah sekitar +0.4 detik setelah kunci supaya gerak sudah selesai), **tiap momen sticker/label muncul**, **tiap perubahan besar** (benda penuh, benda hilang, angka berubah), dan **frame terakhir**.
+3. Lihat gambarnya satu per satu (jangan cuma jumlah file). Untuk tiap frame tanya: ada teks tabrakan? ada benda terpotong aneh di tepi? kontras cukup? benda utama masih kebaca dalam 1 detik? subtitle ketutupan?
+4. Catat cacatnya, perbaiki, render ulang frame yang sama, lihat lagi. **Minimal dua putaran** perbaikan sebelum bilang "selesai". Kalau tidak ada yang salah, tetap sebut di laporan bahwa frame itu sudah dilihat.
+5. Render MP4 penuh **paling akhir**, setelah putaran still terakhir (render penuh 4–6 menit; jangan dibuang untuk versi yang masih akan berubah).
+6. Lapor apa adanya: frame berapa yang dilihat, apa yang diperbaiki, dan apa yang **belum** dicek (gerak/transisi/audio tidak terlihat dari still).
+
+**Cacat yang paling sering lolos** (pelajaran dari video tangki septik):
+- **Label melayang tanpa penunjuk.** Sticker besar yang menamai sesuatu di dalam peta (mis. "KERAK") harus punya garis penunjuk ke bendanya, atau duduk tepat di sebelahnya. Kalau tidak, ia terbaca sebagai label benda lain yang kebetulan di bawahnya.
+- **Prop asing yang tidak kebaca.** Selang, alat, atau benda bantu harus langsung dikenali: bentuknya sederhana, warnanya satu, dan jelas menghubungkan dua tempat. Kalau kamu butuh dua kalimat untuk menjelaskannya, gambar ulang bentuknya.
+- **Sliver di tepi saat pan.** Saat kamera bergeser, benda besar yang keluar layar bisa menyisakan potongan tipis di tepi. Pilih: keluar penuh dari layar, atau masih cukup besar untuk dikenali. Jangan setengah-setengah.
+- **Benda senada latar.** Rumah krem di langit krem, air kuning di tanah krem: cek tiap frame, bukan cuma frame pembuka.
 
 ---
 
 ## Aturan teknis `Video.tsx`
 
-- **Satu file.** Komponen kecil boleh ditulis di dalam file yang sama. Usahakan di bawah sekitar 450 baris.
-- **Impor hanya dari**: `react`, `remotion`, `../kit` (persis `"../kit"`), `three`, `@remotion/three`, `@react-three/fiber`, dan font `@remotion/google-fonts/<NamaFont>` (tidak dianjurkan, pakai `FONT` bawaan). Paket lain (drei, framer-motion, lucide, dll.) **tidak terpasang**, jangan dipakai. Tipe diimpor terpisah: `import type {Meta} from "../kit";`.
+- **Satu file.** Komponen kecil boleh ditulis di dalam file yang sama. Usahakan di bawah sekitar 800 baris (peta penampang boleh panjang).
+- **Impor hanya dari**: `react`, `remotion`, dan `../kit` (persis `"../kit"`). Font `@remotion/google-fonts/<NamaFont>` secara teknis diizinkan tapi tidak dianjurkan (pakai `FONT` bawaan). Paket lain (three, drei, framer-motion, lucide, dll.) **tidak dipakai** untuk video 2D. Tipe diimpor terpisah: `import type {Meta} from "../kit";`.
 - **`export default`** komponen utama tanpa props. Opsional `export const meta: Meta = {...}`.
-- **Dilarang**: `<Audio>` (suara dipasang mesin; pakai `<Sfx>` dari kit), `Math.random()` (pakai `random("seed")` dari remotion), CSS `transition` / `animation` / `@keyframes`, `setTimeout` / `setInterval`, `useState` / `useEffect` untuk animasi, `useFrame` dari react-three-fiber, `fetch`, gambar atau font dari internet, tekstur, dan menambah lampu sendiri (cahaya diurus `<Scene3D>`).
-- **Semua animasi dihitung dari waktu**: `useSec`, `useTween`, `useSpringAt`, atau `interpolate` / `spring` dari remotion, lalu langsung dipasang ke `position`, `rotation`, `scale`.
-- **Hook** (`useSec`, `useTween`, `useSpringAt`, `useThree`) hanya di tingkat atas komponen, tidak di dalam `if`, loop, atau callback `.map`. Kalau butuh per elemen, buat komponen kecil.
+- **Dilarang**: `<Audio>` (suara dipasang mesin; pakai `<Sfx>` dari kit), `Math.random()` (pakai `random("seed")` dari remotion), CSS `transition` / `animation` / `@keyframes`, `setTimeout` / `setInterval`, `useState` / `useEffect` untuk animasi, `fetch`, gambar atau font dari internet, dan SVG filter (blur/gradien).
+- **Semua animasi dihitung dari waktu**: `useSec`, `useTween`, `useSpringAt`, atau `interpolate` / `spring` dari remotion, lalu langsung dipasang ke atribut (`viewBox`, `transform` grup kecil, `opacity`, `d`).
+- **Hook** (`useSec`, `useTween`, `useSpringAt`, `useShake`) hanya di tingkat atas komponen, tidak di dalam `if`, loop, atau callback `.map`. Kalau butuh per elemen, buat komponen kecil.
 - **`at("frasa")` hanya dipanggil di dalam komponen**, bukan di tingkat atas file. Frasa harus: string literal (bukan variabel), disalin persis dari `naskah.txt` (huruf besar/kecil dan tanda baca tidak berpengaruh), 2 sampai 5 kata, dan unik. Kalau frasa muncul berulang, pilih kemunculan ke-n: `at("frasa", 2)`. Offset boleh: `at("frasa") + 0.3`. Mesin mengecek semua frasa sebelum render.
 - **Adegan terakhir bertahan** sampai video selesai (mesin menambah `tailSec` detik setelah suara habis).
 - **Subtitle dan logo kecil dipasang otomatis** oleh mesin. Sesuaikan lewat `meta` (warna agar cocok palet, posisi, ukuran). Pastikan komposisi tidak menutupi subtitle.
 - Kanvas **1080x1920, 30 fps**.
 
 ## Kit (`../kit`)
+
+Kit menyimpan semua yang sinkron dengan waktu dan gaya channel. Untuk video 2D, yang dipakai:
 
 | Nama | Fungsi |
 |---|---|
@@ -224,95 +266,89 @@ Ini yang membuat video terasa seperti motion graphic, bukan slideshow. Wajib dip
 | `useTween(mulai, durasi=0.6, easing=ease.out)` | nilai 0 sampai 1 yang naik mulai detik tertentu (hook) |
 | `useSpringAt(mulai, config?)` | nilai pegas 0 sampai sekitar 1, sedikit melenting (hook) |
 | `ease.linear / in / out / inOut / back / bounce`, `clamp(v, a=0, b=1)` | easing dan pembatas |
-| `<Scene3D bg fov camera flat?>` | **panggung 3D wajib**: latar solid, cahaya tiga arah (utama + isi + tepi) dengan bayangan, kanvas 1080x1920. `flat` mematikan bayangan (khusus video lama). Benda 3D dan `<Rig>` jadi anaknya |
-| `<Rig keys fn easing>` | kamera 3D dari waktu. `keys={[{t, pos:[x,y,z], look:[x,y,z], fov}]}` bergerak halus antar key (yang tidak diisi mengikuti key sebelumnya), atau `fn={(t) => ({pos, look, fov})}` untuk gerak bebas |
-| `orbit(sudut, radius, tinggi, pusat?)` | titik kamera di lingkaran (dipakai di `fn` Rig untuk orbit) |
-| `<Obj color pos? rot? scale? outline? outlineColor? rough? opacity?> ` | **benda bergaya ilustrasi**: mesh + garis tepi ink + bayangan. `outline` = tebal garis (pecahan ukuran, bawaan 0.04; 0 = tanpa garis), `outlineColor` (bawaan `PAL.ink`), `rough` = kekasaran material (bawaan 0.9). Pakai untuk benda utama |
-| `<Tube a={[x,y,z]} b={[x,y,z]} r color outline?>` | pipa/batang/tali yang menyambung dua titik 3D; panjang dan putarannya dihitung otomatis |
-| `<Grain opacity? vignette?>` | tekstur kertas + vignette di atas kanvas. Pasang **sekali**, tepat setelah `<Scene3D>` dan sebelum teks |
-| `<Callout x y tx? ty? text at bg?>` | label penunjuk bergaya catatan ilustrasi: titik di benda, garis siku, lalu kapsul teks |
-| `<Mat color opacity? rough?>` | material datar (solid + flatShading) untuk butiran kecil dan benda transparan |
-| `<Pop3 start position rotation scale>` | grup 3D yang muncul dengan pegas mulai detik `start` |
-| `<Show from to fade>` | lapisan HTML layar penuh yang hanya tampil di rentang detik (untuk teks) |
-| `<Pop start from dist>` | elemen HTML muncul dengan pegas |
 | `fit(teks, ukuranDasar, lebar, k=0.6)` | ukuran font yang mengecil otomatis supaya muat |
 | `<Logo size>` | logo Nyasar Lab bulat |
-| **Suara** | |
-| `<Sfx kind at volume?>` | efek suara pada detik tertentu. `kind`: `pop` (sesuatu muncul), `whoosh` (kamera/benda lewat), `tick` (penanda kecil), `impact` (hentakan), `riser` (naik sebelum pembuka) |
-| **Transisi** | |
+| `<Show from to fade>` | lapisan HTML layar penuh yang hanya tampil di rentang detik (untuk teks) |
+| `<Pop start from dist>` | elemen HTML muncul dengan pegas |
+| `useShake(at, dur, amp)` | getaran; hasilnya tambahkan ke `viewBox` atau posisi grup |
+| `<Sfx kind at volume?>` | efek suara pada detik tertentu (`pop`/`whoosh`/`tick`/`impact`/`riser`) |
 | `<Flash at dur color peak?>` | kilatan warna layar penuh, menyembunyikan potongan tajam |
 | `<Wipe at dur color dir>` | panel warna menyapu layar (`left/right/up/down`). Potongan adegan diletakkan di `at + dur/2` |
-| `useShake(at, dur, amp)` | getaran kamera; hasilnya ditambahkan ke `pos` di `Rig fn` |
-| **Teks bergerak** | |
 | `<WordPop text at stagger stagger?>` | teks muncul kata per kata |
 | `<Counter to at dur from? decimals? suffix?>` | angka menghitung naik |
 | `<Underline at dur color>` | garis bawah yang tumbuh (taruh di bawah kata) |
 | `<Typed text at cps?>` | teks diketik huruf per huruf |
-| **Aksen 2D di atas 3D** (koordinat layar 1080x1920) | |
-| `<Arrow from={{x,y}} to={{x,y}} at bend? color?>` | panah yang tergambar menuju sesuatu. `head={false}` untuk garis biasa |
+| `<Arrow from={{x,y}} to={{x,y}} at bend? color?>` | panah tergambar menunjuk sesuatu (koordinat layar) |
 | `<Ring x y r at color>` | lingkaran penanda di sekitar benda |
 | `<Label x y text at bg?>` | label kecil penunjuk (bukan stiker besar) |
+| `<Grain opacity? vignette?>` | tekstur kertas + vignette di atas kanvas. Pasang **sekali** sebelum teks |
 | `meta: Meta` | `{tailSec, subtitles: false \| {top, bottom, size, color, accent, bg, radius, maxWords, maxWidth, weight}, watermark: false \| {position, size, opacity}, music: false \| {volume}}` |
+
+Kit juga masih menyimpan `Scene3D`, `Obj`, `Rig`, `Mat`, `Tube`, `Pop3`, `orbit` untuk dua video lama (`kenapa-bawang-bikin-nangis`, `contoh-gelitik`). **Jangan dipakai untuk video baru.**
 
 ---
 
-## Resep 3D
+## Resep 2D
 
-Render 3D berjalan di server tanpa GPU, jadi **batasi beban**:
-- Paling banyak sekitar 150 mesh terlihat sekaligus (satu `<Obj>` = dua mesh: benda + garis tepi), satu shadow map 1024, tanpa tekstur gambar, tanpa efek pasca-proses. Butiran dekoratif (rumput, kerikil, batu dalam tanah) pakai `<mesh>` + `<Mat>` tanpa garis tepi supaya murah.
-- Kekayaan visual datang dari **susunan dan detail bentuk**, bukan dari jumlah mesh: lapisan tanah, garis sambungan beton, baut, pipa yang benar-benar tersambung (`<Tube>`), rumput di permukaan, dan `<Grain>` untuk tekstur kertas. Segala gradien/tekstur hanya boleh lewat `<Grain>`; material benda tetap warna solid. Benda yang belum/sudah tidak dipakai disembunyikan dengan `visible={false}` atau tidak dirender sama sekali (`{kondisi && <Benda/>}`).
-- Geometri kasar: `icosahedronGeometry args={[r, 1]}` (detail 0 atau 1), `sphereGeometry args={[r, 10, 8]}`, `cylinderGeometry` dengan 6 sampai 12 sisi, `boxGeometry`, `coneGeometry`, `octahedronGeometry`, `torusGeometry args={[r, tebal, 6, 14]}`.
-- Cahaya sudah diurus `<Scene3D>` (utama dari kanan-atas, isi teal dari kiri, tepi sun dari belakang). Jangan menambah lampu. `ambientLight` sengaja rendah supaya bentuk benda terbaca dari bayangan.
+**1. Tentukan peta sebelum menulis kode.** Gambar di kertas (dalam kepala): apa yang di kiri, kanan, atas, bawah; di kedalaman berapa tiap benda; di mana kamera mulai dan berhenti. Peta penampang yang baik punya garis tanah yang jelas dan lapisan bawah tanah yang berbeda warna.
 
-Aturan penting:
-- `<Show>`, `<Pop>` dan elemen HTML lain **tidak boleh di dalam `<Scene3D>`**. Teks dipasang **setelah** `<Scene3D>` (di dalam fragment atau `AbsoluteFill` yang sama).
-- Memunculkan benda: `<Pop3 start={at("frasa")}>`, atau skala dari `useTween` (jangan nol persis, pakai `Math.max(p, 0.0001)`), atau `visible={t >= mulai}`.
-- Lengan atau batang yang menyambung dua titik: silinder berdiameter tetap, `rotation` diputar, dan `scale` pada sumbu panjangnya diatur dari jarak (lihat contoh).
-- Kerumunan benda kecil (percikan, bintang): `Array.from` dengan `random("seed" + i)`, tiap benda posisinya dihitung dari satu nilai waktu.
-- Variasikan kamera dan susunan benda, bukan cuma benda yang berputar. Pindahkan kamera ke benda yang sedang dibahas.
+**2. Semua koordinat dalam meter.** Pilih satu skala tetap, misalnya 1 satuan = 1 meter, dan peta selebar 12–14 meter untuk layar. Jangan mencampur satuan. Kamera (`viewBox`) memilih bagian mana yang tampil:
+
+```tsx
+const Scene2D: React.FC<{x: number; y: number; z: number; children: React.ReactNode}> = ({x, y, z, children}) => (
+  <svg viewBox={`${x} ${y} ${z} ${(z * H) / W}`} preserveAspectRatio="xMidYMid slice"
+       style={{position: "absolute", inset: 0, width: W, height: H}}>
+    {children}
+  </svg>
+);
+```
+
+`x, y` = pojok kiri-atas kamera, `z` = lebar yang dilihat. Tinggi mengikuti rasio 9:16 supaya tidak gepeng.
+
+**3. Urutan menggambar (belakang ke depan).** Latar → langit/lantai jauh → tanah berlapis → benda besar (rumah, tangki, alat) → pipa/alur → benda kecil (batu, bakteri, tetesan) → garis permukaan tanah. Yang di depan menutupi yang di belakang; itulah kedalaman 2D — tanpa perspektif.
+
+**4. Garis dan bayangan.** Simpan konstanta di atas file: `const L = 0.05; const LT = 0.032;` untuk tebal garis. Bayangan: bentuk yang sama, digeser, `fill={PAL.ink}`, `opacity={0.12}`, digambar sebelum bentuk aslinya.
+
+**5. Gerak.** Satu `useTween` besar per perpindahan kamera; nilai kecil per benda (kerak naik, air turun, bakteri berenang). Semua dimulai dari `at("frasa")`.
+
+**6. Teks.** HTML di atas SVG: hook `<WordPop>`, stiker kapsul untuk label, `<Sumber>` kecil kalau ada angka.
 
 Kerangka minimal:
 
 ```tsx
 import React from "react";
-import {Mat, PAL, Pop3, Rig, Scene3D, FONT, at, useSec} from "../kit";
+import {AbsoluteFill} from "remotion";
+import {PAL, Show, at, useSec, useTween, ease, FONT, W, H} from "../kit";
 import type {Meta} from "../kit";
 
-export const meta: Meta = {subtitles: {top: 1450, bg: PAL.krem, color: PAL.ink, accent: PAL.koral}};
-
-const Bola: React.FC<{start: number}> = ({start}) => {
-  const t = useSec();
-  return (
-    <Pop3 start={start} position={[0, 0.15 * Math.sin(t * 2), 0]} rotation={[0, t * 0.5, 0]}>
-      <mesh>
-        <icosahedronGeometry args={[1.5, 1]} />
-        <Mat color={PAL.koral} />
-      </mesh>
-    </Pop3>
-  );
-};
+export const meta: Meta = {tailSec: 3, subtitles: {top: 1450, bg: PAL.krem, color: PAL.ink, accent: PAL.koral}};
 
 const Video: React.FC = () => {
-  const s = at("frasa dari naskah"); // ganti dengan frasa asli
+  const sPeta = at("frasa dari naskah");      // ganti dengan frasa asli
+  const t = useSec();
+  const zoom = useTween(sPeta, 1.4, ease.inOut); // 0 -> 1
+  const w = 180 - 60 * zoom;                   // mendekat
+  const x = 0.5 + 2 * zoom;
+  const y = -1;
   return (
-    <>
-      <Scene3D bg={PAL.ink}>
-        <Rig
-          keys={[
-            {t: 0, pos: [0, 0, 12], look: [0, -0.6, 0]},
-            {t: s, pos: [3, 1, 8], look: [0, -0.4, 0]},
-          ]}
-        />
-        <Bola start={0.1} />
-      </Scene3D>
-      <div style={{position: "absolute", top: 260, width: 1080, textAlign: "center", fontFamily: FONT, fontSize: 110, fontWeight: 800, color: PAL.krem}}>
+    <AbsoluteFill style={{background: PAL.krem, fontFamily: FONT}}>
+      <svg viewBox={`${x} ${y} ${w} ${(w * H) / W}`} preserveAspectRatio="xMidYMid slice"
+           style={{position: "absolute", inset: 0, width: W, height: H}}>
+        <rect x={-20} y={-20} width={60} height={40} fill={PAL.krem} />
+        <rect x={-20} y={0} width={60} height={14} fill={PAL.krem2} stroke={PAL.ink} strokeWidth={0.05} />
+        {/* benda utama di sini, koordinat meter */}
+      </svg>
+      <div style={{position: "absolute", top: 300, width: 1080, textAlign: "center", fontFamily: FONT, fontSize: 110, fontWeight: 800, color: PAL.ink}}>
         JUDUL SINGKAT
       </div>
-    </>
+      <Show from={sPeta} to={999}>
+        <div style={{position: "absolute", top: 1160, width: 1080, textAlign: "center"}}>label kecil</div>
+      </Show>
+    </AbsoluteFill>
   );
 };
 
 export default Video;
 ```
 
-Contoh lengkap yang sudah berjalan ada di `videos/contoh-gelitik/Video.tsx` (kapsul digelitik tangan, otak menebak dulu, kamera berpindah dekat-jauh). Itu hanya contoh teknik, jangan ditiru mentah-mentah untuk topik lain.
+Peta penampang lengkap yang sudah lolos pengecekan: `videos/ke-mana-isi-klosetmu-pergi/Video.tsx`.

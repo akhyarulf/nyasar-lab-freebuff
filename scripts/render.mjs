@@ -3,7 +3,7 @@
 //   node scripts/render.mjs <slug> --hd     kualitas lebih tinggi (file lebih besar)
 //   node scripts/render.mjs <slug> --dev    buka preview Remotion Studio
 //   node scripts/render.mjs <slug> --check  hanya cek (file + kode), tanpa render
-// Semua video 3D, jadi selalu dirender dengan --gl=swangle (render software, karena server GitHub tidak punya GPU).
+// Video sekarang 2D (SVG), tapi tetap dirender dengan --gl=swangle (render software, karena server GitHub tidak punya GPU).
 // Bisa diganti lewat env GL=angle dst.
 import fs from "node:fs";
 import path from "node:path";
@@ -88,7 +88,7 @@ if (flags.includes("--dev")) {
   if (flags.includes("--hd")) cmd.push("--crf=16");
   const gl = process.env.GL || "swangle";
   cmd.push(`--gl=${gl}`);
-  console.log(`  i  Render 3D memakai --gl=${gl} (tanpa GPU, lebih lambat dari 2D).`);
+  console.log(`  i  Render memakai --gl=${gl} (tanpa GPU, tetap stabil untuk video 2D).`);
   if (process.env.CONCURRENCY) cmd.push(`--concurrency=${process.env.CONCURRENCY}`);
 }
 const r = spawnSync("npx", cmd, {stdio: "inherit", shell: win});

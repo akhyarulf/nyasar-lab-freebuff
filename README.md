@@ -1,16 +1,16 @@
-# Nyasar Lab v5: mesin video full 3D
+# Nyasar Lab v6: mesin video full 2D
 
-Semua video Nyasar Lab sekarang **3D low-poly** (bentuk sederhana, warna solid dari palet channel, kamera bergerak di ruang 3D). Tidak ada lagi mode 2D.
+Semua video baru Nyasar Lab dibuat **2D bergaya ilustrasi**: satu peta penampang, isian warna rata dari palet channel, garis tepi ink, bayangan keras, dan kamera pan/zoom lewat `viewBox` SVG. Tidak ada perspektif 3D, jadi bentuk selalu terbaca dan render jauh lebih cepat. (Dua video lama, `kenapa-bawang-bikin-nangis` dan `contoh-gelitik`, masih 3D dan tetap bisa dirender.)
 
-- **Gaya tetap (identitas channel):** palet warna, material datar, font, stiker teks, subtitle. Sama di semua video.
-- **Isi visual (berganti tiap video):** metafora, benda 3D, gerak kamera, tata letak, ritme.
+- **Gaya tetap (identitas channel):** palet warna, garis tepi ink, bayangan keras, font, stiker teks, subtitle. Sama di semua video.
+- **Isi visual (berganti tiap video):** metafora, peta dan lapisan, gerak kamera, tata letak, ritme.
 - **Mesin (tetap):** menyambungkan naskah dengan waktu kata dari `stt.json`, memasang suara, subtitle, dan logo kecil, mengecek file sebelum render, lalu merender di GitHub Actions.
 
 Yang berubah tiap video adalah 4 file di folder `videos/<nama-video>/`:
 
 | File | Asalnya |
 |---|---|
-| `Video.tsx` | dibuat Claude (seluruh adegan 3D) |
+| `Video.tsx` | dibuat Claude (seluruh adegan 2D) |
 | `naskah.txt` | dibuat Claude (naskah final, persis seperti yang dibacakan) |
 | `voiceover.mp3` | kamu buat sendiri di ElevenLabs (manual, dari HP), lalu upload |
 | `stt.json` | dibuat otomatis dari mp3 itu oleh workflow **Buat stt.json** (Whisper lokal, tanpa API) |
@@ -28,7 +28,7 @@ Rendering berjalan di GitHub Actions dan **dijalankan manual**: upload file ke r
 ## Membuat video baru (alurmu)
 
 1. Buka **chat baru** di Claude, upload `PANDUAN-CLAUDE.md`, lalu tulis topiknya.
-2. Claude membalas **naskah + daftar klaim + konsep visual 3D** (belum ada kode). Cek klaimnya, ubah naskah kalau perlu **sebelum** voice over.
+2. Claude membalas **naskah + daftar klaim + konsep visual 2D** (belum ada kode). Cek klaimnya, ubah naskah kalau perlu **sebelum** voice over.
 3. Buat voice over di ElevenLabs (manual, dari browser HP), download mp3-nya, lalu upload ke repo: Add file > Upload files > taruh sebagai `videos/<slug>/voiceover.mp3`.
 4. Buat transkripnya: tab **Actions** > **Buat stt.json** > **Run workflow** > isi slug > **Run workflow**. ±2 menit, `videos/<slug>/stt.json` dibuat otomatis lalu di-commit ke repo. Tanpa API, tanpa akun tambahan, tanpa copy-paste JSON (lihat bagian **stt.json otomatis** di bawah).
 5. Kirim isi `stt.json` ke AI di chat, lalu minta `Video.tsx`.
@@ -64,7 +64,7 @@ Mesin sudah menyediakan perkakas motion graphic, dan `PANDUAN-CLAUDE.md` mewajib
 - **Efek suara** (`pop`, `whoosh`, `tick`, `impact`, `riser`) dipasang tepat di kata kunci. Filenya dibuat sendiri oleh `scripts/gen-sfx.mjs` (disintesis, jadi bebas royalti) dan disimpan di `public/sfx/`. Tidak perlu unduh apa pun.
 - **Transisi**: kilatan warna (`Flash`), sapuan panel (`Wipe`), dan getaran kamera (`useShake`) supaya perpindahan adegan tidak terasa seperti potongan mentah.
 - **Teks bergerak**: kata per kata (`WordPop`), angka menghitung (`Counter`), garis bawah tumbuh (`Underline`), teks diketik (`Typed`).
-- **Aksen 2D di atas 3D**: panah penunjuk (`Arrow`), lingkaran penanda (`Ring`), label kecil (`Label`).
+- **Aksen penunjuk di atas peta 2D**: panah penunjuk (`Arrow`), lingkaran penanda (`Ring`), label kecil (`Label`).
 - **Musik latar**: taruh `videos/<slug>/music.mp3` (opsional). Volumenya otomatis kecil dan di-fade, jadi tidak menutupi suara. Mau mematikan musik untuk satu video? Set `export const meta = {music: false}` di `Video.tsx`.
 
 Kalau mau membuat ulang file efek suara (jarang perlu): `node scripts/gen-sfx.mjs`.
@@ -77,13 +77,12 @@ Kalau mau membuat ulang file efek suara (jarang perlu): `node scripts/gen-sfx.mj
   2. Setelah instalasi, sebelum render: kode `Video.tsx` dicek TypeScript. Salah sintaks, nama yang tidak dikenal, atau impor yang tidak ada langsung menghentikan proses dengan pesan jelas.
 - Kalau kamu menjalankan lagi saat render sebelumnya masih jalan, run baru menunggu giliran (tidak saling membatalkan).
 
-## Render 3D
+## Render 2D
 
-- Paket 3D (`three`, `@remotion/three`, `@react-three/fiber`) sudah ada di `package.json`.
-- `scripts/render.mjs` selalu merender dengan `--gl=swangle` (render software, karena server GitHub tidak punya GPU). Cara lain bisa dicoba lewat variabel `GL`, misalnya `GL=angle`.
-- Render 3D tanpa GPU **jauh lebih lambat** dari 2D. Batas waktu workflow 60 menit. Kalau repo kamu private, perhatikan jatah menit gratis GitHub.
-- Video pertama sebaiknya dianggap uji coba: catat berapa menit render-nya. Kalau terlalu lama, minta Claude mengurangi jumlah benda atau memendekkan naskah.
-- Pengecek memberi error kalau `Video.tsx` bukan 3D (tidak memakai `<Scene3D>`), dan peringatan kalau ada bayangan, `useFrame`, `<svg>`, material tanpa `flatShading`, atau terlalu banyak `<mesh>`.
+- Panggungnya satu `<svg>` dengan `viewBox`; kamera pan/zoom digerakkan lewat `viewBox`, bukan `transform: scale()` (transform skala pernah merusak bentuk di Chrome).
+- `scripts/render.mjs` tetap memakai `--gl=swangle` (render software; server GitHub tidak punya GPU) supaya hasilnya stabil. Cara lain bisa dicoba lewat variabel `GL`, misalnya `GL=angle`.
+- Render 2D **jauh lebih cepat** dari 3D: satu video penuh biasanya beberapa menit, bukan belasan. Batas waktu workflow tetap 60 menit untuk berjaga-jaga.
+- Pengecek menerima dua gaya: video baru **2D** (wajib punya `<svg>` dengan `viewBox`) dan video lama **3D** (wajib `<Scene3D>`). Peringatan tetap muncul untuk `useFrame`, material tanpa `flatShading`, atau terlalu banyak `<mesh>` (khusus 3D), dan untuk pemakaian `scale()` bersama `non-scaling-stroke`.
 
 ## Kalau gagal
 
@@ -93,13 +92,14 @@ Jujur soal batasnya: Claude di chat tidak bisa merender videonya, jadi tampilan 
 
 ## Isi folder
 
-- `PANDUAN-CLAUDE.md`: brief untuk Claude. Upload di awal setiap chat video. Berisi aturan naskah, gaya tetap, menu variasi, aturan kualitas, aturan teknis, kit, dan resep 3D.
+- `PANDUAN-CLAUDE.md`: brief untuk Claude. Upload di awal setiap chat video. Berisi aturan naskah, gaya tetap, menu variasi, aturan kualitas, aturan teknis, kit, dan resep 2D.
 - `src/engine/`: mesin (waktu kata, panggung, ukuran video). Tidak perlu diubah.
-- `src/kit.tsx`: perkakas untuk Claude (waktu dari frasa, easing, panggung 3D `Scene3D`, kamera `Rig`, `Pop3`, material datar `Mat`, palet `PAL`, subtitle, logo).
+- `src/kit.tsx`: perkakas untuk Claude (waktu dari frasa, easing, palet `PAL`, teks bergerak, transisi, efek suara, subtitle, logo). Masih ada `Scene3D`/`Rig`/`Obj` untuk dua video 3D lama.
 - `src/current/Video.tsx`: ditimpa otomatis saat render dengan `videos/<slug>/Video.tsx`. Jangan diedit.
 - `scripts/check.mjs`: pemeriksa file video (tanpa instalasi). `scripts/render.mjs`: menyiapkan file, mengecek kode, lalu merender. `scripts/stt.py`: membuat `stt.json` dari `voiceover.mp3` dengan Whisper lokal (tanpa API). `scripts/gen-sfx.mjs`: membuat efek suara di `public/sfx/` (disintesis, bebas royalti).
 - `.github/workflows/render.yml`: workflow render manual (batas 60 menit) (salinannya ada di `render-workflow-salin.yml`). `.github/workflows/stt.yml`: workflow pembuat `stt.json` manual (salinannya ada di `stt-workflow-salin.yml`).
-- `videos/contoh-gelitik/`: contoh 3D lengkap (4 file, tanpa `stt.json`).
+- `videos/contoh-gelitik/`: contoh 3D lama (4 file, tanpa `stt.json`).
+- `videos/ke-mana-isi-klosetmu-pergi/`: contoh 2D lengkap dan rujukan teknik (peta penampang, kamera viewBox, tag ukuran).
 - `public/nyasarlab-logo.png`: logo kecil di sudut video.
 
 ## Opsional: di komputer sendiri
