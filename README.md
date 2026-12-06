@@ -21,7 +21,7 @@ Rendering berjalan di GitHub Actions dan **dijalankan manual**: upload file ke r
 ## Pasang sekali saja
 
 1. Buat repo GitHub baru (private boleh), atau pakai repo lama dan ganti isinya.
-2. Upload semua isi folder ini ke repo (Add file > Upload files). Pastikan folder `.github` ikut terupload — di dalamnya sudah ada dua workflow: `render.yml` dan `stt.yml`. Kalau foldernya tidak ikut terupload (folder berawalan titik sering tersembunyi), buat manual: Add file > Create new file, ketik nama `.github/workflows/render.yml` lalu tempel isi `render-workflow-salin.yml`, dan lakukan hal yang sama untuk `.github/workflows/stt.yml` dengan isi `stt-workflow-salin.yml`.
+2. Upload semua isi folder ini ke repo (Add file > Upload files). Pastikan folder `.github` ikut terupload — di dalamnya sudah ada tiga workflow: `render.yml`, `stt.yml`, dan `qc.yml`. Kalau foldernya tidak ikut terupload (folder berawalan titik sering tersembunyi), buat manual: Add file > Create new file, ketik nama `.github/workflows/render.yml` lalu tempel isi `render-workflow-salin.yml`, dan lakukan hal yang sama untuk `.github/workflows/stt.yml` dengan isi `stt-workflow-salin.yml`, serta `.github/workflows/qc.yml` dengan isi `qc-workflow-salin.yml`.
 3. Uji coba: buka tab **Actions** > **Render video** > **Run workflow**, isi `contoh-gelitik`, lalu Run workflow. Contoh ini belum punya `stt.json`, jadi waktunya memakai perkiraan (itu normal, hanya untuk uji).
 4. Klik run itu, scroll ke **Artifacts** paling bawah, download `video-contoh-gelitik-<nomor>`. Di dalam zip-nya ada file mp4. Artifact dihapus otomatis setelah 1 hari, jadi download hari itu juga.
 
@@ -33,7 +33,8 @@ Rendering berjalan di GitHub Actions dan **dijalankan manual**: upload file ke r
 4. Buat transkripnya: tab **Actions** > **Buat stt.json** > **Run workflow** > isi slug > **Run workflow**. ±2 menit, `videos/<slug>/stt.json` dibuat otomatis lalu di-commit ke repo. Tanpa API, tanpa akun tambahan, tanpa copy-paste JSON (lihat bagian **stt.json otomatis** di bawah).
 5. Kirim isi `stt.json` ke AI di chat, lalu minta `Video.tsx`.
 6. AI membalas `naskah.txt` final dan `Video.tsx` lengkap. Taruh keduanya di folder yang sama, `videos/<slug>/`.
-7. Render manual: tab **Actions** > **Render video** > **Run workflow** > isi slug (misalnya `otak-gelitik`) > **Run workflow**. Setelah centang hijau, download mp4 dari Artifacts.
+7. **Cek tampilan dulu (murah):** tab **Actions** > **QC still** > **Run workflow** > isi slug dan daftar detik (bawaan `0,6,12,18,24`) > **Run workflow**. ±1 menit, hasilnya beberapa PNG di Artifacts. Lihat gambarnya, kirim catatan ke chat kalau ada teks menumpuk atau benda terpotong.
+8. Render manual: tab **Actions** > **Render video** > **Run workflow** > isi slug (misalnya `otak-gelitik`) > **Run workflow**. Setelah centang hijau, download mp4 dari Artifacts.
 
 Render ulang setelah mengganti file: upload file yang baru (menimpa yang lama), lalu Run workflow lagi dengan slug yang sama.
 
@@ -76,6 +77,7 @@ Kalau mau membuat ulang file efek suara (jarang perlu): `node scripts/gen-sfx.mj
   1. Sebelum instalasi (cepat): file lengkap, frasa `at("...")` di `Video.tsx` benar-benar ada di naskah, impor yang dipakai diizinkan, `stt.json` cocok dengan naskah (menangkap `stt.json` yang lupa ditimpa dari video sebelumnya).
   2. Setelah instalasi, sebelum render: kode `Video.tsx` dicek TypeScript. Salah sintaks, nama yang tidak dikenal, atau impor yang tidak ada langsung menghentikan proses dengan pesan jelas.
 - Kalau kamu menjalankan lagi saat render sebelumnya masih jalan, run baru menunggu giliran (tidak saling membatalkan).
+- **QC still** lebih murah daripada render penuh: beberapa PNG ±1 menit, tanpa MP4. Jalankan sebelum **Render video** supaya cacat tata letak tidak memakan render 4–6 menit. Di komputer sendiri bisa juga lewat `node scripts/qc.mjs <slug> 0,6,12,18,24`, dan versi gerak setengah resolusi lewat `node scripts/render.mjs <slug> --preview` (±1 menit, `out/<slug>-preview.mp4`).
 
 ## Render 2D
 
@@ -88,7 +90,7 @@ Kalau mau membuat ulang file efek suara (jarang perlu): `node scripts/gen-sfx.mj
 
 Buka run yang gagal dan klik langkah yang berwarna merah. Baris berawalan `X` menjelaskan masalahnya dalam bahasa Indonesia beserta nomor baris di `Video.tsx`. **Salin pesan itu ke chat video yang sama**, Claude akan mengirim `Video.tsx` perbaikan yang lengkap.
 
-Jujur soal batasnya: Claude di chat tidak bisa merender videonya, jadi tampilan akhirnya baru terlihat setelah render di GitHub. Pengecekan di atas menangkap kesalahan teknis, tetapi hal visual (teks terlalu besar, elemen menumpuk, gerak kurang enak) baru kelihatan dari videonya. Kirim catatannya ke Claude ("teks di detik 12 menutupi subtitle") dan minta revisi.
+Jujur soal batasnya: Claude di chat tidak bisa merender videonya, jadi tampilan akhirnya baru terlihat setelah render di GitHub. Pengecekan di atas menangkap kesalahan teknis. Untuk hal visual (teks terlalu besar, elemen menumpuk, gerak kurang enak), pakai **QC still** dulu (beberapa PNG, ±1 menit) sebelum **Render video**; gerak dan transisi yang tidak terlihat di PNG bisa dicek lewat `--preview` di komputer sendiri. Kirim catatannya ke Claude ("teks di detik 12 menutupi subtitle") dan minta revisi.
 
 ## Isi folder
 
@@ -96,12 +98,12 @@ Jujur soal batasnya: Claude di chat tidak bisa merender videonya, jadi tampilan 
 - `src/engine/`: mesin (waktu kata, panggung, ukuran video). Tidak perlu diubah.
 - `src/kit.tsx`: perkakas untuk Claude (waktu dari frasa, easing, palet `PAL`, teks bergerak, transisi, efek suara, subtitle, logo). Masih ada `Scene3D`/`Rig`/`Obj` untuk dua video 3D lama.
 - `src/current/Video.tsx`: ditimpa otomatis saat render dengan `videos/<slug>/Video.tsx`. Jangan diedit.
-- `scripts/check.mjs`: pemeriksa file video (tanpa instalasi). `scripts/render.mjs`: menyiapkan file, mengecek kode, lalu merender. `scripts/stt.py`: membuat `stt.json` dari `voiceover.mp3` dengan Whisper lokal (tanpa API). `scripts/gen-sfx.mjs`: membuat efek suara di `public/sfx/` (disintesis, bebas royalti).
-- `.github/workflows/render.yml`: workflow render manual (batas 60 menit) (salinannya ada di `render-workflow-salin.yml`). `.github/workflows/stt.yml`: workflow pembuat `stt.json` manual (salinannya ada di `stt-workflow-salin.yml`).
+- `scripts/check.mjs`: pemeriksa file video (tanpa instalasi). `scripts/render.mjs`: menyiapkan file, mengecek kode, lalu merender (`--check` cek saja, `--preview` setengah resolusi, `--hd` kualitas tinggi). `scripts/qc.mjs`: merender beberapa frame jadi PNG untuk QC. `scripts/prepare.mjs`: langkah cek + salin file yang dipakai kedua skrip itu. `scripts/stt.py`: membuat `stt.json` dari `voiceover.mp3` dengan Whisper lokal (tanpa API). `scripts/gen-sfx.mjs`: membuat efek suara di `public/sfx/` (disintesis, bebas royalti).
+- `.github/workflows/render.yml`: workflow render manual (batas 60 menit) (salinannya ada di `render-workflow-salin.yml`). `.github/workflows/stt.yml`: workflow pembuat `stt.json` manual (salinannya ada di `stt-workflow-salin.yml`). `.github/workflows/qc.yml`: workflow QC still manual (salinannya ada di `qc-workflow-salin.yml`).
 - `videos/contoh-gelitik/`: contoh 3D lama (4 file, tanpa `stt.json`).
 - `videos/ke-mana-isi-klosetmu-pergi/`: contoh 2D lengkap dan rujukan teknik (peta penampang, kamera viewBox, tag ukuran).
 - `public/nyasarlab-logo.png`: logo kecil di sudut video.
 
 ## Opsional: di komputer sendiri
 
-Perlu Node.js 20+. `npm install`, lalu `npm run render -- nama-folder`, `npm run dev -- nama-folder` untuk preview, atau `npm run check` untuk memeriksa semua folder video.
+Perlu Node.js 20+. `npm ci` (memakai versi persis dari `package-lock.json`), lalu `npm run render -- nama-folder` (`-- --preview` untuk versi setengah resolusi), `npm run dev -- nama-folder` untuk preview, `npm run qc -- nama-folder 0,6,12` untuk PNG QC, atau `npm run check` untuk memeriksa semua folder video.

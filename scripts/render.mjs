@@ -3,15 +3,15 @@
 //   node scripts/render.mjs <slug> --hd     kualitas lebih tinggi (file lebih besar)
 //   node scripts/render.mjs <slug> --dev    buka preview Remotion Studio
 //   node scripts/render.mjs <slug> --check  hanya cek (file + kode), tanpa render
+//   node scripts/render.mjs <slug> --preview  render setengah resolusi (±1 menit) untuk cek gerak/transisi dulu
 // Video sekarang 2D (SVG), tapi tetap dirender dengan --gl=swangle (render software, karena server GitHub tidak punya GPU).
 // Bisa diganti lewat env GL=angle dst.
 import fs from "node:fs";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
-import {fileURLToPath} from "node:url";
-import {printReport, validateProject} from "./check.mjs";
+import {printReport} from "./check.mjs";
+import {prepare, root} from "./prepare.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(root);
 const args = process.argv.slice(2);
 const flags = args.filter((a) => a.startsWith("--"));
@@ -24,24 +24,10 @@ if (!slug) {
   process.exit(1);
 }
 
-const report = validateProject(root, slug);
+// Cek dulu, lalu salin file video ini ke tempat mesin membacanya (public/ dan src/current/).
+const report = prepare(slug);
 printReport(slug, report);
 if (report.errors.length) process.exit(1);
-
-// Remotion hanya bisa membaca file dari public/, dan komposisi mengimpor src/current/Video.tsx,
-// jadi salin file video ini ke sana.
-fs.mkdirSync("public", {recursive: true});
-fs.mkdirSync(path.join("src", "current"), {recursive: true});
-fs.copyFileSync(path.join("videos", slug, "voiceover.mp3"), path.join("public", "voiceover.mp3"));
-fs.copyFileSync(path.join("videos", slug, "naskah.txt"), path.join("public", "naskah.txt"));
-// Musik latar opsional: kalau ada videos/<slug>/music.mp3, ikut dipasang mesin.
-const music = path.join("videos", slug, "music.mp3");
-if (fs.existsSync(music)) fs.copyFileSync(music, path.join("public", "music.mp3"));
-else fs.rmSync(path.join("public", "music.mp3"), {force: true});
-const stt = path.join("videos", slug, "stt.json");
-if (fs.existsSync(stt)) fs.copyFileSync(stt, path.join("public", "stt.json"));
-else fs.rmSync(path.join("public", "stt.json"), {force: true});
-fs.copyFileSync(path.join("videos", slug, "Video.tsx"), path.join("src", "current", "Video.tsx"));
 
 // Cek kode dengan TypeScript. Hanya kesalahan yang pasti membuat render gagal yang menghentikan proses
 // (salah sintaks, nama tidak dikenal, modul/ekspor tidak ada). Sisanya cuma peringatan.
@@ -84,8 +70,20 @@ if (flags.includes("--dev")) {
   cmd = ["remotion", "studio", "src/index.ts"];
 } else {
   fs.mkdirSync("out", {recursive: true});
-  cmd = ["remotion", "render", "src/index.ts", "NyasarVideo", path.join("out", `${slug}.mp4`), "--codec=h264"];
-  if (flags.includes("--hd")) cmd.push("--crf=16");
+  const preview = flags.includes("--preview");
+  cmd = [
+    "remotion",
+    "render",
+    "src/index.ts",
+    "NyasarVideo",
+    path.join("out", preview ? `${slug}-preview.mp4` : `${slug}.mp4`),
+    "--codec=h264",
+  ];
+  if (preview) {
+    cmd.push("--scale=0.5", "--crf=24");
+    console.log("  i  Mode preview: setengah resolusi (540x960), tanpa --hd, untuk cek gerak dulu.");
+  }
+  if (flags.includes("--hd") && !preview) cmd.push("--crf=16");
   const gl = process.env.GL || "swangle";
   cmd.push(`--gl=${gl}`);
   console.log(`  i  Render memakai --gl=${gl} (tanpa GPU, tetap stabil untuk video 2D).`);

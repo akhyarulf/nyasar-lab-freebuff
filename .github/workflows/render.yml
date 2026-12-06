@@ -67,7 +67,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends libasound2 libcups2 libatk1.0-0 libatk-bridge2.0-0 || true
 
       - name: Pasang dependensi
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Cek kode Video.tsx (sebelum render)
         env:
@@ -86,4 +86,4 @@ jobs:
           path: out/*.mp4
           if-no-files-found: error
           compression-level: 0
-          retention-days: 1
+          retention-days: 7

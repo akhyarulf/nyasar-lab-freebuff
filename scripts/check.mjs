@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {alignWords, locatePhrase, parseStt, tokenizeScript} from "../src/engine/timing.mjs";
+import {alignWords, findPhrase, locatePhrase, parseStt, tokenizeScript} from "../src/engine/timing.mjs";
 
 const ALLOWED_IMPORTS = [
   /^react$/,
@@ -49,7 +49,18 @@ export function validateProject(root, slug) {
     return {errors, warnings, info};
   }
   info.push(`Naskah: ${tokens.length} kata (sekitar ${Math.round(tokens.length / 2.2)} detik bila dibaca).`);
-  if (tokens.length > 120) warn("Naskah lebih dari 120 kata: video kemungkinan lebih dari 55 detik.");
+  // ---- aturan naskah dari PANDUAN, ditegakkan di sini (dulu hanya ditulis, tidak pernah dicek)
+  if (tokens.length > 110) err(`Naskah ${tokens.length} kata, melewati batas maksimal 110 kata. Potong dulu sebelum render.`);
+  else if (tokens.length < 65) warn(`Naskah ${tokens.length} kata, di bawah target 65 sampai 95 kata (sekitar 30 sampai 42 detik).`);
+  else if (tokens.length > 95) warn(`Naskah ${tokens.length} kata, di atas target 65 sampai 95 kata. Masih boleh (maksimal 110), tapi lebih ketat lebih baik.`);
+  const banned = tokens.findIndex((t) => t.key === "lho" || t.key === "loh");
+  if (banned >= 0) err(`naskah.txt kata ke-${banned + 1}: "${tokens[banned].text}". Kata "lho"/"loh" dilarang di naskah.`);
+  const digits = tokens.findIndex((t) => /[0-9]/.test(t.text));
+  if (digits >= 0)
+    err(
+      `naskah.txt kata ke-${digits + 1}: "${tokens[digits].text}" memuat angka. Tulis dengan huruf ` +
+        `("sepuluh meter", bukan "10 meter") supaya cocok dengan transkrip voice over.`
+    );
 
   // ---- Video.tsx
   const src = fs.readFileSync(vPath, "utf8");
@@ -127,6 +138,17 @@ export function validateProject(root, slug) {
         `Video.tsx baris ${lineOf(src, m.index)}: ${m[1]}("${phrase}"${nth > 1 ? ", " + nth : ""}) ` +
           `tidak ditemukan di naskah.txt. Frasa harus sama persis dengan kata di naskah (huruf besar/kecil dan tanda baca tidak berpengaruh).`
       );
+    } else if (!m[4]) {
+      // Frasa yang muncul lebih dari sekali tanpa nomor kemunculan menempel ke kemunculan pertama
+      // secara diam-diam. Itu sering bukan yang dimaksud, jadi ditolak, bukan dibiarkan lewat.
+      let occ = 0;
+      for (let from = 0, found; (found = findPhrase(tokens, phrase, from)) >= 0; from = found + 1) occ++;
+      if (occ > 1)
+        err(
+          `Video.tsx baris ${lineOf(src, m.index)}: ${m[1]}("${phrase}") muncul ${occ} kali di naskah, ` +
+            `jadi visualnya akan menempel ke kemunculan pertama. Pilih yang dimaksud: ${m[1]}("${phrase}", 2), ` +
+            `atau pakai frasa lain yang hanya muncul sekali.`
+        );
     }
   }
   info.push(`Pemicu waktu (at/atEnd) yang dicek: ${count}.`);

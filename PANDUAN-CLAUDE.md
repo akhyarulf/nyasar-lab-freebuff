@@ -42,7 +42,7 @@ Pemilik mengirim isi `stt.json` (dan memberi tahu kalau naskah berubah). Keluark
 1. **`naskah.txt` final** dalam satu blok kode, persis sama dengan yang dibacakan di voice over.
 2. **`Video.tsx` lengkap** dalam **satu** blok kode.
 3. **Caption dan hashtag** untuk YouTube, TikTok, Instagram, dan Facebook (aturan di bagian "Aturan caption"), masing-masing dalam blok kode sendiri supaya mudah disalin.
-4. Pengingat singkat: taruh `Video.tsx` dan `naskah.txt` di `videos/<slug>/` (`voiceover.mp3` di-upload dari ElevenLabs, `stt.json` dibuat oleh workflow **Buat stt.json**), lalu jalankan workflow **Render video** secara manual (Actions > Run workflow) dan isi `<slug>`. Render 2D cepat, biasanya beberapa menit.
+4. Pengingat singkat: taruh `Video.tsx` dan `naskah.txt` di `videos/<slug>/` (`voiceover.mp3` di-upload dari ElevenLabs, `stt.json` dibuat oleh workflow **Buat stt.json**). Lalu jalankan workflow **QC still** lebih dulu (Actions > QC still > isi slug dan daftar detik) untuk melihat beberapa frame sebagai PNG, perbaiki kalau ada yang salah, baru jalankan workflow **Render video** secara manual (Actions > Run workflow) dan isi `<slug>`. Render 2D cepat, biasanya beberapa menit.
 
 **Nama file wajib sama setiap video**, persis seperti ini (huruf besar/kecil dan ekstensi juga harus sama): `Video.tsx`, `naskah.txt`, `voiceover.mp3`, `stt.json`. Nama folder `<slug>` harus sama dengan yang dikeluarkan di Tahap 1. Jangan mengganti, menambah akhiran, atau memberi nama lain.
 
@@ -81,6 +81,8 @@ Ketentuan:
 - Jangan menyederhanakan sampai salah. Kalau sebuah klaim masih diperdebatkan, tulis dengan kata hati-hati ("para ilmuwan menduga").
 - Jangan menampilkan angka di layar tanpa sumber. Kalau angka tampil, tulis sumbernya kecil di layar (misalnya "Sumber: NASA") dan sumber itu harus sama dengan di daftar klaim.
 - Ukuran, jarak, atau bentuk benda 2D yang hanya ilustrasi tidak boleh diberi angka yang terlihat seperti data.
+
+`node scripts/check.mjs` menolak naskah yang memuat kata "lho"/"loh", memuat angka digit, lebih dari 110 kata, atau memakai frasa `at("...")` yang muncul lebih dari sekali tanpa nomor kemunculan. Naskah di bawah 65 kata atau di atas 95 kata hanya diberi peringatan (video 3D lama masih lolos), jadi rapikan sendiri sebelum render.
 
 ---
 
@@ -221,16 +223,30 @@ Ini yang membuat video terasa seperti motion graphic, bukan slideshow. Wajib dip
 **Ritual QC: render still, lalu lihat sendiri (tahap 2, wajib kalau ada akses repo).**
 Menghitung di kepala tidak cukup; cacat tata letak hampir selalu baru kelihatan setelah jadi gambar. Jadi **jangan pernah** menyerahkan video dari hasil render pertama, dan jangan menunggu pemilik mengirim screenshot untuk menemukan cacat yang bisa kamu lihat sendiri.
 
-1. Pastikan `npx tsc --noEmit` bersih dan `node scripts/check.mjs` OK dulu.
-2. Render masih (satu frame ± 8 detik):
+Kalau kamu tidak punya sandbox repo (pemilik hanya memegang HP), langkah 3 di bawah diganti workflow **QC still** di GitHub Actions — hasilnya sama: PNG beberapa frame yang bisa dilihat sebelum MP4 penuh.
+
+1. **Persiapan alat (sekali per sesi).** Kalau `node_modules` belum ada, jalankan `npm ci` (memasang versi persis dari `package-lock.json`; jangan `npm install`, karena itu boleh menaikkan versi dan hasil render bisa bergeser). Kalau render masih gagal dengan pesan `libnspr4.so: cannot open shared object file`, Chromium butuh dua pustaka sistem:
+   ```bash
+   curl -fsSLO http://deb.debian.org/debian/pool/main/n/nspr/libnspr4_4.36-1_amd64.deb
+   curl -fsSLO http://deb.debian.org/debian/pool/main/n/nss/libnss3_3.132-1_amd64.deb
+   mkdir -p /tmp/chlibs
+   dpkg-deb -x libnspr4_4.36-1_amd64.deb /tmp/chlibs
+   dpkg-deb -x libnss3_3.132-1_amd64.deb /tmp/chlibs
+   export LD_LIBRARY_PATH=/tmp/chlibs/usr/lib/x86_64-linux-gnu
+   ```
+   Kalau tautan di atas 404, ambil versi terbaru dari `deb.debian.org/debian/pool/main/n/nspr/` dan `deb.debian.org/debian/pool/main/n/nss/`. `LD_LIBRARY_PATH` hanya berlaku di shell yang sama; kalau ragu, tulis di depan perintahnya.
+2. **Cek file dan kode video ini:** `node scripts/render.mjs <slug> --check`. Ini memeriksa `naskah.txt`, semua frasa `at()`, dan TypeScript video tersebut. **Jangan pakai `npx tsc --noEmit`**: perintah itu memeriksa `src/current/Video.tsx`, yaitu salinan video sebelumnya, jadi hasilnya bisa hijau palsu.
+3. Render masih (satu frame ± 8 detik):
    ```bash
    npx remotion still src/index.ts NyasarVideo out/qc-<nama>.png --frame=<frame> --gl=swangle
    ```
+   Lebih cepat: `node scripts/qc.mjs <slug> 0,6,12,18,24 --scale=0.5` merender banyak frame sekaligus ke `out/qc-<slug>-*.png`.
+   **Tanpa sandbox (HP saja):** tab Actions > **QC still** > Run workflow, isi slug dan daftar detik (misalnya `0,6,12,18,24`), skala `0.5`, lalu unduh PNG dari Artifacts. Sama hasilnya dengan perintah di atas, tapi berjalan di server GitHub dan tidak memakai render penuh.
    Frame = detik × 30. Wajib ambil: **frame 0**, **setiap kunci kamera** (tambah sekitar +0.4 detik setelah kunci supaya gerak sudah selesai), **tiap momen sticker/label muncul**, **tiap perubahan besar** (benda penuh, benda hilang, angka berubah), dan **frame terakhir**.
-3. Lihat gambarnya satu per satu (jangan cuma jumlah file). Untuk tiap frame tanya: ada teks tabrakan? ada benda terpotong aneh di tepi? kontras cukup? benda utama masih kebaca dalam 1 detik? subtitle ketutupan?
-4. Catat cacatnya, perbaiki, render ulang frame yang sama, lihat lagi. **Minimal dua putaran** perbaikan sebelum bilang "selesai". Kalau tidak ada yang salah, tetap sebut di laporan bahwa frame itu sudah dilihat.
-5. Render MP4 penuh **paling akhir**, setelah putaran still terakhir (render penuh 4–6 menit; jangan dibuang untuk versi yang masih akan berubah).
-6. Lapor apa adanya: frame berapa yang dilihat, apa yang diperbaiki, dan apa yang **belum** dicek (gerak/transisi/audio tidak terlihat dari still).
+4. Lihat gambarnya satu per satu (jangan cuma jumlah file). Untuk tiap frame tanya: ada teks tabrakan? ada benda terpotong aneh di tepi? kontras cukup? benda utama masih kebaca dalam 1 detik? subtitle ketutupan?
+5. Catat cacatnya, perbaiki, render ulang frame yang sama, lihat lagi. **Minimal dua putaran** perbaikan sebelum bilang "selesai". Kalau tidak ada yang salah, tetap sebut di laporan bahwa frame itu sudah dilihat.
+6. Render MP4 penuh **paling akhir**, setelah putaran still terakhir (render penuh 4–6 menit; jangan dibuang untuk versi yang masih akan berubah). Kalau gerak atau transisi masih diragukan, render versi murah dulu: `node scripts/render.mjs <slug> --preview` (540x960, ±1 menit, hasil `out/<slug>-preview.mp4`), tonton, baru render penuh.
+7. Lapor apa adanya: frame berapa yang dilihat, apa yang diperbaiki, dan apa yang **belum** dicek (gerak/transisi/audio tidak terlihat dari still).
 
 **Cacat yang paling sering lolos** (pelajaran dari video tangki septik):
 - **Label melayang tanpa penunjuk.** Sticker besar yang menamai sesuatu di dalam peta (mis. "KERAK") harus punya garis penunjuk ke bendanya, atau duduk tepat di sebelahnya. Kalau tidak, ia terbaca sebagai label benda lain yang kebetulan di bawahnya.

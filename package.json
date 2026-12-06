@@ -5,7 +5,8 @@
   "scripts": {
     "render": "node scripts/render.mjs",
     "dev": "node scripts/render.mjs --dev",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "qc": "node scripts/qc.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^8.17.10",

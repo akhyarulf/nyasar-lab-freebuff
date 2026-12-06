@@ -5,6 +5,7 @@
 # Hasil instalasi dan render
 node_modules/
 out/
+dist-situs/
 
 # File yang disalin otomatis oleh scripts/render.mjs
 public/voiceover.mp3

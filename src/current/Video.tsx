@@ -749,7 +749,7 @@ const Video: React.FC = () => {
 
   return (
     <>
-      <Show from={0} to={sNih - 0.5} fade={0.2}>
+      <Show from={-1} to={sNih - 0.5} fade={0.2}>
         <Scene2D cam={{t, x: 0.1, y: 0.15, z: lerp(340, 372, clamp(t / Math.max(sHook, 0.1)))}}>
           <Kloset2 start={0.05} />
         </Scene2D>
