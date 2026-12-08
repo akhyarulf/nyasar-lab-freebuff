@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Kelola lab — Nyasar Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/gaya.css" />
+</head>
+<body>
+  <header class="kepala">
+    <a class="merek" href="/" aria-label="Nyasar Lab, ke beranda">
+      <span class="cap">Nyasar</span>
+      <span class="cap cap--lab">Lab</span>
+    </a>
+    <a class="tautan-kecil" href="/">← Lihat katalog</a>
+  </header>
+
+  <main class="kelola">
+    <div>
+      <p class="eyebrow">Ruang kerja</p>
+      <h1 style="font-size:clamp(30px,7vw,52px)">Kelola video</h1>
+      <p class="ringkas" style="margin-top:10px">
+        Unggah video, rapikan judul dan tag, atau tarik yang sudah tidak dipakai.
+        Semua video tersimpan di penyimpanan lab, jadi katalognya bisa memuat ribuan entri tanpa mengubah halaman.
+      </p>
+    </div>
+
+    <section class="panel" id="panel-kunci">
+      <h2>Kunci lab</h2>
+      <p>Masukkan kata kunci lab. Disimpan hanya di peramban ini, tidak dikirim ke mana pun selain server lab.</p>
+      <div class="ladang">
+        <label for="kunci">Kata kunci</label>
+        <input id="kunci" type="password" autocomplete="off" placeholder="kunci lab" />
+      </div>
+      <div class="tombol-baris">
+        <button class="tombol" id="simpan-kunci">Simpan kunci</button>
+        <button class="tombol tombol--garis" id="lupakan-kunci">Lupakan</button>
+      </div>
+      <p class="kecil" id="status-kunci"></p>
+    </section>
+
+    <section class="panel sembunyi" id="panel-unggah">
+      <h2 id="judul-form">Unggah video baru</h2>
+      <p>Video vertikal 9:16 paling pas. Judul dan tag boleh diubah kapan saja setelah diunggah.</p>
+
+      <div class="ladang">
+        <label for="berkas">Berkas video (mp4 / webm)</label>
+        <input id="berkas" type="file" accept="video/mp4,video/webm" />
+      </div>
+
+      <div class="ladang">
+        <label for="poster">Gambar sampul (boleh kosong)</label>
+        <input id="poster" type="file" accept="image/jpeg,image/png,image/webp" />
+      </div>
+
+      <div class="ladang">
+        <label for="judul">Judul</label>
+        <input id="judul" type="text" maxlength="140" placeholder="Kenapa bawang bikin nangis?" />
+      </div>
+
+      <div class="ladang">
+        <label for="ringkas">Ringkasan singkat</label>
+        <textarea id="ringkas" maxlength="400" placeholder="Satu-dua kalimat tentang isi video."></textarea>
+      </div>
+
+      <div class="baris-2">
+        <div class="ladang">
+          <label for="tag">Tag (pisahkan dengan koma)</label>
+          <input id="tag" type="text" placeholder="dapur, tubuh" />
+        </div>
+        <div class="ladang">
+          <label for="durasi">Durasi (detik)</label>
+          <input id="durasi" type="number" min="0" step="1" placeholder="42" />
+        </div>
+      </div>
+
+      <div class="progres" aria-hidden="true"><i id="bar"></i></div>
+      <div class="tombol-baris">
+        <button class="tombol" id="unggah">Unggah dan simpan</button>
+        <button class="tombol tombol--garis sembunyi" id="batal-ubah">Batal ubah</button>
+      </div>
+      <p class="kecil" id="status-unggah"></p>
+    </section>
+
+    <section class="panel sembunyi" id="panel-daftar">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <h2>Isi katalog</h2>
+        <p class="kecil" id="statistik"></p>
+      </div>
+      <div class="daftar-kelola" id="daftar-kelola"></div>
+      <p class="kecil" id="status-daftar"></p>
+    </section>
+  </main>
+
+  <footer class="kaki">
+    <p>Perubahan langsung tampil di katalog.</p>
+    <p><a href="/">Buka katalog</a></p>
+  </footer>
+
+  <script src="/kelola.js"></script>
+</body>
+</html>

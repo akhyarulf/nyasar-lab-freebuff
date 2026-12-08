@@ -1,6 +1,8 @@
-# Nyasar Lab v6: mesin video full 2D
+# Nyasar Lab v7: mesin video full 3D
 
-Semua video baru Nyasar Lab dibuat **2D bergaya ilustrasi**: satu peta penampang, isian warna rata dari palet channel, garis tepi ink, bayangan keras, dan kamera pan/zoom lewat `viewBox` SVG. Tidak ada perspektif 3D, jadi bentuk selalu terbaca dan render jauh lebih cepat. (Dua video lama, `kenapa-bawang-bikin-nangis` dan `contoh-gelitik`, masih 3D dan tetap bisa dirender.)
+Semua video sekarang dibuat **3D penuh**: benda ber-bevel, permukaan halus (bukan low-poly datar), tekstur prosedural, satu matahari yang membuang bayangan lembut, tone mapping ACES, dan kamera yang benar-benar bergerak di ruang 3D. Alatnya ada di `src/kit3d.tsx` (`Stage3D`, `Kamera`, `Kotak`, `Bola`, `Tabung`, `Pipa`, `Air`, `useTex`, `useGaris`).
+
+Kit lama `src/kit.tsx` (`Scene3D` low-poly ber-garis tepi ink) tetap ada untuk video bergaya datar, tapi video baru sebaiknya memakai `kit3d`. Harga dari 3D penuh: render jauh lebih lambat daripada 2D (±1,4 detik per frame 1080p di mesin tanpa GPU), jadi cek dulu dengan still sebelum render penuh.
 
 - **Gaya tetap (identitas channel):** palet warna, garis tepi ink, bayangan keras, font, stiker teks, subtitle. Sama di semua video.
 - **Isi visual (berganti tiap video):** metafora, peta dan lapisan, gerak kamera, tata letak, ritme.
@@ -10,7 +12,7 @@ Yang berubah tiap video adalah 4 file di folder `videos/<nama-video>/`:
 
 | File | Asalnya |
 |---|---|
-| `Video.tsx` | dibuat Claude (seluruh adegan 2D) |
+| `Video.tsx` | dibuat Claude (seluruh adegan 3D penuh) |
 | `naskah.txt` | dibuat Claude (naskah final, persis seperti yang dibacakan) |
 | `voiceover.mp3` | kamu buat sendiri di ElevenLabs (manual, dari HP), lalu upload |
 | `stt.json` | dibuat otomatis dari mp3 itu oleh workflow **Buat stt.json** (Whisper lokal, tanpa API) |
@@ -107,3 +109,20 @@ Jujur soal batasnya: Claude di chat tidak bisa merender videonya, jadi tampilan 
 ## Opsional: di komputer sendiri
 
 Perlu Node.js 20+. `npm ci` (memakai versi persis dari `package-lock.json`), lalu `npm run render -- nama-folder` (`-- --preview` untuk versi setengah resolusi), `npm run dev -- nama-folder` untuk preview, `npm run qc -- nama-folder 0,6,12` untuk PNG QC, atau `npm run check` untuk memeriksa semua folder video.
+
+## Situs katalog video (`situs/`)
+
+Situsnya bukan lagi satu halaman yang ditulis tangan. Sekarang ada **katalog**: judul, ringkasan, tag, sampul, durasi, dan pencarian. Berkas video tidak ikut di repo maupun di folder situs — semuanya tinggal di penyimpanan R2 dan dipanggil lewat `/berkas/...`, jadi jumlahnya bisa ratusan sampai ribuan tanpa mengubah kode.
+
+| Bagian | Isi |
+|---|---|
+| `situs/index.js` | worker: `/api/katalog`, `/api/unggah`, `/api/hapus`, `/api/stat`, `/berkas/<key>` (mendukung Range, jadi video bisa digeser di HP), `/v/<slug>` |
+| `situs/halaman-video.js` | halaman satu video (judul dan gambar sampul benar saat tautannya dibagikan) |
+| `situs/public/` | `index.html` (katalog), `kelola.html` (ruang kerja), `gaya.css`, `app.js`, `kelola.js` |
+| `scripts/situs-bangun.mjs` | menyalin `situs/` ke `dist-situs/` (folder yang diunggah) |
+
+**Menambah video (dari HP):** buka `/kelola`, isi kata kunci lab, pilih berkas mp4 (maksimal 300 MB), isi judul + ringkasan + tag, lalu unggah. Sampul boleh dikosongkan (kartu memakai warna gradasi), tapi akan lebih rapi kalau diisi gambar.
+
+**Kata kunci lab** disimpan di server sebagai rahasia `KUNCI_LAB`, dan salinannya ada di `kunci-lab.txt` di akar repo ini (file itu masuk `.gitignore` — jangan di-commit). Kalau lupa, buka file itu; kalau mau diganti, ganti isinya lalu perbarui rahasia `KUNCI_LAB` di situs.
+
+**Membangun dan mengunggah ulang situs:** `node scripts/situs-bangun.mjs` lalu unggah `dist-situs/manifest.json`. Perubahan judul/tag/urutan tidak perlu unggah ulang — cukup lewat `/kelola`.

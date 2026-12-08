@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nyasar Lab — katalog video</title>
+<meta name="description" content="Kumpulan video pendek Nyasar Lab: rasa penasaran sehari-hari, dijelaskan pelan-pelan. Tonton langsung atau unduh." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/gaya.css" />
+</head>
+<body>
+  <header class="kepala">
+    <a class="merek" href="/" aria-label="Nyasar Lab, ke beranda">
+      <span class="cap">Nyasar</span>
+      <span class="cap cap--lab">Lab</span>
+    </a>
+    <a class="tautan-kecil" href="/kelola">Kelola lab</a>
+  </header>
+
+  <section class="pembuka">
+    <div>
+      <p class="eyebrow">Katalog video</p>
+      <h1>Hal kecil yang bikin <em>penasaran</em>.</h1>
+    </div>
+    <div class="pembuka__kanan">
+      <p>
+        Satu pertanyaan sehari, kami bongkar pelan-pelan dengan bahasa sehari-hari.
+        Semua videonya dibuat sendiri, tegak 9:16, jadi enak ditonton sambil berdiri di dapur.
+      </p>
+      <p class="hitung"><b id="jumlah">—</b> video tersimpan</p>
+    </div>
+  </section>
+
+  <section class="saring" aria-label="Saring katalog">
+    <div class="saring__isi">
+      <label class="cari">
+        <span aria-hidden="true">⌕</span>
+        <input id="cari" type="search" placeholder="Cari judul, isi, atau tag…" autocomplete="off" />
+      </label>
+      <select id="urut" class="pilih" aria-label="Urutkan">
+        <option value="baru">Terbaru</option>
+        <option value="lama">Terlama</option>
+        <option value="judul">A–Z</option>
+      </select>
+      <div class="chips" id="chips-tag"></div>
+    </div>
+  </section>
+
+  <main class="daftar">
+    <div class="kisi" id="kisi" aria-live="polite"></div>
+    <p class="pesan" id="pesan" hidden></p>
+    <div class="muat">
+      <button class="tombol" id="muat" hidden>Muat video lain</button>
+    </div>
+  </main>
+
+  <footer class="kaki">
+    <p>Nyasar Lab · dibuat dan dikelola sendiri.</p>
+    <p><a href="/kelola">Tambah atau ubah video</a></p>
+  </footer>
+
+  <div class="tirai" id="tirai" hidden>
+    <div class="tirai__kotak" role="dialog" aria-modal="true" aria-labelledby="tirai-judul">
+      <button class="tirai__tutup" id="tutup" aria-label="Tutup">✕</button>
+      <video id="tirai-video" controls playsinline preload="metadata"></video>
+      <div>
+        <h2 id="tirai-judul"></h2>
+        <p id="tirai-ringkas"></p>
+      </div>
+      <div class="chips" id="tirai-tag"></div>
+      <div class="tombol-baris">
+        <a class="tombol" id="tirai-unduh" href="#">Unduh video</a>
+        <button class="tombol tombol--garis" id="tirai-salin">Salin tautan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

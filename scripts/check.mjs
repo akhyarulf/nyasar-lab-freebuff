@@ -10,8 +10,10 @@ const ALLOWED_IMPORTS = [
   /^react$/,
   /^remotion$/,
   /^\.\.\/kit$/,
+  /^\.\.\/kit3d$/,
+  /^\.\.\/kit3d-hiasan$/,
   /^@remotion\/google-fonts\/[A-Za-z0-9]+$/,
-  // 3D low-poly (hanya video lama; video baru digambar 2D/SVG)
+  // 3D: kit.tsx = low-poly flat (video lama), kit3d.tsx = 3D penuh (bevel + tekstur + ACES)
   /^three$/,
   /^@remotion\/three$/,
   /^@react-three\/fiber$/,
@@ -71,15 +73,16 @@ export function validateProject(root, slug) {
     if (!ALLOWED_IMPORTS.some((re) => re.test(mod))) {
       err(
         `Video.tsx baris ${lineOf(src, m.index + 1)}: import dari "${mod}" tidak diizinkan. ` +
-          `Hanya: react, remotion, ../kit, @remotion/google-fonts/<NamaFont>, three, @remotion/three, @react-three/fiber.`
+          `Hanya: react, remotion, ../kit, ../kit3d, ../kit3d-hiasan, @remotion/google-fonts/<NamaFont>, three, @remotion/three, @react-three/fiber.`
       );
     }
   }
-  const is3D = /<Scene3D\b|<ThreeCanvas\b/.test(src);
+  const is3D = /<Scene3D\b|<Stage3D\b|<ThreeCanvas\b/.test(src);
+  const full3D = /<Stage3D\b/.test(src);
   const is2D = /<svg\b/.test(src);
   if (!is3D && !is2D)
     err(
-      "Video.tsx tidak punya panggung: gambar adegan dengan <svg> (2D, cara sekarang: satu peta viewBox) atau <Scene3D> (video lama)."
+      "Video.tsx tidak punya panggung: gambar adegan dengan <Stage3D> (3D penuh), <Scene3D> (3D low-poly lama), atau <svg> (2D)."
     );
   if (is3D && is2D)
     warn("Video.tsx mencampur <Scene3D> dan <svg>. Pilih satu gaya: 2D penuh (satu peta SVG) atau 3D penuh.");
@@ -99,7 +102,7 @@ export function validateProject(root, slug) {
       warn(
         `Perkiraan ${meshCount} mesh di Video.tsx (batas anjuran sekitar 150, termasuk garis tepi <Obj>). Render tanpa GPU bisa sangat lambat.`
       );
-    if (!/<Obj\b/.test(src))
+    if (!full3D && !/<Obj\b/.test(src))
       warn("Video.tsx belum memakai <Obj>: benda 3D tanpa garis tepi ink terlihat belum jadi. Bungkus benda utama dengan <Obj> dari kit.");
   }
   if (/<Audio\b/.test(src)) err("Video.tsx tidak boleh memakai <Audio>: pakai <Sfx> dari kit untuk efek suara (musik latar dipasang mesin).");
@@ -120,7 +123,7 @@ export function validateProject(root, slug) {
   if (/\bat\s*\(/.test(src) === false) warn("Video.tsx tidak memakai at(\"frasa\"). Visual tidak akan terikat ke kata di voice over.");
   if (/\buseFrame\s*\(/.test(src))
     warn("Video.tsx memakai useFrame() dari react-three-fiber. Itu tidak sinkron dengan render video. Hitung gerak dari useSec()/useTween() lalu atur posisi objek langsung.");
-  if (/<(?:meshStandardMaterial|meshPhongMaterial|meshLambertMaterial)\b(?![^>]*flatShading)/.test(src))
+  if (!full3D && /<(?:meshStandardMaterial|meshPhongMaterial|meshLambertMaterial)\b(?![^>]*flatShading)/.test(src))
     warn("Ada material 3D tanpa flatShading. Untuk tampilan low-poly yang datar, tambahkan flatShading pada materialnya.");
   const lines = src.split("\n").length;
   if (lines > 800) warn(`Video.tsx ${lines} baris, cukup panjang. Pertimbangkan menyederhanakan supaya mudah diperbaiki.`);

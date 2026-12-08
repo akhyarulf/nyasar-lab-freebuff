@@ -16,3 +16,12 @@ public/music.mp3
 # Sisa Python
 __pycache__/
 *.pyc
+
+# video referensi dari user (binary besar)
+referensi/*.mp4
+referensi/frames/
+referensi/full/
+referensi/sheet/
+
+# Kunci halaman kelola (jangan di-commit)
+kunci-lab.txt
