@@ -7,6 +7,8 @@ const aman = (teks) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
+const teksJs = (isi) => JSON.stringify(isi).replace(/</g, "\\u003c");
+
 const detik = (d) => {
   if (!d) return "";
   const m = Math.floor(d / 60);
@@ -60,6 +62,20 @@ ${gambar ? `<meta property="og:image" content="${gambar}" />` : ""}
         <button class="tombol tombol--garis" data-salin="${aman(butir.videoUrl)}">Salin tautan berkas</button>
       </div>
       <p class="kecil">Tautan halaman ini tetap: <span class="mono">/v/${aman(butir.slug)}</span></p>
+
+      <section class="caption">
+        <p class="eyebrow">Caption siap tempel</p>
+        <div class="caption__tab" id="plat-caption">
+          <button type="button" class="chip" data-plat="ig" aria-pressed="true">Instagram</button>
+          <button type="button" class="chip" data-plat="fb" aria-pressed="false">Facebook</button>
+          <button type="button" class="chip" data-plat="tt" aria-pressed="false">TikTok</button>
+          <button type="button" class="chip" data-plat="yt" aria-pressed="false">YouTube</button>
+        </div>
+        <textarea class="caption__teks" id="teks-caption" rows="8" readonly spellcheck="false" style="overflow:hidden" aria-label="Caption untuk platform terpilih"></textarea>
+        <div class="tombol-baris">
+          <button type="button" class="tombol" id="salin-caption">Salin caption</button>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -68,6 +84,42 @@ ${gambar ? `<meta property="og:image" content="${gambar}" />` : ""}
   </footer>
 
   <script>
+    var caption = ${teksJs(butir.caption || {})};
+    var teksCaption = document.getElementById("teks-caption");
+    var platCaption = document.getElementById("plat-caption");
+    var salinCaption = document.getElementById("salin-caption");
+
+    function pakaiCaption(plat) {
+      teksCaption.value = caption[plat] || "";
+      teksCaption.style.height = "auto";
+      teksCaption.style.height = teksCaption.scrollHeight + 2 + "px";
+      platCaption.querySelectorAll("[data-plat]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-plat") === plat));
+      });
+    }
+
+    platCaption.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-plat]");
+      if (b) pakaiCaption(b.getAttribute("data-plat"));
+    });
+
+    salinCaption.addEventListener("click", async function () {
+      var isi = teksCaption.value;
+      try {
+        await navigator.clipboard.writeText(isi);
+        salinCaption.textContent = "Tersalin";
+        setTimeout(function () { salinCaption.textContent = "Salin caption"; }, 1600);
+      } catch (e) {
+        teksCaption.focus();
+        teksCaption.select();
+        document.execCommand("copy");
+        salinCaption.textContent = "Tersalin";
+        setTimeout(function () { salinCaption.textContent = "Salin caption"; }, 1600);
+      }
+    });
+
+    pakaiCaption("ig");
+
     document.querySelectorAll("[data-salin]").forEach(function (t) {
       t.addEventListener("click", async function () {
         var teks = t.getAttribute("data-salin");

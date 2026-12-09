@@ -96,6 +96,30 @@ function urlBerkas(asal, key) {
   return new URL(`/berkas/${key.split("/").map(encodeURIComponent).join("/")}`, asal).toString();
 }
 
+/* ------------------------------------------------------------------ caption */
+// Caption siap tempel untuk Instagram, Facebook, TikTok, dan YouTube.
+// Dibuat dari judul, ringkasan, dan tag supaya tidak perlu menulis ulang.
+function tagar(daftar) {
+  const dasar = (daftar || [])
+    .map((t) => `#${String(t).toLowerCase().replace(/[^a-z0-9]+/g, "")}`)
+    .filter((t) => t.length > 1);
+  return [...new Set([...dasar, "#nyasarlab"])].slice(0, 9).join(" ");
+}
+
+function buatCaption(b, asal) {
+  const judul = String(b.judul || "").trim();
+  const ringkas = String(b.ringkas || "").trim();
+  const tautan = new URL(`/v/${b.slug}`, asal).toString();
+  const tag = tagar(b.tag);
+  const kalimat = (ringkas.split(/(?<=[.!?])\s+/)[0] || judul).trim();
+  return {
+    ig: [judul, ringkas, `Tonton versi lengkapnya: ${tautan}`, tag].filter(Boolean).join("\n\n"),
+    fb: [judul, ringkas, `Nonton di sini: ${tautan}`, tag].filter(Boolean).join("\n\n"),
+    tt: [judul, kalimat, tag].filter(Boolean).join("\n\n"),
+    yt: [judul, ringkas, `Tonton versi web: ${tautan}`, `${tag} #shorts`].filter(Boolean).join("\n\n"),
+  };
+}
+
 function tampilkan(butir, asal) {
   return butir.map((b) => ({
     id: b.id,
@@ -110,6 +134,7 @@ function tampilkan(butir, asal) {
     videoUrl: urlBerkas(asal, b.key),
     posterUrl: b.poster ? urlBerkas(asal, b.poster) : null,
     tonton: `/v/${b.slug}`,
+    caption: buatCaption(b, asal),
   }));
 }
 
@@ -318,6 +343,27 @@ async function berkas(request, env, url) {
   return new Response(obj.body, {status, headers: kepala});
 }
 
+/* ------------------------------------------------------------------ daftar berkas */
+// Untuk merapikan penyimpanan: lihat berkas yang menumpuk, lalu hapus lewat /api/hapus.
+async function daftarBerkas(request, env, url) {
+  const tolak = await wajibKunci(request, env, url);
+  if (tolak) return tolak;
+
+  const awalan = url.searchParams.get("awalan") || "";
+  const berkas = [];
+  let kursor;
+  do {
+    const hasil = await env.FILES.list({prefix: awalan, cursor: kursor, limit: 1000});
+    for (const o of hasil.objects) {
+      berkas.push({key: o.key, ukuran: o.size, diunggah: o.uploaded ? o.uploaded.toISOString() : null});
+    }
+    kursor = hasil.truncated ? hasil.cursor : undefined;
+  } while (kursor);
+
+  berkas.sort((a, b) => String(b.diunggah).localeCompare(String(a.diunggah)));
+  return json({jumlah: berkas.length, berkas});
+}
+
 /* ------------------------------------------------------------------ statistik ringkas */
 async function statistik(request, env, url) {
   const tolak = await wajibKunci(request, env, url);
@@ -340,6 +386,7 @@ export default {
       if (jalur === "/api/unggah") return await unggah(request, env, url);
       if (jalur === "/api/hapus") return await hapusButir(request, env, url);
       if (jalur === "/api/stat") return await statistik(request, env, url);
+      if (jalur === "/api/berkas") return await daftarBerkas(request, env, url);
       if (jalur.startsWith("/berkas/")) return await berkas(request, env, url);
       if (jalur.startsWith("/v/")) {
         const slug = decodeURIComponent(jalur.slice(3)).replace(/\/+$/, "");

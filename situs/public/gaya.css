@@ -347,6 +347,28 @@ button.chip[aria-pressed="true"] { background: var(--teal); color: #fff; }
 .kecil { font-size: 13px; color: var(--redup); margin: 0; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
 
+/* ---------------------------------------------------------------- caption */
+.caption {
+  display: grid;
+  gap: 8px;
+  border-top: 1px dashed var(--garis);
+  padding-top: 14px;
+}
+.caption .eyebrow { margin: 0; }
+.caption__tab { display: flex; flex-wrap: wrap; gap: 6px; }
+.caption__teks {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: inherit;
+  background: #fffdf7;
+  border: 1.5px solid var(--tinta);
+  border-radius: 12px;
+  padding: 10px 12px;
+  resize: none;
+}
+
 .kaki {
   max-width: 1180px;
   margin: 40px auto 0;

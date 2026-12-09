@@ -14,6 +14,12 @@ const tiraiRingkas = document.getElementById("tirai-ringkas");
 const tiraiTag = document.getElementById("tirai-tag");
 const tiraiUnduh = document.getElementById("tirai-unduh");
 const tiraiSalin = document.getElementById("tirai-salin");
+const tiraiPlat = document.getElementById("tirai-plat");
+const tiraiCaption = document.getElementById("tirai-caption");
+const tiraiSalinCaption = document.getElementById("tirai-salin-caption");
+
+let captionAktif = {};
+let platAktif = "ig";
 
 const PER = 24;
 let hal = 1;
@@ -176,6 +182,35 @@ async function isiTag() {
   if (data.tag) gambarChips(data.tag);
 }
 
+/* ---------------------------------------------------------------- caption */
+function pakaiCaption(plat) {
+  platAktif = plat;
+  tiraiCaption.value = captionAktif[plat] || "";
+  tiraiCaption.style.height = "auto";
+  tiraiCaption.style.height = tiraiCaption.scrollHeight + 2 + "px";
+  tiraiPlat.querySelectorAll("[data-plat]").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.plat === plat));
+  });
+}
+
+tiraiPlat.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-plat]");
+  if (b) pakaiCaption(b.dataset.plat);
+});
+
+tiraiSalinCaption.addEventListener("click", async () => {
+  const isi = tiraiCaption.value;
+  try {
+    await navigator.clipboard.writeText(isi);
+  } catch {
+    tiraiCaption.focus();
+    tiraiCaption.select();
+    document.execCommand("copy");
+  }
+  tiraiSalinCaption.textContent = "Tersalin";
+  setTimeout(() => (tiraiSalinCaption.textContent = "Salin caption"), 1500);
+});
+
 /* ---------------------------------------------------------------- pemutar */
 function buka(butir, dorongSejarah) {
   tirai.hidden = false;
@@ -192,6 +227,8 @@ function buka(butir, dorongSejarah) {
     tiraiTag.appendChild(s);
   });
   tiraiUnduh.href = `${butir.videoUrl}?unduh=1`;
+  captionAktif = butir.caption || {};
+  pakaiCaption(platAktif);
   tiraiSalin.dataset.tautan = `${location.origin}${butir.tonton}`;
   tiraiVideo.play().catch(() => {});
   if (dorongSejarah) history.pushState({slug: butir.slug}, "", butir.tonton);
