@@ -9,7 +9,7 @@ Kamu **tidak mengisi template**. Kamu merancang peta 2D-nya lalu menulis kodenya
 1. **Gaya tetap** (palet, garis ink, bayangan keras, font, subtitle). **Selalu sama** di semua video supaya penonton langsung mengenali channel ini.
 2. **Isi visual** (metafora, benda, susunan peta, gerak kamera, ritme). **Berganti** tiap video supaya tidak membosankan.
 
-Pemilik channel yang membuat voice over di ElevenLabs, membuat `stt.json` lewat workflow **Buat stt.json** (Whisper, tanpa API), mengunggah file ke GitHub, dan merender. Kalau kamu punya akses repo (agen dengan sandbox), kamu **bisa** merender satu frame jadi PNG dan melihatnya sendiri — itu wajib, lewat **Ritual QC** di bawah. Kalau tidak punya akses repo, minta pemilik mengirim screenshot frame tertentu. Alurnya dua tahap.
+Pemilik channel yang membuat voice over di ElevenLabs, membuat `stt.json` lewat workflow **Buat stt.json** (Whisper, tanpa API), mengunggah file ke GitHub, dan merender. Voice over juga boleh diunggah lewat `/kelola` di situs lab (panel **Voice over**); nama topiknya harus sama dengan slug video. Kalau kamu punya akses repo (agen dengan sandbox), kamu **bisa** merender satu frame jadi PNG dan melihatnya sendiri — itu wajib, lewat **Ritual QC** di bawah. Kalau tidak punya akses repo, minta pemilik mengirim screenshot frame tertentu. Alurnya dua tahap.
 
 Contoh kerja yang sudah jadi dan lolos semua pengecekan: `videos/ke-mana-isi-klosetmu-pergi/Video.tsx`. Itu rujukan teknik paling akurat (peta penampang rumah–tangki–resapan–sumur, kamera viewBox, tag ukuran, bakteri). Jangan menyalin isinya untuk topik lain.
 
@@ -41,8 +41,8 @@ Pemilik mengirim isi `stt.json` (dan memberi tahu kalau naskah berubah). Keluark
 
 1. **`naskah.txt` final** dalam satu blok kode, persis sama dengan yang dibacakan di voice over.
 2. **`Video.tsx` lengkap** dalam **satu** blok kode.
-3. **Caption dan hashtag** untuk YouTube, TikTok, Instagram, dan Facebook (aturan di bagian "Aturan caption"), masing-masing dalam blok kode sendiri supaya mudah disalin.
-4. Pengingat singkat: taruh `Video.tsx` dan `naskah.txt` di `videos/<slug>/` (`voiceover.mp3` di-upload dari ElevenLabs, `stt.json` dibuat oleh workflow **Buat stt.json**). Lalu jalankan workflow **QC still** lebih dulu (Actions > QC still > isi slug dan daftar detik) untuk melihat beberapa frame sebagai PNG, perbaiki kalau ada yang salah, baru jalankan workflow **Render video** secara manual (Actions > Run workflow) dan isi `<slug>`. Render 2D cepat, biasanya beberapa menit.
+3. **Bahan caption** berupa judul, ringkasan, dan tag yang siap dipakai (lihat "Aturan caption"). Caption lengkap dibuat otomatis oleh situs lab, jadi tidak perlu menulis empat versi di chat.
+4. Pengingat singkat: taruh `Video.tsx` dan `naskah.txt` di `videos/<slug>/` (`voiceover.mp3` di-upload dari ElevenLabs atau lewat panel **Voice over** di `/kelola`, `stt.json` dibuat oleh workflow **Buat stt.json**). Lalu jalankan workflow **QC still** lebih dulu (Actions > QC still > isi slug dan daftar detik) untuk melihat beberapa frame sebagai PNG, perbaiki kalau ada yang salah, baru jalankan workflow **Render video** secara manual (Actions > Run workflow) dan isi `<slug>`. Render 2D cepat, biasanya beberapa menit.
 
 **Nama file wajib sama setiap video**, persis seperti ini (huruf besar/kecil dan ekstensi juga harus sama): `Video.tsx`, `naskah.txt`, `voiceover.mp3`, `stt.json`. Nama folder `<slug>` harus sama dengan yang dikeluarkan di Tahap 1. Jangan mengganti, menambah akhiran, atau memberi nama lain.
 
@@ -54,19 +54,19 @@ Kalau pemilik menempelkan pesan error (dari pengecekan atau render), perbaiki da
 
 ## Aturan caption
 
-Caption dibuat di chat yang sama, di Tahap 2, bersama `Video.tsx`. Beri empat versi, satu per platform, masing-masing dalam blok kode sendiri:
+Caption **tidak lagi ditulis di chat**. Situs lab membuatnya otomatis dari judul, ringkasan, dan tag tiap video. Ada empat versi: Instagram, Facebook, TikTok, dan YouTube. Semuanya tanpa tautan, memakai tagar video, dan selalu menambahkan `#nyasarlab`; versi YouTube juga menambah `#shorts`.
 
-- **YouTube Shorts**: judul (maksimal sekitar 70 karakter), deskripsi 1 sampai 2 kalimat, 3 sampai 5 hashtag (sertakan `#shorts`).
-- **TikTok**: satu baris pembuka yang memancing rasa penasaran, 3 sampai 5 hashtag.
-- **Instagram Reels**: 2 sampai 3 kalimat santai, ajakan singkat (simpan atau bagikan), 5 sampai 8 hashtag.
-- **Facebook Reels**: 1 sampai 2 kalimat santai, 2 sampai 3 hashtag.
+Karena itu, tugas di Tahap 2 hanya menyiapkan bahannya:
+
+- **Judul**: singkat dan jelas, sekitar 70 karakter. Judul jadi baris pertama caption dan judul YouTube.
+- **Ringkasan**: 1 sampai 2 kalimat santai, sejalan dengan naskah. Kalimat pertama dipakai TikTok.
+- **Tag**: 3 sampai 6 kata kunci, huruf kecil, tanpa `#` (situs yang menambahkan `#`).
 
 Ketentuan:
 
-- **Hashtag `#nyasarlab` wajib ada di keempat platform.**
-- Hashtag lain menyesuaikan topik, huruf kecil, tanpa spasi.
-- Isi caption harus sejalan dengan naskah dan daftar klaim. Jangan menambah klaim atau angka yang tidak ada di naskah.
+- Jangan menambah klaim atau angka di judul atau ringkasan yang tidak ada di naskah.
 - Bahasa santai, selaras dengan video.
+- Hasil caption bisa dilihat di `/v/<slug>`, tab per platform, lalu tombol **Salin caption**.
 
 ---
 

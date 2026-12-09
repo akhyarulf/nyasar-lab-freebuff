@@ -86,6 +86,32 @@
       <p class="kecil" id="status-unggah"></p>
     </section>
 
+    <section class="panel sembunyi" id="panel-suara">
+      <h2>Voice over (mp3)</h2>
+      <p>Unggah mp3 dari ElevenLabs di sini. Nama topik dipakai sebagai nama berkas, jadi samakan dengan folder videonya.</p>
+
+      <div class="ladang">
+        <label for="slug-suara">Nama topik</label>
+        <input id="slug-suara" type="text" placeholder="kenapa-langit-biru" />
+      </div>
+
+      <div class="ladang">
+        <label for="berkas-suara">Berkas suara (mp3 / wav / m4a)</label>
+        <input id="berkas-suara" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/ogg" />
+      </div>
+
+      <div class="progres" aria-hidden="true"><i id="bar-suara"></i></div>
+      <div class="tombol-baris">
+        <button class="tombol" id="unggah-suara">Unggah suara</button>
+      </div>
+      <p class="kecil" id="status-suara"></p>
+      <div id="hasil-suara"></div>
+
+      <h3 style="margin:22px 0 8px;font-size:18px">Suara tersimpan</h3>
+      <div class="daftar-kelola" id="daftar-suara"></div>
+      <p class="kecil" id="status-daftar-suara"></p>
+    </section>
+
     <section class="panel sembunyi" id="panel-daftar">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
         <h2>Isi katalog</h2>

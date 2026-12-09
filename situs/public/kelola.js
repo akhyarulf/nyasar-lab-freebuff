@@ -4,6 +4,7 @@ const SIMPAN = "nyasar-lab-kunci";
 const el = (id) => document.getElementById(id);
 const panelKunci = el("panel-kunci");
 const panelUnggah = el("panel-unggah");
+const panelSuara = el("panel-suara");
 const panelDaftar = el("panel-daftar");
 const statusKunci = el("status-kunci");
 const statusUnggah = el("status-unggah");
@@ -32,9 +33,13 @@ function kepala() {
 function bukaPanel() {
   const punya = Boolean(kunci);
   panelUnggah.classList.toggle("sembunyi", !punya);
+  panelSuara.classList.toggle("sembunyi", !punya);
   panelDaftar.classList.toggle("sembunyi", !punya);
   statusKunci.textContent = punya ? "Kunci tersimpan di peramban ini." : "Belum ada kunci tersimpan.";
-  if (punya) muatDaftar();
+  if (punya) {
+    muatDaftar();
+    muatSuara();
+  }
 }
 
 el("simpan-kunci").addEventListener("click", () => {
@@ -177,13 +182,13 @@ el("berkas").addEventListener("change", () => {
   if (!el("judul").value) el("judul").value = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
 });
 
-function unggahBerkas(berkas, nama) {
+function unggahBerkas(berkas, nama, batang = bar) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `/api/unggah?nama=${encodeURIComponent(nama)}`);
     xhr.setRequestHeader("x-kunci", kunci);
     xhr.upload.addEventListener("progress", (e) => {
-      if (e.lengthComputable) bar.style.width = `${Math.round((e.loaded / e.total) * 100)}%`;
+      if (e.lengthComputable) batang.style.width = `${Math.round((e.loaded / e.total) * 100)}%`;
     });
     xhr.addEventListener("load", () => {
       let data = {};
@@ -284,6 +289,171 @@ el("unggah").addEventListener("click", async () => {
     muatDaftar();
   } catch (e) {
     statusUnggah.textContent = e.message;
+  } finally {
+    tombol.disabled = false;
+  }
+});
+
+/* ---------------------------------------------------------------- suara */
+const barSuara = el("bar-suara");
+const statusSuara = el("status-suara");
+const hasilSuara = el("hasil-suara");
+const daftarSuara = el("daftar-suara");
+const statusDaftarSuara = el("status-daftar-suara");
+const EKSTEN_SUARA = ["mp3", "wav", "m4a", "ogg"];
+
+function slugSuara(teks) {
+  return String(teks || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+}
+
+el("berkas-suara").addEventListener("change", () => {
+  const f = el("berkas-suara").files[0];
+  if (!f) return;
+  if (!el("slug-suara").value.trim()) {
+    el("slug-suara").value = slugSuara(f.name.replace(/\.[^.]+$/, ""));
+  }
+});
+
+function putarSuara(key) {
+  hasilSuara.innerHTML = "";
+  const audio = document.createElement("audio");
+  audio.controls = true;
+  audio.style.width = "100%";
+  audio.src = `/berkas/${key.split("/").map(encodeURIComponent).join("/")}`;
+  hasilSuara.appendChild(audio);
+  audio.play().catch(() => {});
+}
+
+function barisSuara(berkas) {
+  const wadah = document.createElement("div");
+  wadah.className = "baris-kelola";
+
+  const tengah = document.createElement("div");
+  const judul = document.createElement("strong");
+  judul.textContent = berkas.key.split("/").pop();
+  const info = document.createElement("small");
+  info.textContent = ukuran(berkas.ukuran);
+  tengah.append(judul, info);
+  wadah.appendChild(tengah);
+
+  const aksi = document.createElement("div");
+  aksi.className = "aksi";
+
+  const putar = document.createElement("button");
+  putar.className = "ikon";
+  putar.textContent = "Putar";
+  putar.addEventListener("click", () => putarSuara(berkas.key));
+  aksi.appendChild(putar);
+
+  const salin = document.createElement("button");
+  salin.className = "ikon";
+  salin.textContent = "Salin kunci";
+  salin.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(berkas.key);
+      salin.textContent = "Tersalin";
+      setTimeout(() => (salin.textContent = "Salin kunci"), 1400);
+    } catch {
+      window.prompt("Salin manual:", berkas.key);
+    }
+  });
+  aksi.appendChild(salin);
+
+  const hapus = document.createElement("button");
+  hapus.className = "ikon ikon--bahaya";
+  hapus.textContent = "Hapus";
+  hapus.addEventListener("click", async () => {
+    if (!confirm(`Hapus ${judul.textContent}?`)) return;
+    const jawab = await fetch("/api/hapus", {
+      method: "POST",
+      headers: {"content-type": "application/json", ...kepala()},
+      body: JSON.stringify({key: berkas.key}),
+    });
+    if (!jawab.ok) {
+      const data = await jawab.json().catch(() => ({}));
+      statusDaftarSuara.textContent = data.error || "Gagal menghapus.";
+      return;
+    }
+    const pemutar = hasilSuara.querySelector("audio");
+    if (pemutar && pemutar.src.includes(berkas.key.split("/").pop())) hasilSuara.innerHTML = "";
+    muatSuara();
+  });
+  aksi.appendChild(hapus);
+
+  wadah.appendChild(aksi);
+  return wadah;
+}
+
+async function ambilSuara() {
+  const jawab = await fetch("/api/berkas?awalan=audio/", {headers: kepala()});
+  if (!jawab.ok) throw new Error("Daftar suara gagal dibaca. Kunci mungkin salah.");
+  const data = await jawab.json();
+  return (data.berkas || []).filter((b) => EKSTEN_SUARA.some((e) => b.key.toLowerCase().endsWith(`.${e}`)));
+}
+
+async function muatSuara() {
+  if (!kunci) return;
+  statusDaftarSuara.textContent = "Membaca suara…";
+  try {
+    const semua = await ambilSuara();
+    daftarSuara.innerHTML = "";
+    semua.forEach((b) => daftarSuara.appendChild(barisSuara(b)));
+    statusDaftarSuara.textContent = semua.length ? "" : "Belum ada suara tersimpan.";
+  } catch (e) {
+    statusDaftarSuara.textContent = e.message;
+  }
+}
+
+el("unggah-suara").addEventListener("click", async () => {
+  if (!kunci) return;
+  const f = el("berkas-suara").files[0];
+  if (!f) {
+    statusSuara.textContent = "Pilih berkas suaranya dulu.";
+    return;
+  }
+  const ext = (f.name.split(".").pop() || "").toLowerCase();
+  if (!EKSTEN_SUARA.includes(ext)) {
+    statusSuara.textContent = `Jenis .${ext || "?"} tidak didukung. Pakai mp3, wav, m4a, atau ogg.`;
+    return;
+  }
+  const slug = slugSuara(el("slug-suara").value) || slugSuara(f.name.replace(/\.[^.]+$/, ""));
+  if (!slug) {
+    statusSuara.textContent = "Nama topik belum diisi.";
+    return;
+  }
+
+  const tombol = el("unggah-suara");
+  tombol.disabled = true;
+  barSuara.style.width = "0%";
+  statusSuara.textContent = "Mengunggah suara…";
+  try {
+    const hasil = await unggahBerkas(f, `${slug}.${ext}`, barSuara);
+    barSuara.style.width = "100%";
+    statusSuara.textContent = `Tersimpan: ${hasil.key}`;
+    putarSuara(hasil.key);
+    el("berkas-suara").value = "";
+
+    // Buang versi lama dengan nama topik yang sama, supaya tidak menumpuk.
+    const lama = (await ambilSuara()).filter(
+      (b) => b.key !== hasil.key && b.key.endsWith(`-${slug}.${ext}`)
+    );
+    for (const b of lama) {
+      await fetch("/api/hapus", {
+        method: "POST",
+        headers: {"content-type": "application/json", ...kepala()},
+        body: JSON.stringify({key: b.key}),
+      });
+    }
+    if (lama.length) statusSuara.textContent += ` (versi lama diganti)`;
+    barSuara.style.width = "0%";
+    muatSuara();
+  } catch (e) {
+    statusSuara.textContent = e.message;
   } finally {
     tombol.disabled = false;
   }

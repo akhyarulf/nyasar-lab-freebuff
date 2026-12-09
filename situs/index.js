@@ -106,17 +106,22 @@ function tagar(daftar) {
   return [...new Set([...dasar, "#nyasarlab"])].slice(0, 9).join(" ");
 }
 
-function buatCaption(b, asal) {
+// Gabungkan bagian caption: buang yang kosong dan yang persis sama.
+function gabung(...bagian) {
+  const bersih = bagian.map((s) => String(s || "").trim()).filter(Boolean);
+  return [...new Set(bersih)].join("\n\n");
+}
+
+function buatCaption(b) {
   const judul = String(b.judul || "").trim();
   const ringkas = String(b.ringkas || "").trim();
-  const tautan = new URL(`/v/${b.slug}`, asal).toString();
   const tag = tagar(b.tag);
-  const kalimat = (ringkas.split(/(?<=[.!?])\s+/)[0] || judul).trim();
+  const kalimat = (ringkas.split(/(?<=[.!?])\s+/).slice(0, 2).join(" ") || judul).trim();
   return {
-    ig: [judul, ringkas, `Tonton versi lengkapnya: ${tautan}`, tag].filter(Boolean).join("\n\n"),
-    fb: [judul, ringkas, `Nonton di sini: ${tautan}`, tag].filter(Boolean).join("\n\n"),
-    tt: [judul, kalimat, tag].filter(Boolean).join("\n\n"),
-    yt: [judul, ringkas, `Tonton versi web: ${tautan}`, `${tag} #shorts`].filter(Boolean).join("\n\n"),
+    ig: gabung(judul, ringkas, "Simpan biar nggak lupa, lalu bagikan ke teman yang suka penasaran.", tag),
+    fb: gabung(judul, ringkas, "Kamu pernah kepikiran soal ini juga, nggak?", tag),
+    tt: gabung(judul, kalimat, "Ternyata ada alasannya. Kamu baru tahu juga?", tag),
+    yt: gabung(judul, ringkas, "Penjelasan lengkapnya ada di video ini, cuma sebentar.", `${tag} #shorts`),
   };
 }
 
@@ -134,7 +139,7 @@ function tampilkan(butir, asal) {
     videoUrl: urlBerkas(asal, b.key),
     posterUrl: b.poster ? urlBerkas(asal, b.poster) : null,
     tonton: `/v/${b.slug}`,
-    caption: buatCaption(b, asal),
+    caption: buatCaption(b),
   }));
 }
 

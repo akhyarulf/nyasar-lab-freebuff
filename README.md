@@ -116,12 +116,16 @@ Situsnya bukan lagi satu halaman yang ditulis tangan. Sekarang ada **katalog**: 
 
 | Bagian | Isi |
 |---|---|
-| `situs/index.js` | worker: `/api/katalog`, `/api/unggah`, `/api/hapus`, `/api/stat`, `/berkas/<key>` (mendukung Range, jadi video bisa digeser di HP), `/v/<slug>` |
+| `situs/index.js` | worker: `/api/katalog`, `/api/unggah`, `/api/hapus`, `/api/berkas`, `/api/stat`, `/berkas/<key>` (mendukung Range, jadi video bisa digeser di HP), `/v/<slug>` |
 | `situs/halaman-video.js` | halaman satu video (judul dan gambar sampul benar saat tautannya dibagikan) |
 | `situs/public/` | `index.html` (katalog), `kelola.html` (ruang kerja), `gaya.css`, `app.js`, `kelola.js` |
 | `scripts/situs-bangun.mjs` | menyalin `situs/` ke `dist-situs/` (folder yang diunggah) |
 
 **Menambah video (dari HP):** buka `/kelola`, isi kata kunci lab, pilih berkas mp4 (maksimal 300 MB), isi judul + ringkasan + tag, lalu unggah. Sampul boleh dikosongkan (kartu memakai warna gradasi), tapi akan lebih rapi kalau diisi gambar.
+
+**Caption siap tempel:** setiap video punya caption jadi untuk Instagram, Facebook, TikTok, dan YouTube. Caption dibuat otomatis dari judul, ringkasan, dan tag, tanpa tautan, dengan tagar video plus `#nyasarlab` (YouTube juga `#shorts`). Buka `/v/<slug>` atau pemutar katalog, pilih platformnya, lalu tap **Salin caption**. Jadi judul sebaiknya pendek (sekitar 70 karakter) dan ringkasan cukup 1 sampai 2 kalimat.
+
+**Voice over lewat situs:** di `/kelola` ada panel **Voice over (mp3)**. Isi nama topik (samakan dengan slug video), pilih mp3 dari ElevenLabs, lalu tap **Unggah suara**. Berkas masuk ke folder `audio/` di penyimpanan lab, bisa diputar dan dihapus dari halaman itu. Unggah ulang dengan nama topik yang sama akan mengganti versi lama. Batas 25 MB.
 
 **Kata kunci lab** disimpan di server sebagai rahasia `KUNCI_LAB`, dan salinannya ada di `kunci-lab.txt` di akar repo ini (file itu masuk `.gitignore` — jangan di-commit). Kalau lupa, buka file itu; kalau mau diganti, ganti isinya lalu perbarui rahasia `KUNCI_LAB` di situs.
 
