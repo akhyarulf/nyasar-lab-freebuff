@@ -24,6 +24,7 @@ import {
 } from "../kit";
 import type {Meta} from "../kit";
 import {Air, Bola, Kamera, Kotak, Pipa, Stage3D, Tabung, useGaris, useTex} from "../kit3d";
+import {Debu, Kain, Lampu, Tanaman} from "../kit3d-hiasan";
 
 export const meta: Meta = {
   tailSec: 3,
@@ -139,6 +140,85 @@ const Kloset3: React.FC = () => (
   </group>
 );
 
+/* ---------------------------------------------------------------- isi ruang kloset */
+// Kamar mandinya dibuat “berpenghuni”: ubin, cermin, bak mandi, handuk, keset,
+// tempat sampah, semprotan bidet, tanaman, lampu gantung, dan debu di udara.
+const RuangKloset: React.FC = () => {
+  const keramik = useTex("#dcefe8", ["#cde4dc", "#eaf6f2", "#c3ddd4"], 260, 1.5, 2.4, 3, 71);
+  const kaca = useTex("#dbeef5", ["#e6f5fa", "#cbe5ef", "#f2fbfd"], 140, 1, 2, 2, 83);
+  const handuk = useTex("#f6a6b2", ["#eb96a4", "#ffc3cc", "#dd8494"], 320, 1, 2.4, 2, 97);
+  return (
+    <group>
+      {/* ubin dinding di belakang kloset */}
+      {Array.from({length: 4}).map((_, r) =>
+        Array.from({length: 4}).map((__, c) => (
+          <Kotak
+            key={`ub${r}-${c}`}
+            pos={[-6.0 + c * 0.47, 0.72 + r * 0.47, -2.73]}
+            size={[0.44, 0.44, 0.06]}
+            color="#dcefe8"
+            tex={keramik}
+            radius={0.02}
+            rough={0.22}
+          />
+        ))
+      )}
+
+      {/* cermin berbingkai kayu di dinding belakang */}
+      <Kotak pos={[-7.45, 1.95, -2.72]} size={[0.86, 1.16, 0.08]} color="#b98a5a" radius={0.05} rough={0.65} />
+      <Kotak pos={[-7.45, 1.95, -2.66]} size={[0.7, 1.0, 0.05]} color="#dbeef5" tex={kaca} radius={0.02} rough={0.12} metal={0.25} />
+
+      {/* bak mandi di sudut kiri + gayung */}
+      <group position={[-7.25, 0.44, -2.05]}>
+        <Tabung pos={[0, 0.5, 0]} r0={0.52} r1={0.58} h={1.0} color="#cfe8f0" rough={0.22} seg={30} />
+        <Tabung pos={[0, 1.0, 0]} r0={0.56} r1={0.56} h={0.1} color="#b9dbe6" rough={0.3} seg={30} />
+        <mesh position={[0, 0.88, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.5, 28]} />
+          <meshStandardMaterial color="#8fd0df" roughness={0.08} metalness={0.25} />
+        </mesh>
+        <Tabung pos={[0.42, 1.02, 0.1]} r0={0.14} r1={0.16} h={0.2} color="#e2f2f6" rough={0.35} rot={[0.2, 0, 0.5]} seg={18} />
+        <Pipa a={[0.62, 1.02, 0.1]} b={[0.86, 1.24, 0.1]} r={0.035} color="#e2f2f6" />
+      </group>
+
+      {/* handuk di dinding samping kanan */}
+      <Pipa a={[-1.66, 1.78, -1.72]} b={[-1.66, 1.78, -0.94]} r={0.035} color="#b9c6cb" />
+      <Kotak pos={[-1.62, 1.34, -1.33]} size={[0.09, 0.82, 0.66]} color="#f6a6b2" tex={handuk} radius={0.04} rough={0.85} />
+
+      {/* keset di depan kloset */}
+      <Kain pos={[-4.55, 0.46, -0.55]} size={[1.3, 0.07, 1.45]} warna="#f6a6b2" rot={[0, 0.08, 0]} />
+
+      {/* tempat sampah kecil */}
+      <group position={[-6.95, 0.44, -0.85]}>
+        <Tabung pos={[0, 0.33, 0]} r0={0.26} r1={0.28} h={0.66} color="#b9c6cb" rough={0.5} seg={22} />
+        <Tabung pos={[0, 0.69, 0]} r0={0.3} r1={0.28} h={0.1} color="#a3b1b8" rough={0.45} seg={22} />
+      </group>
+
+      {/* semprotan bidet di samping kloset */}
+      <Pipa a={[-3.95, 0.5, -0.55]} b={[-3.95, 0.92, -0.62]} r={0.04} color="#b9c6cb" />
+      <Pipa a={[-3.95, 0.92, -0.62]} b={[-4.12, 1.02, -0.55]} r={0.045} color="#c9d6db" />
+      <Tabung pos={[-4.17, 1.06, -0.54]} r0={0.09} r1={0.06} h={0.14} color="#e2f2f6" rough={0.3} rot={[0, 0, 1.0]} seg={16} />
+
+      {/* tanaman kecil di sudut kanan */}
+      <Tanaman pos={[-2.15, 0.44, -2.25]} skala={0.3} pot="#e08a5f" daun="#3f8f5f" />
+
+      {/* lampu gantung kecil di tengah kamar */}
+      <group position={[-4.85, 2.32, -1.35]} scale={0.24}>
+        <Lampu pos={[0, 0, 0]} warna="#FFC145" />
+      </group>
+
+      {/* satu botol sabun cair di atas bak air kloset */}
+      <group position={[-4.44, 1.8, -0.55]}>
+        <Tabung pos={[0, 0.16, 0]} r0={0.1} r1={0.09} h={0.32} color="#7fd1c4" rough={0.3} seg={18} />
+        <Tabung pos={[0, 0.36, 0]} r0={0.035} r1={0.035} h={0.1} color="#eef4f4" rough={0.4} seg={12} />
+        <Pipa a={[0, 0.43, 0]} b={[0.14, 0.43, 0]} r={0.028} color="#eef4f4" />
+      </group>
+
+      {/* debu melayang di cahaya */}
+      <Debu n={16} luas={[5.2, 2.0, 2.4]} x={-4.85} y={1.6} z={-1.5} warna="#fff6e6" />
+    </group>
+  );
+};
+
 /* ---------------------------------------------------------------- dunia */
 const Dunia: React.FC<{
   sDasar: number;
@@ -191,6 +271,24 @@ const Dunia: React.FC<{
       ))}
       <Pohon x={-10.6} z={-1.4} s={0.95} />
       <Pohon x={-13.4} z={-0.8} s={0.75} />
+      {/* batu dan semak di sekitar halaman, supaya tanah tidak gundul */}
+      {Array.from({length: 9}).map((_, i) => (
+        <Bola
+          key={"bt" + i}
+          pos={[lerp(-9.5, 12.5, random("bxx" + i)), 0.3 + 0.1 * random("byy" + i), -0.2 - 1.6 * random("bzz" + i)]}
+          r={0.14 + 0.14 * random("brr" + i)}
+          scale={[1.3, 0.7, 1]}
+          color="#9c9689"
+          rough={0.9}
+        />
+      ))}
+      {[-8.6, -7.5, 4.3, 9.4, 12.0].map((x, i) => (
+        <group key={"sm" + i} position={[x, 0.3, -1.9 - 0.9 * random("smz" + i)]}>
+          <Bola pos={[0, 0.34, 0]} r={0.42} scale={[1.15, 0.85, 1]} color="#5f8040" rough={0.9} />
+          <Bola pos={[0.36, 0.24, 0.1]} r={0.28} color="#547036" rough={0.9} />
+          <Bola pos={[-0.34, 0.22, -0.08]} r={0.26} color="#67894a" rough={0.9} />
+        </group>
+      ))}
 
       {/* ---- rumah potongan: dinding belakang + samping, depan terbuka */}
       <Kotak pos={[-4.8, 1.5, -2.9]} size={[6.6, 3.0, 0.28]} color="#efe2c4" radius={0.05} rough={0.85} />
@@ -213,6 +311,7 @@ const Dunia: React.FC<{
       <Bola pos={[-2.1, 2.5, 0.4]} r={0.13} color="#fff2c8" rough={0.2} />
 
       <Kloset3 />
+      <RuangKloset />
 
       {/* ---- pipa dari kloset ke tangki: turun di dalam rumah, lalu masuk ke parit */}
       <Pipa a={[-4.6, 0.84, 0.2]} b={[-4.6, -0.45, 0.2]} r={0.14} color="#e8e6de" rough={0.35} />
