@@ -50,11 +50,28 @@ export function validateProject(root, slug) {
     err("naskah.txt kosong.");
     return {errors, warnings, info};
   }
-  info.push(`Naskah: ${tokens.length} kata (sekitar ${Math.round(tokens.length / 2.2)} detik bila dibaca).`);
-  // ---- aturan naskah dari PANDUAN, ditegakkan di sini (dulu hanya ditulis, tidak pernah dicek)
-  if (tokens.length > 110) err(`Naskah ${tokens.length} kata, melewati batas maksimal 110 kata. Potong dulu sebelum render.`);
-  else if (tokens.length < 65) warn(`Naskah ${tokens.length} kata, di bawah target 65 sampai 95 kata (sekitar 30 sampai 42 detik).`);
-  else if (tokens.length > 95) warn(`Naskah ${tokens.length} kata, di atas target 65 sampai 95 kata. Masih boleh (maksimal 110), tapi lebih ketat lebih baik.`);
+  info.push(`Naskah: ${tokens.length} kata.`);
+  // ---- aturan durasi dari PANDUAN: target 30 sampai 50 detik, tanpa batas keras.
+  // Durasi asli diambil dari stt.json (hasil scripts/stt.py). Kalau belum ada, pakai perkiraan 2,2 kata/detik.
+  let detik = null;
+  let detikAsli = false;
+  if (fs.existsSync(sttPath)) {
+    try {
+      const dur = Number(JSON.parse(fs.readFileSync(sttPath, "utf8")).duration);
+      if (Number.isFinite(dur) && dur > 0) {
+        detik = dur;
+        detikAsli = true;
+      }
+    } catch {
+      warn("stt.json tidak bisa dibaca: durasi memakai perkiraan dari jumlah kata.");
+    }
+  }
+  if (detik === null) detik = tokens.length / 2.2;
+  const bulat = Math.round(detik * 10) / 10;
+  info.push(`Durasi: ${bulat} detik${detikAsli ? " (dari stt.json)" : " (perkiraan dari jumlah kata)"}.`);
+  if (detik > 60) warn(`Durasi ${bulat} detik, jauh di atas target 30 sampai 50 detik. Cek lagi, idenya masih satu?`);
+  else if (detik > 50) warn(`Durasi ${bulat} detik, lewat target 30 sampai 50 detik. Masih boleh, tapi lebih baik dipotong.`);
+  else if (detik < 20) warn(`Durasi ${bulat} detik, di bawah 20 detik. Terlalu pendek untuk pembuka, isi, dan penutup.`);
   const banned = tokens.findIndex((t) => t.key === "lho" || t.key === "loh");
   if (banned >= 0) err(`naskah.txt kata ke-${banned + 1}: "${tokens[banned].text}". Kata "lho"/"loh" dilarang di naskah.`);
   const digits = tokens.findIndex((t) => /[0-9]/.test(t.text));

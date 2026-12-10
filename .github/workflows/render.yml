@@ -8,7 +8,7 @@ name: Render video
 #  - Video.tsx, naskah.txt, mp3, dan stt.json dicek dulu sebelum instalasi berat (frasa at("...") harus ada di naskah).
 #  - Setelah instalasi, kode Video.tsx dicek TypeScript dulu sebelum render. Kalau salah, berhenti dengan pesan jelas.
 #  - Kalau kamu menjalankan lagi saat render sebelumnya masih jalan, run baru menunggu giliran.
-#  - Video 2D dirender tanpa GPU (otomatis, lihat scripts/render.mjs), biasanya beberapa menit saja.
+#  - Video 3D penuh dirender tanpa GPU (otomatis, lihat scripts/render.mjs). Lambat: kira-kira 1,4 detik per frame, jadi cek still dulu sebelum render penuh.
 # Hasil mp4: buka run yang selesai > bagian "Artifacts" (paling bawah). Dihapus otomatis setelah 1 hari.
 on:
   workflow_dispatch:

@@ -72,7 +72,7 @@ Ketentuan:
 
 ## Aturan naskah
 
-- Target 65 sampai 95 kata (sekitar 30 sampai 42 detik). Maksimal 110.
+- Target 30 sampai 50 detik. Tidak ada batas keras. Jumlah kata cuma petunjuk: sekitar 66 sampai 110 kata (2,2 kata per detik).
 - Kalimat pertama adalah pertanyaan atau pernyataan yang memancing rasa penasaran. Bahasa santai, kalimat pendek.
 - Gaya naskah **tidak baku**: seperti ngobrol sama teman, pakai "kamu", "nih", "ternyata", "padahal", dan sejenisnya. Hindari bahasa buku pelajaran atau berita. Tetap jaga supaya klaimnya benar dan istilah sainsnya tidak diubah-ubah. Jangan pakai slang yang sulit dilafalkan atau cepat basi. **Dilarang memakai kata "lho"** di naskah.
 - Susun dalam 3 sampai 5 bagian yang jelas, satu bagian per momen visual.
@@ -82,7 +82,7 @@ Ketentuan:
 - Jangan menampilkan angka di layar tanpa sumber. Kalau angka tampil, tulis sumbernya kecil di layar (misalnya "Sumber: NASA") dan sumber itu harus sama dengan di daftar klaim.
 - Ukuran, jarak, atau bentuk benda 2D yang hanya ilustrasi tidak boleh diberi angka yang terlihat seperti data.
 
-`node scripts/check.mjs` menolak naskah yang memuat kata "lho"/"loh", memuat angka digit, lebih dari 110 kata, atau memakai frasa `at("...")` yang muncul lebih dari sekali tanpa nomor kemunculan. Naskah di bawah 65 kata atau di atas 95 kata hanya diberi peringatan (video 3D lama masih lolos), jadi rapikan sendiri sebelum render.
+`node scripts/check.mjs` mengukur durasi voice over: kalau `stt.json` sudah ada, dipakai angka `duration` di situ; kalau belum, dipakai perkiraan 2,2 kata per detik. Lewat 50 detik, lewat 60 detik, atau di bawah 20 detik hanya diberi peringatan. Tidak ada video yang ditolak karena durasi. Skrip ini juga menolak naskah yang memuat kata "lho"/"loh", memuat angka digit, atau memakai frasa `at("...")` yang muncul lebih dari sekali tanpa nomor kemunculan.
 
 ---
 
