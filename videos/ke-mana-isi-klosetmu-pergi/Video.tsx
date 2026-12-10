@@ -442,9 +442,6 @@ const Dunia: React.FC<{
         />
       ))}
 
-      {/* ---- tokoh channel: pembanding ukuran, berdiri di rumput dekat papan ukur */}
-      <Tokoh pos={[2.05, 0.26, -0.35]} rot={-0.4} />
-
       {/* ---- selang penyedot masuk lewat lubang periksa */}
       <Sedot sSedot={sSedot} lumpur={LUMPUR} />
 
@@ -583,7 +580,8 @@ const Video: React.FC = () => {
     {t: sHook + 0.2, p: [-3.6, 2.95, 12.2], l: [-4.6, 1.7, 0]},
     {t: sNih - 0.5, p: [-3.0, 3.1, 11.2], l: [-4.4, 1.5, 0]},
     {t: sNih, p: [0.2, 5.4, 19.5], l: [0.2, -1.0, -1.2]},
-    {t: sTank + 0.3, p: [-0.5, 3.4, 15.2], l: [-0.5, -1.5, -1.0]},
+    // dekat ke tokoh yang menunjuk tangki (bukan lagi wide shot)
+    {t: sTank + 0.3, p: [4.2, 1.9, 7.0], l: [1.5, 0.8, -0.4]},
     {t: sDasar + 0.4, p: [-2.6, 0.9, 7.6], l: [-2.0, -1.8, -1.0]},
     {t: sBak + 0.4, p: [-2.4, 1.0, 7.4], l: [-2.0, -1.8, -1.0]},
     {t: sKerak + 0.4, p: [0.2, 3.4, 14.6], l: [0.0, -1.4, -1.0]},
@@ -601,6 +599,15 @@ const Video: React.FC = () => {
     {t: sBakteri - 0.3, p: [9.9, 2.6, 9.6], l: [9.9, -1.2, -1.0]},
     {t: sBakteri + 1.4, p: [9.9, 2.8, 10.2], l: [9.9, -1.3, -1.0]},
   ];
+
+  // Tokoh channel: berjalan masuk dari kanan, lalu menunjuk tangki dan papan ukur.
+  const langkahMasuk = clamp((t - (sNih - 0.2)) / 1.15);
+  const xTokoh = lerp(4.3, 1.8, ease.out(langkahMasuk));
+  const zTokoh = lerp(-1.3, -0.25, ease.out(langkahMasuk));
+  const langkahTokoh = t > sNih - 0.2 && t < sNih + 1.15 ? 1 : 0;
+  const tunjukTangki = clamp((t - sTank - 0.15) / 0.4) * clamp((sCair + 0.6 - t) / 0.4);
+  const tunjukPapan = clamp((t - sJarak - 0.2) / 0.4) * clamp((sTahun - 0.1 - t) / 0.4);
+  const tunjukTokoh = Math.max(tunjukTangki, tunjukPapan, 0);
 
   const sh = useShake(sTank, 0.45, 0.4);
   const sh2 = useShake(sBakteri, 0.5, 0.3);
@@ -626,6 +633,7 @@ const Video: React.FC = () => {
             sSedot={sSedot}
             sCair={sCair}
           />
+          <Tokoh pos={[xTokoh, 0.26, zTokoh]} rot={-0.55} langkah={langkahTokoh} tunjuk={tunjukTokoh} />
         </Stage3D>
       </Show>
 

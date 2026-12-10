@@ -403,6 +403,8 @@ const Video: React.FC = () => {
 
   const keys: K[] = [
     {t: 0, p: [0, 0.6, 15.5], l: [0, -0.5, 0]},
+    // shot dekat tokoh yang menunjuk bawang
+    {t: sHurt + 0.25, p: [3.8, 0.4, 7.4], l: [1.5, -0.7, 0.9]},
     {t: s2 - 0.55, p: [-1.6, 1.1, 13.2], l: [0, -0.3, 0]},
     {t: s2 - 0.05, p: [0, 0.4, 4.0], l: [0, 0, 0]},
     {t: s2 + 0.01, p: [40, 0.4, 13.2], l: [40, -0.2, 0]},
@@ -417,6 +419,12 @@ const Video: React.FC = () => {
     {t: sNot + 0.6, p: [40.8, 14.9, 16.8], l: [40, 13.5, 0]},
     {t: sMemb + 1.1, p: [39.6, 15.1, 16.2], l: [40, 13.5, 0]},
   ];
+  // Tokoh channel: jalan mendekat, lalu menunjuk bawang raksasa selama adegan pertama.
+  const langkahMasuk = clamp((t - 0.15) / 1.2);
+  const xTokoh = lerp(3.3, 2.0, ease.out(langkahMasuk));
+  const langkahTokoh = t > 0.15 && t < 1.35 ? 1 : 0;
+  const tunjukTokoh = clamp((t - sHurt - 0.2) / 0.4) * clamp((s3 - 0.2 - t) / 0.4);
+
   const cam = camAt(t, keys);
 
   return (
@@ -444,8 +452,7 @@ const Video: React.FC = () => {
         <Debu n={16} luas={[11, 8, 6]} x={40} y={14.5} z={2} warna="#eaf7f4" />
         <Debu n={14} luas={[8, 6, 5]} x={40} y={25} z={1.4} warna="#fff1d6" />
 
-        {/* tokoh channel: pembanding ukuran di samping bawang raksasa */}
-        <Tokoh pos={[2.6, -2.46, 0.5]} rot={-0.4} />
+        <Tokoh pos={[xTokoh, -2.46, 0.9]} rot={-0.4} langkah={langkahTokoh} tunjuk={tunjukTokoh} />
 
         <Bawang tEnd={s2 + 0.3} tHurt={sHurt} />
         <BawangTears start={sCry} />

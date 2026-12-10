@@ -337,6 +337,8 @@ Kalau kamu tidak punya sandbox repo (pemilik hanya memegang HP), langkah 3 di ba
 | `rot` | arah hadap dalam radian. `0` = menghadap kamera |
 | `skala` | bawaan `1`, tinggi total sekitar 1,73 m |
 | `diam` | `true` = tanpa napas dan ayunan |
+| `langkah` | `0` sampai `1`. `1` = kaki dan lengan berayun seperti berjalan. Isi `1` hanya selama dia bergerak, `0` saat berhenti |
+| `tunjuk` | `0` sampai `1`. `1` = lengan kanan terangkat menunjuk ke depan (arah `rot`) |
 | `jaket`, `celana`, `topi`, `kulit` | jangan diubah kecuali adegan benar-benar butuh |
 
 - **Bentuknya:** badan kotak ber-bevel (jaket teal `PAL.teal`), celana `PAL.ink`, topi kuning `PAL.sun`, sepatu krem. **Tanpa wajah**, tanpa jari, tanpa rambut. Itu yang membuatnya khas dan murah dirender.
@@ -344,6 +346,7 @@ Kalau kamu tidak punya sandbox repo (pemilik hanya memegang HP), langkah 3 di ba
 - **Fungsi:** pembanding ukuran, bukan aktor. Taruh dia di sebelah benda supaya penonton tahu besar bendanya (tangki, bawang raksasa, papan ukur). Satu tokoh per video sudah cukup, paling banyak dua.
 - **Ukuran tetap:** satu `Tokoh` tingginya sekitar 1,73 meter di dunia 3D. Jangan di-scale untuk membuatnya "lebih tua" atau "lebih muda".
 - **Posisi:** kaki harus menyentuh lantai atau rumput. Jangan letakkan dia di dalam benda lain atau mengambang.
+- **Sebagai pelaku:** beri dia satu shot dekat (2 sampai 3 detik) saat dia berjalan atau menunjuk, jadi penonton melihat ada yang bergerak. Di luar shot itu, biarkan `langkah={0}` dan `tunjuk={0}` supaya dia tidak berayun tanpa sebab.
 - **Kamera:** pastikan tokoh masuk frame minimal 3 detik. Kalau kamera terlalu jauh, tokoh akan tampak seperti titik; dekatkan kamera atau perbesar benda di sebelahnya.
 - **Dilarang:** memberi mata, mulut, atau ekspresi dengan bola tambahan. Kalau adegan butuh emosi, ubah bahasa tubuh (miringkan `rot`, ganti tinggi `pos`), bukan wajahnya.
 

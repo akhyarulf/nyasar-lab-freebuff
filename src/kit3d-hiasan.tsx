@@ -236,18 +236,26 @@ export const Tokoh: React.FC<{
   topi?: string;
   kulit?: string;
   diam?: boolean; // matikan napas dan ayunan (untuk adegan yang butuh tokoh kaku)
-}> = ({pos = [0, 0, 0], rot = 0, skala = 1, jaket = PAL.teal, celana = PAL.ink, topi = PAL.sun, kulit = "#F0C6A0", diam = false}) => {
+  langkah?: number; // 0 = diam, 1 = jalan penuh. Ayunkan kaki dan lengan.
+  tunjuk?: number; // 0 = lengan turun, 1 = lengan kanan menunjuk ke depan.
+}> = ({pos = [0, 0, 0], rot = 0, skala = 1, jaket = PAL.teal, celana = PAL.ink, topi = PAL.sun, kulit = "#F0C6A0", diam = false, langkah = 0, tunjuk = 0}) => {
   const t = useSec();
-  const napas = diam ? 0 : 0.008 * Math.sin(t * 1.7);
+  const jalan = diam ? 0 : Math.max(langkah, 0);
+  const tunjukNaik = Math.min(Math.max(tunjuk, 0), 1);
+  const napas = diam || jalan > 0.01 ? 0 : 0.008 * Math.sin(t * 1.7);
   const goyang = diam ? 0 : 0.018 * Math.sin(t * 0.9);
   const ayun = diam ? 0 : 0.05 * Math.sin(t * 1.7);
+  const kaki = 0.42 * jalan * Math.sin(t * 7.4);
+  const lenganAyun = -0.32 * jalan * Math.sin(t * 7.4);
+  // Langkah kecil naik-turun supaya badan ikut terangkat saat kaki diayun.
+  const naik = 0.03 * jalan * Math.abs(Math.sin(t * 7.4));
   return (
-    <group position={[pos[0], pos[1] + napas, pos[2]]} rotation={[0, rot, goyang]} scale={skala}>
-      {/* kaki + sepatu */}
+    <group position={[pos[0], pos[1] + napas + naik, pos[2]]} rotation={[0, rot, goyang]} scale={skala}>
+      {/* kaki + sepatu, berayun dari pinggul */}
       {[-1, 1].map((s) => (
-        <group key={"kaki" + s} position={[0.115 * s, 0, 0]}>
-          <Tabung pos={[0, 0.36, 0]} r0={0.075} r1={0.085} h={0.64} color={celana} rough={0.85} seg={18} />
-          <Kotak pos={[0, 0.05, 0.05]} size={[0.17, 0.1, 0.3]} color="#F2E7D2" radius={0.04} rough={0.75} />
+        <group key={"kaki" + s} position={[0.115 * s, 0.72, 0]} rotation={[kaki * s, 0, 0]}>
+          <Tabung pos={[0, -0.36, 0]} r0={0.075} r1={0.085} h={0.64} color={celana} rough={0.85} seg={18} />
+          <Kotak pos={[0, -0.67, 0.05]} size={[0.17, 0.1, 0.3]} color="#F2E7D2" radius={0.04} rough={0.75} />
         </group>
       ))}
       {/* pinggul */}
@@ -257,12 +265,21 @@ export const Tokoh: React.FC<{
       {/* kerah */}
       <Kotak pos={[0, 1.3, 0]} size={[0.3, 0.07, 0.22]} color={jaket} radius={0.04} rough={0.6} />
       {/* lengan + tangan, tanpa jari */}
-      {[-1, 1].map((s) => (
-        <group key={"lengan" + s} position={[0.27 * s, 1.04, 0]} rotation={[0, 0, (0.07 + ayun) * s]}>
-          <Tabung pos={[0, -0.22, 0]} r0={0.062} r1={0.07} h={0.44} color={jaket} rough={0.6} seg={16} />
-          <Bola pos={[0, -0.47, 0]} r={0.062} color={kulit} rough={0.7} />
-        </group>
-      ))}
+      {[-1, 1].map((s) => {
+        // Lengan kanan (s = 1) dipakai untuk menunjuk; lengan kiri tetap berayun.
+        const menunjuk = s === 1 ? tunjukNaik : 0;
+        const ayunan = lenganAyun * s * (1 - menunjuk);
+        return (
+          <group
+            key={"lengan" + s}
+            position={[0.27 * s, 1.04, 0]}
+            rotation={[-0.55 * menunjuk + ayunan, 0, (0.07 + ayun * (1 - menunjuk)) * s + 1.15 * menunjuk * s]}
+          >
+            <Tabung pos={[0, -0.22, 0]} r0={0.062} r1={0.07} h={0.44} color={jaket} rough={0.6} seg={16} />
+            <Bola pos={[0, -0.47, 0]} r={0.062} color={kulit} rough={0.7} />
+          </group>
+        );
+      })}
       {/* leher + kepala tanpa wajah */}
       <Tabung pos={[0, 1.35, 0]} r0={0.055} r1={0.06} h={0.1} color={kulit} rough={0.7} seg={14} />
       <Bola pos={[0, 1.48, 0]} r={0.15} scale={[1, 1.06, 0.98]} color={kulit} rough={0.62} />

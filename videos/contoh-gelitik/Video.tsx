@@ -189,9 +189,19 @@ const Video: React.FC = () => {
   const tilt = t >= sF ? Math.sin((t - sF) * 3) * 0.18 : 0;
   const bodySquash = t > sG + 0.1 ? 1 + 0.04 * Math.sin(t * 24) : 1;
 
+  // Tokoh channel: berjalan masuk saat "orang lain" disebut, lalu menunjuk badan kapsul.
+  const langkahMasuk = clamp((t - (sB + 0.1)) / 1.0);
+  const xTokoh = lerp(-3.3, -1.45, ease.out(langkahMasuk));
+  const langkahTokoh = t > sB + 0.1 && t < sB + 1.1 ? 1 : 0;
+  const tunjukGeli = clamp((t - sB + 0.45) / 0.4) * clamp((sC + 0.3 - t) / 0.4);
+  const tunjukLain = clamp((t - sG - 0.1) / 0.35);
+  const tunjukTokoh = Math.max(tunjukGeli, tunjukLain, 0);
+
   const cam = camAt(t, [
     {t: 0, p: [0, 0.5, 12.4], l: [0, 0.1, 0]},
     {t: sB, p: [1.3, 0.5, 11.9], l: [0, 0.1, 0]},
+    // shot dekat tokoh yang menunjuk badan kapsul
+    {t: sB + 0.25, p: [0.1, 0.1, 7.2], l: [-0.5, 0.1, 1.0]},
     {t: sC - 0.2, p: [0, 0.5, 12.3], l: [0, 0.1, 0]},
     {t: sC + 0.8, p: [0, 3.1, 9.4], l: [0, 2.6, 0]},
     {t: sD, p: [0, 1.2, 13.8], l: [0, 0.8, 0]},
@@ -227,8 +237,7 @@ const Video: React.FC = () => {
         <Lampu pos={[0, 6.4, -4.6]} />
         <Debu n={26} luas={[16, 9, 10]} y={2.6} warna="#fff8ea" />
 
-        {/* tokoh channel: pembanding ukuran, berdiri di karpet sebelah badan kapsul */}
-        <Tokoh pos={[-2.05, -1.33, 0.75]} rot={0.5} />
+        <Tokoh pos={[xTokoh, -1.33, 1.3]} rot={-0.5} langkah={langkahTokoh} tunjuk={tunjukTokoh} />
 
         <Badan wob={wobB + wobG} squash={bodySquash} />
         {ownA !== null && <Tangan x={ownA} side={-1} color={PAL.krem2} />}
