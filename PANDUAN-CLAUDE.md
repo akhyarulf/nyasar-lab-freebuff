@@ -184,7 +184,7 @@ Ini yang membuat video terasa seperti motion graphic, bukan slideshow. Wajib dip
 - Judul besar di bagian atas tiap adegan.
 - Satu benda diam di tengah tanpa kamera bergerak dan tanpa perubahan apa pun.
 - Semua adegan memakai sudut, jarak, dan tata letak yang sama.
-- Karakter bulat dengan dua mata sebagai pemeran utama. Lebih baik pakai **benda** (bawang, tabung, planet, tangga). Karakter hanya kalau metaforanya benar-benar butuh, dan bentuknya tetap sederhana (tanpa mata, mulut, atau jari).
+- Karakter bulat dengan dua mata sebagai pemeran utama. Lebih baik pakai **benda** (bawang, tabung, planet, tangga). Satu-satunya karakter yang boleh muncul adalah `Tokoh` dari `kit3d-hiasan` (tanpa wajah), dan fungsinya pembanding ukuran, bukan pemeran utama.
 
 ---
 
@@ -325,7 +325,27 @@ Kalau kamu tidak punya sandbox repo (pemilik hanya memegang HP), langkah 3 di ba
 
 ### `../kit3d-hiasan` (properti pengisi)
 
-`Dinding`, `Debu`, `Tanaman`, `Bantal`, `Buku`, `Bingkai`, `Lampu`, `Mangkuk`, `Botol`, `Kain`, `BawangKecil`, `Uap`, `Rak`, `MejaLab`, `BolaMainan`. Pakai secukupnya: 2 sampai 4 hiasan per adegan sudah cukup untuk menghilangkan kesan kosong.
+`Dinding`, `Debu`, `Tanaman`, `Bantal`, `Buku`, `Bingkai`, `Lampu`, `Mangkuk`, `Botol`, `Kain`, `BawangKecil`, `Uap`, `Rak`, `MejaLab`, `BolaMainan`, `Tokoh`. Pakai secukupnya: 2 sampai 4 hiasan per adegan sudah cukup untuk menghilangkan kesan kosong.
+
+### `Tokoh` (karakter tetap channel)
+
+`Tokoh` adalah karakter paten Nyasar Lab. Bentuknya sudah ditentukan di kit, jangan diubah.
+
+| Prop | Isi |
+|---|---|
+| `pos` | titik kaki, `[x, y, z]` dalam meter. Isi `y` dengan permukaan tempat dia berdiri |
+| `rot` | arah hadap dalam radian. `0` = menghadap kamera |
+| `skala` | bawaan `1`, tinggi total sekitar 1,73 m |
+| `diam` | `true` = tanpa napas dan ayunan |
+| `jaket`, `celana`, `topi`, `kulit` | jangan diubah kecuali adegan benar-benar butuh |
+
+- **Bentuknya:** badan kotak ber-bevel (jaket teal `PAL.teal`), celana `PAL.ink`, topi kuning `PAL.sun`, sepatu krem. **Tanpa wajah**, tanpa jari, tanpa rambut. Itu yang membuatnya khas dan murah dirender.
+- **Warna ciri:** jaket teal dan topi kuning. Jangan ganti warna jaket, karena itu pengenal channel.
+- **Fungsi:** pembanding ukuran, bukan aktor. Taruh dia di sebelah benda supaya penonton tahu besar bendanya (tangki, bawang raksasa, papan ukur). Satu tokoh per video sudah cukup, paling banyak dua.
+- **Ukuran tetap:** satu `Tokoh` tingginya sekitar 1,73 meter di dunia 3D. Jangan di-scale untuk membuatnya "lebih tua" atau "lebih muda".
+- **Posisi:** kaki harus menyentuh lantai atau rumput. Jangan letakkan dia di dalam benda lain atau mengambang.
+- **Kamera:** pastikan tokoh masuk frame minimal 3 detik. Kalau kamera terlalu jauh, tokoh akan tampak seperti titik; dekatkan kamera atau perbesar benda di sebelahnya.
+- **Dilarang:** memberi mata, mulut, atau ekspresi dengan bola tambahan. Kalau adegan butuh emosi, ubah bahasa tubuh (miringkan `rot`, ganti tinggi `pos`), bukan wajahnya.
 
 `../kit` **masih** menyimpan `Scene3D`, `Obj`, `Rig`, `Mat`, `Tube`, `Pop3`, `orbit` untuk dua video lama. **Jangan dipakai untuk video baru.**
 

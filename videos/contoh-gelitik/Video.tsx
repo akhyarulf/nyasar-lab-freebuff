@@ -6,7 +6,7 @@ import {random} from "remotion";
 import {FONT, PAL, Pop3, Show, at, atEnd, clamp, ease, fit, useSec, useTween} from "../kit";
 import type {Meta} from "../kit";
 import {Bola, Kamera, Lantai, Stage3D, Tabung, useTex} from "../kit3d";
-import {Bantal, Bingkai, BolaMainan, Buku, Debu, Dinding, Kain, Lampu, Tanaman} from "../kit3d-hiasan";
+import {Bantal, Bingkai, BolaMainan, Buku, Debu, Dinding, Kain, Lampu, Tanaman, Tokoh} from "../kit3d-hiasan";
 
 type V3 = [number, number, number];
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
@@ -226,6 +226,9 @@ const Video: React.FC = () => {
         <Bingkai pos={[3.3, 3.9, -8.8]} size={[1.7, 1.7]} isi={PAL.pink} rotZ={-0.05} />
         <Lampu pos={[0, 6.4, -4.6]} />
         <Debu n={26} luas={[16, 9, 10]} y={2.6} warna="#fff8ea" />
+
+        {/* tokoh channel: pembanding ukuran, berdiri di karpet sebelah badan kapsul */}
+        <Tokoh pos={[-2.05, -1.33, 0.75]} rot={0.5} />
 
         <Badan wob={wobB + wobG} squash={bodySquash} />
         {ownA !== null && <Tangan x={ownA} side={-1} color={PAL.krem2} />}

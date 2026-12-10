@@ -24,7 +24,7 @@ import {
 } from "../kit";
 import type {Meta} from "../kit";
 import {Air, Bola, Kamera, Kotak, Pipa, Stage3D, Tabung, useGaris, useTex} from "../kit3d";
-import {Debu, Kain, Lampu, Tanaman} from "../kit3d-hiasan";
+import {Debu, Kain, Lampu, Tanaman, Tokoh} from "../kit3d-hiasan";
 
 export const meta: Meta = {
   tailSec: 3,
@@ -441,6 +441,9 @@ const Dunia: React.FC<{
           size={0.12}
         />
       ))}
+
+      {/* ---- tokoh channel: pembanding ukuran, berdiri di rumput dekat papan ukur */}
+      <Tokoh pos={[2.05, 0.26, -0.35]} rot={-0.4} />
 
       {/* ---- selang penyedot masuk lewat lubang periksa */}
       <Sedot sSedot={sSedot} lumpur={LUMPUR} />

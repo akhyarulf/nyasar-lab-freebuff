@@ -2,7 +2,7 @@
 // Semua memakai primitif dari kit3d (Kotak, Bola, Tabung, Lantai) + tekstur prosedural.
 import React from "react";
 import {random} from "remotion";
-import {useSec} from "./kit";
+import {PAL, useSec} from "./kit";
 import {Bola, Kotak, Lantai, Pipa, Tabung, V3, useGaris, useTex} from "./kit3d";
 
 /* ---------------------------------------------------------------- dinding */
@@ -220,6 +220,59 @@ export const MejaLab: React.FC<{pos?: V3; lebar?: number}> = ({pos = [0, 0, 0], 
     <Pipa a={[-lebar / 2 + 0.6, 0.4, -1.2]} b={[-lebar / 2 + 0.6, 3.2, -1.2]} r={0.09} color="#b9c6cb" />
   </group>
 );
+
+/* ---------------------------------------------------------------- tokoh channel */
+/**
+ * Karakter tetap Nyasar Lab. Selalu bentuk yang sama: badan jaket teal, celana ink,
+ * topi kuning, tanpa wajah. Tinggi total ±1,73 satuan dunia (meter), jadi bisa dipakai
+ * sebagai pembanding ukuran. Jangan mengubah proporsinya per video.
+ */
+export const Tokoh: React.FC<{
+  pos?: V3;
+  rot?: number; // hadap, radian. 0 = menghadap kamera (+z).
+  skala?: number;
+  jaket?: string;
+  celana?: string;
+  topi?: string;
+  kulit?: string;
+  diam?: boolean; // matikan napas dan ayunan (untuk adegan yang butuh tokoh kaku)
+}> = ({pos = [0, 0, 0], rot = 0, skala = 1, jaket = PAL.teal, celana = PAL.ink, topi = PAL.sun, kulit = "#F0C6A0", diam = false}) => {
+  const t = useSec();
+  const napas = diam ? 0 : 0.008 * Math.sin(t * 1.7);
+  const goyang = diam ? 0 : 0.018 * Math.sin(t * 0.9);
+  const ayun = diam ? 0 : 0.05 * Math.sin(t * 1.7);
+  return (
+    <group position={[pos[0], pos[1] + napas, pos[2]]} rotation={[0, rot, goyang]} scale={skala}>
+      {/* kaki + sepatu */}
+      {[-1, 1].map((s) => (
+        <group key={"kaki" + s} position={[0.115 * s, 0, 0]}>
+          <Tabung pos={[0, 0.36, 0]} r0={0.075} r1={0.085} h={0.64} color={celana} rough={0.85} seg={18} />
+          <Kotak pos={[0, 0.05, 0.05]} size={[0.17, 0.1, 0.3]} color="#F2E7D2" radius={0.04} rough={0.75} />
+        </group>
+      ))}
+      {/* pinggul */}
+      <Kotak pos={[0, 0.72, 0]} size={[0.34, 0.16, 0.24]} color={celana} radius={0.06} rough={0.85} />
+      {/* badan: jaket teal, ciri utama tokoh */}
+      <Kotak pos={[0, 1.02, 0]} size={[0.44, 0.54, 0.27]} color={jaket} radius={0.13} rough={0.6} />
+      {/* kerah */}
+      <Kotak pos={[0, 1.3, 0]} size={[0.3, 0.07, 0.22]} color={jaket} radius={0.04} rough={0.6} />
+      {/* lengan + tangan, tanpa jari */}
+      {[-1, 1].map((s) => (
+        <group key={"lengan" + s} position={[0.27 * s, 1.04, 0]} rotation={[0, 0, (0.07 + ayun) * s]}>
+          <Tabung pos={[0, -0.22, 0]} r0={0.062} r1={0.07} h={0.44} color={jaket} rough={0.6} seg={16} />
+          <Bola pos={[0, -0.47, 0]} r={0.062} color={kulit} rough={0.7} />
+        </group>
+      ))}
+      {/* leher + kepala tanpa wajah */}
+      <Tabung pos={[0, 1.35, 0]} r0={0.055} r1={0.06} h={0.1} color={kulit} rough={0.7} seg={14} />
+      <Bola pos={[0, 1.48, 0]} r={0.15} scale={[1, 1.06, 0.98]} color={kulit} rough={0.62} />
+      {/* topi kuning: ciri kedua, pengganti wajah supaya arah pandang tetap jelas */}
+      <Tabung pos={[0, 1.6, 0]} r0={0.165} r1={0.135} h={0.11} color={topi} rough={0.5} seg={24} />
+      <Bola pos={[0, 1.655, 0]} r={0.135} scale={[1, 0.45, 1]} color={topi} rough={0.5} />
+      <Kotak pos={[0, 1.585, 0.17]} size={[0.26, 0.03, 0.18]} color={topi} radius={0.02} rough={0.45} />
+    </group>
+  );
+};
 
 /* ---------------------------------------------------------------- bola mainan */
 export const BolaMainan: React.FC<{pos?: V3; r?: number; warna?: string}> = ({pos = [0, 0, 0], r = 0.42, warna = "#FFC145"}) => (

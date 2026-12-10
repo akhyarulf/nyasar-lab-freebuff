@@ -6,7 +6,7 @@ import {random} from "remotion";
 import {FONT, PAL, Pop3, Show, W, at, clamp, ease, fit, useSec, useSpringAt, useTween} from "../kit";
 import type {Meta} from "../kit";
 import {Air, Bola, Kamera, Kotak, Pipa, Stage3D, Tabung, useGaris, useTex} from "../kit3d";
-import {BawangKecil, Bingkai, Botol, Debu, Dinding, Kain, Mangkuk, MejaLab, Rak} from "../kit3d-hiasan";
+import {BawangKecil, Bingkai, Botol, Debu, Dinding, Kain, Mangkuk, MejaLab, Rak, Tokoh} from "../kit3d-hiasan";
 
 export const meta: Meta = {
   tailSec: 2.5,
@@ -443,6 +443,9 @@ const Video: React.FC = () => {
         <Debu n={18} luas={[12, 7, 6]} x={40} y={1.2} warna="#eaf7f4" />
         <Debu n={16} luas={[11, 8, 6]} x={40} y={14.5} z={2} warna="#eaf7f4" />
         <Debu n={14} luas={[8, 6, 5]} x={40} y={25} z={1.4} warna="#fff1d6" />
+
+        {/* tokoh channel: pembanding ukuran di samping bawang raksasa */}
+        <Tokoh pos={[2.6, -2.46, 0.5]} rot={-0.4} />
 
         <Bawang tEnd={s2 + 0.3} tHurt={sHurt} />
         <BawangTears start={sCry} />
