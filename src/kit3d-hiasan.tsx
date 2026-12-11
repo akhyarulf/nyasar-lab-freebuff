@@ -2,8 +2,9 @@
 // Semua memakai primitif dari kit3d (Kotak, Bola, Tabung, Lantai) + tekstur prosedural.
 import React from "react";
 import {random} from "remotion";
+import * as THREE from "three";
 import {PAL, useSec} from "./kit";
-import {Bola, Kotak, Lantai, Pipa, Tabung, V3, useGaris, useTex} from "./kit3d";
+import {Bola, Kotak, Lantai, PBR, Pipa, Tabung, V3, useGaris, useTex} from "./kit3d";
 
 /* ---------------------------------------------------------------- dinding */
 export const Dinding: React.FC<{
@@ -294,4 +295,341 @@ export const Tokoh: React.FC<{
 /* ---------------------------------------------------------------- bola mainan */
 export const BolaMainan: React.FC<{pos?: V3; r?: number; warna?: string}> = ({pos = [0, 0, 0], r = 0.42, warna = "#FFC145"}) => (
   <Bola pos={pos} r={r} color={warna} rough={0.35} />
+);
+
+/* ================================================================ TEKSTUR HD
+ * Pola nyata (genteng, ubin, plester, rumput) digambar di kanvas 512 px lalu diulang.
+ * Ini yang membuat permukaan terbaca seperti render Blender, bukan warna plastik datar.
+ */
+const rnd = (seed: number) => {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
+const kanvas = (base: string, isi: (g: CanvasRenderingContext2D, r: () => number) => void, repeat = 2, seed = 5) => {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 512;
+  const g = c.getContext("2d")!;
+  g.fillStyle = base;
+  g.fillRect(0, 0, 512, 512);
+  isi(g, rnd(seed));
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeat, repeat);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 16;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  return t;
+};
+
+/** Genteng tanah liat: baris melengkung dengan bayangan dan bercak warna. */
+export const useAtap = (base = "#b9553b", gelap = "#9c4530", terang = "#cc6a4d", repeat = 3, seed = 17) =>
+  React.useMemo(
+    () =>
+      kanvas(
+        base,
+        (g, r) => {
+          const rows = 10;
+          const h = 512 / rows;
+          for (let y = 0; y < rows; y++) {
+            const off = (y % 2) * 0.5;
+            for (let x = -1; x < 9; x++) {
+              const w = 512 / 8;
+              const px = (x + off) * w;
+              const tint = r();
+              g.fillStyle = tint < 0.33 ? gelap : tint > 0.7 ? terang : base;
+              g.beginPath();
+              g.roundRect(px + 1.5, y * h + 1.5, w - 3, h - 3, [2, 2, 9, 9]);
+              g.fill();
+              // bayangan bawah genteng + kilau atas
+              const gr = g.createLinearGradient(0, y * h, 0, y * h + h);
+              gr.addColorStop(0, "rgba(255,235,220,0.22)");
+              gr.addColorStop(0.55, "rgba(0,0,0,0)");
+              gr.addColorStop(1, "rgba(60,20,10,0.35)");
+              g.fillStyle = gr;
+              g.fillRect(px + 1.5, y * h + 1.5, w - 3, h - 3);
+            }
+          }
+          for (let i = 0; i < 900; i++) {
+            g.fillStyle = r() > 0.5 ? "rgba(255,220,200,0.10)" : "rgba(60,25,15,0.12)";
+            g.fillRect(r() * 512, r() * 512, 1 + r() * 3, 1 + r() * 2);
+          }
+        },
+        repeat,
+        seed
+      ),
+    [base, gelap, terang, repeat, seed]
+  );
+
+/** Ubin lantai: kotak besar dengan nat dan bercak halus. */
+export const useUbin = (base = "#e7dcc5", nat = "#c3b79d", repeat = 4, seed = 29) =>
+  React.useMemo(
+    () =>
+      kanvas(
+        base,
+        (g, r) => {
+          const n = 4;
+          const s = 512 / n;
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              const v = r();
+              g.fillStyle = v < 0.3 ? "#ded2b8" : v > 0.75 ? "#f0e7d3" : base;
+              g.fillRect(x * s + 2, y * s + 2, s - 4, s - 4);
+              for (let i = 0; i < 40; i++) {
+                g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.16)" : "rgba(140,125,100,0.10)";
+                g.fillRect(x * s + r() * s, y * s + r() * s, 1 + r() * 3, 1 + r() * 3);
+              }
+            }
+          }
+          g.strokeStyle = nat;
+          g.lineWidth = 4;
+          for (let i = 0; i <= n; i++) {
+            g.beginPath();
+            g.moveTo(i * s, 0);
+            g.lineTo(i * s, 512);
+            g.moveTo(0, i * s);
+            g.lineTo(512, i * s);
+            g.stroke();
+          }
+        },
+        repeat,
+        seed
+      ),
+    [base, nat, repeat, seed]
+  );
+
+/** Plester dinding: butiran halus, sedikit noda dan goresan vertikal. */
+export const usePlester = (base = "#e9dfcb", noda = "#d8ccb4", repeat = 2, seed = 37) =>
+  React.useMemo(
+    () =>
+      kanvas(
+        base,
+        (g, r) => {
+          for (let i = 0; i < 2600; i++) {
+            g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.18)" : "rgba(120,105,80,0.12)";
+            g.fillRect(r() * 512, r() * 512, 1 + r() * 2, 1 + r() * 2);
+          }
+          for (let i = 0; i < 12; i++) {
+            g.globalAlpha = 0.05 + r() * 0.06;
+            g.fillStyle = noda;
+            const x = r() * 512;
+            g.fillRect(x, 0, 8 + r() * 40, 512);
+          }
+          g.globalAlpha = 1;
+        },
+        repeat,
+        seed
+      ),
+    [base, noda, repeat, seed]
+  );
+
+/** Rumput: helai pendek rapat, bukan bintik. */
+export const useRumput = (base = "#6f9b3e", repeat = 6, seed = 43) =>
+  React.useMemo(
+    () =>
+      kanvas(
+        base,
+        (g, r) => {
+          const warna = ["#7cab46", "#638c33", "#87b851", "#587f2c", "#93c25c"];
+          for (let i = 0; i < 9000; i++) {
+            g.strokeStyle = warna[Math.floor(r() * warna.length)];
+            g.lineWidth = 0.8 + r() * 1.3;
+            const x = r() * 512;
+            const y = r() * 512;
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x + (r() - 0.5) * 4, y - 3 - r() * 6);
+            g.stroke();
+          }
+        },
+        repeat,
+        seed
+      ),
+    [base, repeat, seed]
+  );
+
+/* ================================================================ RUMAH, POHON, AWAN, MOTOR */
+
+/** Prisma segitiga (dipakai untuk dinding segitiga di bawah atap pelana). */
+export const Prisma: React.FC<{pos?: V3; size: V3; color: string; tex?: THREE.Texture | null; rot?: V3}> = ({
+  pos = [0, 0, 0],
+  size,
+  color,
+  tex = null,
+  rot = [0, 0, 0],
+}) => {
+  const geo = React.useMemo(() => {
+    const s = new THREE.Shape();
+    s.moveTo(-size[0] / 2, 0);
+    s.lineTo(size[0] / 2, 0);
+    s.lineTo(0, size[1]);
+    s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, {depth: size[2], bevelEnabled: false});
+    g.translate(0, 0, -size[2] / 2);
+    return g;
+  }, [size[0], size[1], size[2]]);
+  return (
+    <mesh geometry={geo} position={pos} rotation={rot} castShadow receiveShadow>
+      <PBR color={color} map={tex} />
+    </mesh>
+  );
+};
+
+/** Awan lembut: beberapa bola pipih. Taruh jauh di belakang, tanpa bayangan. */
+export const Awan: React.FC<{pos?: V3; skala?: number; n?: number; warna?: string; opacity?: number}> = ({
+  pos = [0, 18, -34],
+  skala = 1,
+  n = 5,
+  warna = "#ffffff",
+  opacity = 0.95,
+}) => (
+  <group position={pos} scale={skala}>
+    {Array.from({length: n}).map((_, i) => {
+      const x = (i - (n - 1) / 2) * 1.5;
+      return (
+        <Bola
+          key={i}
+          pos={[x, 0.4 * Math.sin(i * 1.7), 0.4 * Math.cos(i * 2.1)]}
+          r={1.5 + random("aw" + i) * 0.9}
+          scale={[1.5, 0.55, 1.1]}
+          color={warna}
+          rough={1}
+          opacity={opacity}
+          shadow={false}
+        />
+      );
+    })}
+  </group>
+);
+
+/** Pohon rimbun bergaya screenshot: batang kurus bercabang, tajuk bergerombol. */
+export const PohonRimbun: React.FC<{pos?: V3; skala?: number; daun?: string}> = ({pos = [0, 0, 0], skala = 1, daun = "#4f7a35"}) => (
+  <group position={pos} scale={skala}>
+    <Tabung pos={[0, 1.5, 0]} r0={0.17} r1={0.11} h={3.0} color="#6b5140" seg={14} rough={0.95} />
+    <Pipa a={[0, 2.5, 0]} b={[-0.95, 3.5, 0.2]} r={0.07} color="#6b5140" />
+    <Pipa a={[0, 2.6, 0]} b={[0.9, 3.6, -0.15]} r={0.07} color="#6b5140" />
+    <Pipa a={[0, 2.8, 0]} b={[0.1, 4.0, 0.35]} r={0.06} color="#6b5140" />
+    {[
+      [-1.15, 3.65, 0.2, 1.0],
+      [1.05, 3.75, -0.15, 1.05],
+      [0.15, 4.25, 0.35, 1.15],
+      [-0.45, 4.0, -0.3, 0.85],
+      [0.55, 4.35, -0.2, 0.8],
+    ].map((q, i) => (
+      <Bola
+        key={i}
+        pos={[q[0], q[1], q[2]]}
+        r={q[3]}
+        scale={[1.15, 0.85, 1.05]}
+        color={i % 2 ? "#5b8a3c" : daun}
+        rough={0.95}
+      />
+    ))}
+  </group>
+);
+
+/**
+ * Rumah kampung beratap genteng, dilihat dari halaman (gaya screenshot).
+ * `pos` = titik tengah alas rumah di tanah. Lebar mengikuti sumbu x lokal.
+ */
+export const Rumah: React.FC<{
+  pos?: V3;
+  rot?: number;
+  lebar?: number;
+  dalam?: number;
+  tinggi?: number;
+  dinding?: string;
+  atap?: string;
+  pintu?: string;
+  skala?: number;
+}> = ({pos = [0, 0, 0], rot = 0, lebar = 7, dalam = 4.4, tinggi = 2.9, dinding = "#e9dfcb", atap = "#b9553b", pintu = "#f4efe4", skala = 1}) => {
+  const plester = usePlester(dinding, "#d3c6ad", 7, 51);
+  const genteng = useAtap(atap, "#9c4530", "#cc6a4d", 6, 17);
+  const hw = lebar / 2 + 0.55;
+  const rise = lebar * 0.225;
+  const ang = Math.atan2(rise, hw);
+  const slab = Math.hypot(hw, rise);
+  return (
+    <group position={pos} rotation={[0, rot, 0]} scale={skala}>
+      {/* alas + badan rumah */}
+      <Kotak pos={[0, 0.1, 0]} size={[lebar + 0.3, 0.2, dalam + 0.2]} color="#cfc7b6" radius={0.04} rough={0.95} />
+      <Kotak pos={[0, tinggi / 2 + 0.2, 0]} size={[lebar, tinggi, dalam]} color={dinding} tex={plester} radius={0.03} rough={0.92} />
+      {/* atap pelana: dua bidang genteng + bubungan putih */}
+      <Kotak pos={[-hw / 2, tinggi + 0.2 + rise / 2, 0]} size={[slab, 0.18, dalam + 1.1]} color={atap} tex={genteng} radius={0.03} rot={[0, 0, ang]} rough={0.85} />
+      <Kotak pos={[hw / 2, tinggi + 0.2 + rise / 2, 0]} size={[slab, 0.18, dalam + 1.1]} color={atap} tex={genteng} radius={0.03} rot={[0, 0, -ang]} rough={0.85} />
+      <Kotak pos={[0, tinggi + 0.2 + rise + 0.04, 0]} size={[0.55, 0.16, dalam + 1.12]} color="#f2ece0" radius={0.05} rough={0.7} />
+      <Kotak pos={[-hw, tinggi + 0.16, 0]} size={[0.12, 0.3, dalam + 1.1]} color="#f2ece0" radius={0.03} rough={0.7} />
+      <Kotak pos={[hw, tinggi + 0.16, 0]} size={[0.12, 0.3, dalam + 1.1]} color="#f2ece0" radius={0.03} rough={0.7} />
+      {/* dinding segitiga di depan dan belakang, tepat di bawah bubungan */}
+      <Prisma pos={[0, tinggi + 0.2, dalam / 2 - 0.06]} size={[lebar, rise, 0.12]} color={dinding} tex={plester} />
+      <Prisma pos={[0, tinggi + 0.2, -dalam / 2 + 0.06]} size={[lebar, rise, 0.12]} color={dinding} tex={plester} />
+      {/* pintu + kusen + gagang */}
+      <Kotak pos={[-lebar * 0.26, 1.25, dalam / 2 + 0.04]} size={[1.16, 2.12, 0.1]} color="#b9ad96" radius={0.02} rough={0.8} />
+      <Kotak pos={[-lebar * 0.26, 1.22, dalam / 2 + 0.1]} size={[1.0, 2.0, 0.08]} color={pintu} radius={0.02} rough={0.55} />
+      <Bola pos={[-lebar * 0.26 + 0.34, 1.12, dalam / 2 + 0.18]} r={0.045} color={PAL.sun} rough={0.3} metal={0.6} />
+      {/* jendela: kusen putih + kaca gelap + palang */}
+      <Kotak pos={[lebar * 0.25, 1.85, dalam / 2 + 0.04]} size={[1.7, 1.34, 0.1]} color="#f7f2e6" radius={0.02} rough={0.7} />
+      <Kotak pos={[lebar * 0.25, 1.85, dalam / 2 + 0.1]} size={[1.46, 1.12, 0.06]} color="#3d4a52" radius={0.01} rough={0.25} metal={0.2} />
+      <Kotak pos={[lebar * 0.25, 1.85, dalam / 2 + 0.14]} size={[0.06, 1.12, 0.04]} color="#f7f2e6" />
+      <Kotak pos={[lebar * 0.25, 1.85, dalam / 2 + 0.14]} size={[1.46, 0.06, 0.04]} color="#f7f2e6" />
+      {/* lampu teras hangat */}
+      <mesh position={[-lebar * 0.26 + 0.86, 2.32, dalam / 2 + 0.14]}>
+        <sphereGeometry args={[0.1, 18, 14]} />
+        <meshStandardMaterial color="#fff6e0" emissive="#ffd48a" emissiveIntensity={1.6} roughness={0.3} />
+      </mesh>
+      {/* talang + pipa kecil di sudut */}
+      <Pipa a={[hw - 0.2, tinggi + 0.05, dalam / 2 + 0.5]} b={[hw - 0.2, 0.2, dalam / 2 + 0.5]} r={0.055} color="#efe8da" />
+    </group>
+  );
+};
+
+/** Pagar beton rendah dengan tiang dan tutup. */
+export const Pagar: React.FC<{pos?: V3; panjang?: number; rot?: number; tinggi?: number; warna?: string}> = ({
+  pos = [0, 0, 0],
+  panjang = 8,
+  rot = 0,
+  tinggi = 0.9,
+  warna = "#ddd2bd",
+}) => {
+  const plester = usePlester(warna, "#c9bda6", 2, 63);
+  return (
+    <group position={pos} rotation={[0, rot, 0]}>
+      <Kotak pos={[0, tinggi / 2, 0]} size={[panjang, tinggi, 0.22]} color={warna} tex={plester} radius={0.03} rough={0.9} />
+      <Kotak pos={[0, tinggi + 0.06, 0]} size={[panjang + 0.1, 0.12, 0.34]} color="#efe7d6" radius={0.03} rough={0.8} />
+      {[-panjang / 2, panjang / 2].map((x, i) => (
+        <Kotak key={i} pos={[x, (tinggi + 0.3) / 2, 0]} size={[0.36, tinggi + 0.4, 0.36]} color="#e5dac4" radius={0.04} rough={0.85} />
+      ))}
+    </group>
+  );
+};
+
+/** Motor matik biru muda seperti di screenshot. */
+export const Sekuter: React.FC<{pos?: V3; rot?: number; warna?: string}> = ({pos = [0, 0, 0], rot = 0, warna = "#6fb9d8"}) => (
+  <group position={pos} rotation={[0, rot, 0]}>
+    {[-0.72, 0.72].map((z, i) => (
+      <group key={i} position={[0, 0.3, z]} rotation={[0, 0, Math.PI / 2]}>
+        <Tabung r0={0.3} r1={0.3} h={0.13} color="#23232b" seg={28} rough={0.85} />
+        <Tabung pos={[0, 0.07, 0]} r0={0.16} r1={0.16} h={0.03} color="#b9bec6" seg={24} rough={0.35} metal={0.5} />
+      </group>
+    ))}
+    <Kotak pos={[0, 0.34, 0]} size={[0.42, 0.1, 1.3]} color="#3a3a44" radius={0.04} rough={0.8} />
+    <Kotak pos={[0, 0.62, -0.18]} size={[0.42, 0.46, 0.95]} color={warna} radius={0.16} rough={0.35} />
+    <Kotak pos={[0, 0.82, 0.62]} size={[0.46, 0.82, 0.2]} color={warna} radius={0.12} rot={[-0.18, 0, 0]} rough={0.35} />
+    <Kotak pos={[0, 0.92, -0.3]} size={[0.4, 0.16, 0.68]} color="#2c2c34" radius={0.06} rot={[-0.06, 0, 0]} rough={0.75} />
+    <Pipa a={[0, 0.98, 0.66]} b={[0, 1.06, 0.72]} r={0.05} color="#9aa3aa" />
+    <Pipa a={[-0.3, 1.06, 0.72]} b={[0.3, 1.06, 0.72]} r={0.035} color="#2c2c34" />
+    <Pipa a={[-0.3, 1.06, 0.72]} b={[-0.38, 1.0, 0.66]} r={0.035} color="#2c2c34" />
+    <Pipa a={[0.3, 1.06, 0.72]} b={[0.38, 1.0, 0.66]} r={0.035} color="#2c2c34" />
+    <Bola pos={[0, 0.98, 0.86]} r={0.11} color="#fff3cf" rough={0.25} />
+    <Kotak pos={[0, 1.06, -0.62]} size={[0.36, 0.16, 0.34]} color="#5b5b66" radius={0.05} rough={0.7} />
+    <Pipa a={[0.18, 0.36, -0.1]} b={[0.3, 0.05, 0.05]} r={0.03} color="#8d949a" />
+  </group>
 );

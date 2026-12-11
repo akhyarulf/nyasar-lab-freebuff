@@ -1,30 +1,13 @@
-// 3D PENUH: "Ke mana isi klosetmu pergi?" — diorama potongan tanah 3D:
-// rumah dengan kloset, tangki septik dua ruang yang dibelah, bidang resapan, sumur air.
-// Kamera benar-benar bergerak di ruang 3D (bukan pan/zoom gambar datar).
+// 3D PENUH (gaya HD "kampung"): "Ke mana isi klosetmu pergi?"
+// Rumah beratap genteng, halaman berubin, motor, pohon rimbun, awan lembut.
+// Di halaman depan, tanah dibelah: tangki septik dua ruang, bidang resapan, dan sumur.
+// Tokoh Nyasar Lab adalah pelakunya: jalan masuk, menunjuk tangki, lalu menunjuk papan ukur.
 import React from "react";
-import {AbsoluteFill, random} from "remotion";
-import {
-  FONT,
-  PAL,
-  Show,
-  Sfx,
-  Flash,
-  Wipe,
-  WordPop,
-  Grain,
-  W,
-  at,
-  clamp,
-  ease,
-  fit,
-  useSec,
-  useShake,
-  useSpringAt,
-  useTween,
-} from "../kit";
+import {random} from "remotion";
+import {FONT, PAL, Show, Sfx, Flash, WordPop, Grain, W, at, clamp, ease, fit, useSec, useShake, useSpringAt, useTween} from "../kit";
 import type {Meta} from "../kit";
 import {Air, Bola, Kamera, Kotak, Pipa, Stage3D, Tabung, useGaris, useTex} from "../kit3d";
-import {Debu, Kain, Lampu, Tanaman, Tokoh} from "../kit3d-hiasan";
+import {Awan, Debu, Kain, Pagar, PohonRimbun, Rumah, Sekuter, Tanaman, Tokoh, usePlester, useRumput, useUbin} from "../kit3d-hiasan";
 
 export const meta: Meta = {
   tailSec: 3,
@@ -32,8 +15,6 @@ export const meta: Meta = {
 };
 
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
-
-/* ---------------------------------------------------------------- kamera 3D */
 type V3 = [number, number, number];
 const lerp3 = (a: V3, b: V3, u: number): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
 type K = {t: number; p: V3; l: V3};
@@ -52,58 +33,65 @@ const camAt = (t: number, ks: K[]): {p: V3; l: V3} => {
 };
 
 /* ---------------------------------------------------------------- ukuran dunia (meter) */
-const TANK = {l: -3.3, r: 2.3, top: -0.25, bot: -2.8, z: -1.0, d: 2.0};
-const WALL = 0.3;
+const G = 0.3; // permukaan rumput
+const TANK = {l: -2.2, r: 2.6, top: -0.2, bot: -2.9, z: -0.8, d: 1.9};
+const WALL = 0.28;
 const AIR = -0.95;
-const LUMPUR = -2.45;
-const DIV = -0.5;
-const RESAP = {l: 4.0, r: 7.2, top: -2.4, bot: -3.0};
-const SUMUR = {l: 9.3, r: 10.5, top: 0.6, bot: -3.2};
-const AIRSUMUR = -1.4;
-// Parit potongan: tanah di bawah permukaan dibuang di depan benda-benda bawah tanah,
-// jadi tangki, bidang resapan, dan sumur benar-benar terbenam (tidak melayang di depan tanah).
-const ZF = -0.95; // pusat kedalaman benda potongan (muka depannya rata di z = 0)
-const ZP = -0.45; // bidang pipa/aliran di dalam parit
+const LUMPUR = -2.5;
+const DIV = -0.15;
+const RESAP = {l: 3.5, r: 6.1, top: -2.5, bot: -3.3};
+const SUMUR = {l: 8.0, r: 9.2, top: 0.35, bot: -3.5};
+const AIRSUMUR = -1.5;
+const ZF = -0.8;
+const PIPA_Z = -0.05;
 
-/* ---------------------------------------------------------------- tekstur */
-const useBahan = () => {
-  const rumput = useTex("#7fa53f", ["#8fb44a", "#6d9134", "#96bb55"], 900, 1, 3, 6, 11);
-  const tanah = useTex("#7a4a2b", ["#8a5733", "#6b3f24", "#94613a", "#5e3720"], 1400, 1, 4, 4, 23);
-  const tanah2 = useTex("#8d5b34", ["#9d693d", "#7d4f2c", "#a97445", "#6f4526"], 1400, 1, 4, 4, 31);
-  const beton = useTex("#c9c6bf", ["#d6d3cc", "#bcb9b2", "#e0ddd6"], 700, 1, 2.5, 3, 41);
-  const kayu = useGaris("#b07d4d", ["#9b6b3e", "#c08f5c", "#8a5c34"], 70, 2, 9);
-  const cair = useTex("#c9a24a", ["#d8b35c", "#b9923f", "#e2c274"], 500, 1, 3, 2, 61);
-  return {rumput, tanah, tanah2, beton, kayu, cair};
+/* ---------------------------------------------------------------- tanah + rumput */
+const TanahPotong: React.FC = () => {
+  const rumput = useRumput("#6f9b3e", 20, 43);
+  const tanah = useTex("#7a4a2b", ["#8a5733", "#6b3f24", "#94613a", "#5e3720"], 2200, 1, 4, 12, 23);
+  const tanah2 = useTex("#8d5b34", ["#9d693d", "#7d4f2c", "#a97445", "#6f4526"], 2200, 1, 4, 12, 31);
+  const beton = usePlester("#c9c6bf", "#b4b1aa", 7, 41);
+  return (
+    <>
+      {/* rumput di belakang dan di kiri-kanan parit potongan */}
+      <Kotak pos={[0, G - 0.3, -9.0]} size={[52, 0.6, 13.2]} color="#6f9b3e" tex={rumput} radius={0.04} />
+      <Kotak pos={[-14.3, G - 0.3, -0.85]} size={[23.4, 0.6, 3.1]} color="#6f9b3e" tex={rumput} radius={0.04} />
+      <Kotak pos={[18.6, G - 0.3, -0.85]} size={[18.8, 0.6, 3.1]} color="#6f9b3e" tex={rumput} radius={0.04} />
+      {/* dinding tanah potongan (kiri, kanan, belakang) */}
+      {[
+        {p: [-2.75, -2.0, -0.85] as V3, s: [0.3, 4.2, 3.1] as V3},
+        {p: [9.35, -2.0, -0.85] as V3, s: [0.3, 4.2, 3.1] as V3},
+        {p: [3.3, -2.0, -2.3] as V3, s: [12.4, 4.2, 0.3] as V3},
+      ].map((q, i) => (
+        <Kotak key={"tw" + i} pos={q.p} size={q.s} color="#8d5b34" tex={i === 1 ? tanah2 : tanah} radius={0.02} rough={0.95} />
+      ))}
+      {/* lapisan tanah makin dalam */}
+      <Kotak pos={[3.3, -3.9, -1.2]} size={[12.4, 1.8, 2.6]} color="#6b4226" tex={tanah2} radius={0.02} rough={1} />
+      <Kotak pos={[3.3, -5.2, -1.2]} size={[12.4, 1.4, 2.6]} color="#5c3820" tex={tanah} radius={0.02} rough={1} />
+      {/* dasar parit */}
+      <Kotak pos={[3.3, -3.0, -0.85]} size={[12.4, 0.12, 3.1]} color="#7d4f2c" tex={tanah} radius={0.02} />
+      {/* halaman berubin di depan rumah */}
+      <Ubin pos={[-6.3, G + 0.01, -1.05]} size={[7.4, 2.6]} />
+      {/* jalan beton tipis di tepi halaman */}
+      <Kotak pos={[-6.3, G - 0.02, 0.45]} size={[7.4, 0.1, 0.5]} color="#cfc7b6" tex={beton} radius={0.03} />
+    </>
+  );
 };
 
-/* ---------------------------------------------------------------- benda kecil */
-const Rumput: React.FC<{x: number; z: number; seed: string}> = ({x, z, seed}) => (
-  <group position={[x, 0.26, z]}>
-    {[0, 1, 2, 3].map((i) => (
-      <Tabung
-        key={i}
-        pos={[(random(seed + i) - 0.5) * 0.3, 0.13 + random(seed + "h" + i) * 0.1, (random(seed + "z" + i) - 0.5) * 0.3]}
-        r0={0.035}
-        r1={0.004}
-        h={0.24 + random(seed + "k" + i) * 0.16}
-        rot={[(random(seed + "r" + i) - 0.5) * 0.5, 0, (random(seed + "s" + i) - 0.5) * 0.5]}
-        color="#6f9134"
-        seg={6}
-      />
-    ))}
-  </group>
+const Ubin: React.FC<{pos?: V3; size: [number, number]}> = ({pos = [0, 0, 0], size}) => {
+  const ubin = useUbin("#ded2b8", "#bfb299", 9, 29);
+  return <LantaiUbin pos={pos} size={size} tex={ubin} />;
+};
+
+const LantaiUbin: React.FC<{pos: V3; size: [number, number]; tex: ReturnType<typeof useUbin>}> = ({pos, size, tex}) => (
+  <mesh position={[pos[0], pos[1], pos[2]]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+    <planeGeometry args={size} />
+    <meshStandardMaterial map={tex} color="#ffffff" roughness={0.75} metalness={0} />
+  </mesh>
 );
 
-const Pohon: React.FC<{x: number; z: number; s?: number}> = ({x, z, s = 1}) => (
-  <group position={[x, 0.3, z]} scale={s}>
-    <Tabung pos={[0, 1.4, 0]} r0={0.2} r1={0.13} h={2.8} color="#6b4a32" seg={16} />
-    <Bola pos={[0, 3.0, 0]} r={1.15} scale={[1.15, 0.9, 1.05]} color="#5f8040" rough={0.85} />
-    <Bola pos={[0.62, 2.5, 0.2]} r={0.74} color="#547036" rough={0.85} />
-    <Bola pos={[-0.68, 2.66, -0.16]} r={0.7} color="#67894a" rough={0.85} />
-  </group>
-);
-
-const Bakteri3: React.FC<{start: number; x: number; y0: number; y1: number; color: string; seed: string; size?: number}> = ({
+/* ---------------------------------------------------------------- bakteri */
+const Bakteri: React.FC<{start: number; x: number; y0: number; y1: number; color: string; seed: string; size?: number}> = ({
   start,
   x,
   y0,
@@ -114,48 +102,47 @@ const Bakteri3: React.FC<{start: number; x: number; y0: number; y1: number; colo
 }) => {
   const t = useSec();
   if (t < start) return null;
-  const u = (t * 0.35 + random(seed)) % 1;
+  const u = (t * 0.32 + random(seed)) % 1;
   return (
     <Bola
-      pos={[x + 0.18 * Math.sin(t * 1.8 + random(seed + "p") * 6), lerp(y0, y1, u), ZF + 0.1 * Math.cos(t * 1.4 + random(seed + "q") * 6)]}
+      pos={[x + 0.16 * Math.sin(t * 1.7 + random(seed + "p") * 6), lerp(y0, y1, u), ZF + 0.12 * Math.cos(t * 1.3 + random(seed + "q") * 6)]}
       r={size}
       color={color}
-      rough={0.4}
+      rough={0.35}
+      shadow={false}
     />
   );
 };
 
-/* ---------------------------------------------------------------- kloset (potongan) */
-const Kloset3: React.FC = () => (
-  <group position={[-4.6, 0.44, 0.2]}>
-    {/* dudukan + mangkuk */}
-    <Kotak pos={[0, 0.26, 0]} size={[0.9, 0.5, 1.0]} color="#F4EADA" radius={0.12} rough={0.35} />
-    <Tabung pos={[0, 0.58, 0.06]} r0={0.36} r1={0.42} h={0.24} color="#FBF5EA" rough={0.25} seg={32} />
-    <mesh position={[0, 0.69, 0.06]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-      <torusGeometry args={[0.42, 0.055, 12, 40]} />
-      <meshStandardMaterial color="#FFFDF7" roughness={0.3} />
-    </mesh>
-    {/* bak air di belakang */}
-    <Kotak pos={[0, 0.86, -0.62]} size={[0.62, 1.0, 0.4]} color="#F4EADA" radius={0.1} rough={0.35} />
-  </group>
-);
+/* ---------------------------------------------------------------- kloset di dalam rumah */
+const Kloset: React.FC = () => {
+  const keramik = useTex("#fbf6ea", ["#f2ebdb", "#fffaf0", "#e9e0cd"], 500, 1, 2.4, 2, 71);
+  return (
+    <group position={[-6.2, G, -4.4]}>
+      <Kotak pos={[0, 0.28, 0]} size={[0.92, 0.54, 1.02]} color="#F6EFE2" tex={keramik} radius={0.14} rough={0.3} />
+      <Tabung pos={[0, 0.62, 0.04]} r0={0.37} r1={0.44} h={0.26} color="#FDF8EE" tex={keramik} rough={0.2} seg={32} />
+      <mesh position={[0, 0.74, 0.04]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <torusGeometry args={[0.43, 0.055, 12, 40]} />
+        <meshStandardMaterial color="#FFFDF7" roughness={0.25} />
+      </mesh>
+      <Kotak pos={[0, 0.92, -0.62]} size={[0.62, 1.02, 0.4]} color="#F6EFE2" tex={keramik} radius={0.1} rough={0.3} />
+      <Kotak pos={[0, 1.45, -0.62]} size={[0.5, 0.06, 0.32]} color="#e6ddc9" radius={0.02} rough={0.4} />
+    </group>
+  );
+};
 
-/* ---------------------------------------------------------------- isi ruang kloset */
-// Kamar mandinya dibuat “berpenghuni”: ubin, cermin, bak mandi, handuk, keset,
-// tempat sampah, semprotan bidet, tanaman, lampu gantung, dan debu di udara.
 const RuangKloset: React.FC = () => {
-  const keramik = useTex("#dcefe8", ["#cde4dc", "#eaf6f2", "#c3ddd4"], 260, 1.5, 2.4, 3, 71);
-  const kaca = useTex("#dbeef5", ["#e6f5fa", "#cbe5ef", "#f2fbfd"], 140, 1, 2, 2, 83);
-  const handuk = useTex("#f6a6b2", ["#eb96a4", "#ffc3cc", "#dd8494"], 320, 1, 2.4, 2, 97);
+  const keramik = useTex("#dcefe8", ["#cde4dc", "#eaf6f2", "#c3ddd4"], 400, 1.5, 2.4, 3, 71);
+  const handuk = useTex("#f6a6b2", ["#eb96a4", "#ffc3cc", "#dd8494"], 420, 1, 2.4, 2, 97);
   return (
     <group>
-      {/* ubin dinding di belakang kloset */}
-      {Array.from({length: 4}).map((_, r) =>
-        Array.from({length: 4}).map((__, c) => (
+      {/* ubin dinding + cermin + bak mandi: kamar terasa dipakai */}
+      {Array.from({length: 5}).map((_, r) =>
+        Array.from({length: 5}).map((__, c) => (
           <Kotak
             key={`ub${r}-${c}`}
-            pos={[-6.0 + c * 0.47, 0.72 + r * 0.47, -2.73]}
-            size={[0.44, 0.44, 0.06]}
+            pos={[-8.6 + c * 0.46, G + 0.5 + r * 0.46, -6.55]}
+            size={[0.43, 0.43, 0.06]}
             color="#dcefe8"
             tex={keramik}
             radius={0.02}
@@ -163,176 +150,89 @@ const RuangKloset: React.FC = () => {
           />
         ))
       )}
-
-      {/* cermin berbingkai kayu di dinding belakang */}
-      <Kotak pos={[-7.45, 1.95, -2.72]} size={[0.86, 1.16, 0.08]} color="#b98a5a" radius={0.05} rough={0.65} />
-      <Kotak pos={[-7.45, 1.95, -2.66]} size={[0.7, 1.0, 0.05]} color="#dbeef5" tex={kaca} radius={0.02} rough={0.12} metal={0.25} />
-
-      {/* bak mandi di sudut kiri + gayung */}
-      <group position={[-7.25, 0.44, -2.05]}>
-        <Tabung pos={[0, 0.5, 0]} r0={0.52} r1={0.58} h={1.0} color="#cfe8f0" rough={0.22} seg={30} />
-        <Tabung pos={[0, 1.0, 0]} r0={0.56} r1={0.56} h={0.1} color="#b9dbe6" rough={0.3} seg={30} />
-        <mesh position={[0, 0.88, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[0.5, 28]} />
+      <Kotak pos={[-8.35, G + 1.95, -6.5]} size={[0.9, 1.2, 0.08]} color="#b98a5a" radius={0.05} rough={0.65} />
+      <Kotak pos={[-8.35, G + 1.95, -6.44]} size={[0.72, 1.0, 0.05]} color="#dbeef5" radius={0.02} rough={0.1} metal={0.3} />
+      <group position={[-5.1, G, -5.9]}>
+        <Tabung pos={[0, 0.52, 0]} r0={0.48} r1={0.54} h={1.04} color="#cfe8f0" rough={0.22} seg={30} />
+        <mesh position={[0, 1.0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.47, 28]} />
           <meshStandardMaterial color="#8fd0df" roughness={0.08} metalness={0.25} />
         </mesh>
-        <Tabung pos={[0.42, 1.02, 0.1]} r0={0.14} r1={0.16} h={0.2} color="#e2f2f6" rough={0.35} rot={[0.2, 0, 0.5]} seg={18} />
-        <Pipa a={[0.62, 1.02, 0.1]} b={[0.86, 1.24, 0.1]} r={0.035} color="#e2f2f6" />
+        <Tabung pos={[0.36, 1.06, 0.08]} r0={0.13} r1={0.15} h={0.2} color="#e2f2f6" rough={0.35} rot={[0.2, 0, 0.5]} seg={18} />
       </group>
-
-      {/* handuk di dinding samping kanan */}
-      <Pipa a={[-1.66, 1.78, -1.72]} b={[-1.66, 1.78, -0.94]} r={0.035} color="#b9c6cb" />
-      <Kotak pos={[-1.62, 1.34, -1.33]} size={[0.09, 0.82, 0.66]} color="#f6a6b2" tex={handuk} radius={0.04} rough={0.85} />
-
-      {/* keset di depan kloset */}
-      <Kain pos={[-4.55, 0.46, -0.55]} size={[1.3, 0.07, 1.45]} warna="#f6a6b2" rot={[0, 0.08, 0]} />
-
-      {/* tempat sampah kecil */}
-      <group position={[-6.95, 0.44, -0.85]}>
-        <Tabung pos={[0, 0.33, 0]} r0={0.26} r1={0.28} h={0.66} color="#b9c6cb" rough={0.5} seg={22} />
-        <Tabung pos={[0, 0.69, 0]} r0={0.3} r1={0.28} h={0.1} color="#a3b1b8" rough={0.45} seg={22} />
-      </group>
-
-      {/* semprotan bidet di samping kloset */}
-      <Pipa a={[-3.95, 0.5, -0.55]} b={[-3.95, 0.92, -0.62]} r={0.04} color="#b9c6cb" />
-      <Pipa a={[-3.95, 0.92, -0.62]} b={[-4.12, 1.02, -0.55]} r={0.045} color="#c9d6db" />
-      <Tabung pos={[-4.17, 1.06, -0.54]} r0={0.09} r1={0.06} h={0.14} color="#e2f2f6" rough={0.3} rot={[0, 0, 1.0]} seg={16} />
-
-      {/* tanaman kecil di sudut kanan */}
-      <Tanaman pos={[-2.15, 0.44, -2.25]} skala={0.3} pot="#e08a5f" daun="#3f8f5f" />
-
-      {/* lampu gantung kecil di tengah kamar */}
-      <group position={[-4.85, 2.32, -1.35]} scale={0.24}>
-        <Lampu pos={[0, 0, 0]} warna="#FFC145" />
-      </group>
-
-      {/* satu botol sabun cair di atas bak air kloset */}
-      <group position={[-4.44, 1.8, -0.55]}>
-        <Tabung pos={[0, 0.16, 0]} r0={0.1} r1={0.09} h={0.32} color="#7fd1c4" rough={0.3} seg={18} />
-        <Tabung pos={[0, 0.36, 0]} r0={0.035} r1={0.035} h={0.1} color="#eef4f4" rough={0.4} seg={12} />
-        <Pipa a={[0, 0.43, 0]} b={[0.14, 0.43, 0]} r={0.028} color="#eef4f4" />
-      </group>
-
-      {/* debu melayang di cahaya */}
-      <Debu n={16} luas={[5.2, 2.0, 2.4]} x={-4.85} y={1.6} z={-1.5} warna="#fff6e6" />
+      <Pipa a={[-5.55, G + 1.5, -5.15]} b={[-5.55, G + 1.5, -4.5]} r={0.035} color="#b9c6cb" />
+      <Kotak pos={[-5.52, G + 1.1, -4.82]} size={[0.08, 0.78, 0.6]} color="#f6a6b2" tex={handuk} radius={0.04} rough={0.85} />
+      <Kain pos={[-6.2, G + 0.03, -3.55]} size={[1.2, 0.07, 1.2]} warna="#f6a6b2" rot={[0, 0.06, 0]} />
+      <Tanaman pos={[-3.75, G, -6.1]} skala={0.28} pot="#e08a5f" daun="#3f8f5f" />
+      <Debu n={14} luas={[4.2, 1.8, 2.0]} x={-6.2} y={1.4} z={-4.8} warna="#fff6e6" />
     </group>
   );
 };
 
-/* ---------------------------------------------------------------- dunia */
-const Dunia: React.FC<{
-  sDasar: number;
-  sBak: number;
-  sKerak: number;
-  sPenuh: number;
-  sKedap: number;
-  sJarak: number;
-  sResap: number;
-  sBakteri: number;
-  sTahun: number;
-  sSedot: number;
-  sCair: number;
-}> = ({sDasar, sBak, sKerak, sPenuh, sKedap, sJarak, sResap, sBakteri, sTahun, sSedot, sCair}) => {
+/* ---------------------------------------------------------------- halaman */
+const Halaman: React.FC = () => {
   const t = useSec();
-  const B = useBahan();
-  const settle = useTween(sDasar, 1.3, ease.inOut);
-  const up = useTween(sKerak, 1.3, ease.out);
-  const full = useTween(sPenuh, 1.5, ease.inOut);
-  const yKerak = lerp(LUMPUR + 0.5 - 1.0 * up, -1.15, full);
-  const hKerak = 0.16 + 0.5 * full;
-  const kedap = clamp((t - sKedap) / 0.4) * clamp((sJarak + 0.8 - t) / 0.4);
-  const murky = useTween(sBakteri, 1.2, ease.inOut);
-  const masuk = useTween(sPenuh, 1.2, ease.inOut);
-
   return (
     <>
-      {/* ---- tanah potongan: rumput utuh, tanah di bawahnya dipotong jadi parit
-           (x -3.7..11.2, y -0.06..-3.4) supaya isi tanah terlihat tanpa melayang. */}
-      <Kotak pos={[0, 0.1, -4.6]} size={[44, 0.32, 9.2]} color="#7fa53f" tex={B.rumput} radius={0.05} />
-      {[0, 1].map((i) => {
-        const y = i === 0 ? -0.95 : -2.6;
-        const h = i === 0 ? 1.75 : 1.6;
-        const c = i === 0 ? "#a06a3e" : "#ab7748";
-        const tx = i === 0 ? B.tanah : B.tanah2;
-        return (
-          <React.Fragment key={"lap" + i}>
-            <Kotak pos={[0, y, -5.9]} size={[44, h, 6.6]} color={c} tex={tx} radius={0.02} />
-            <Kotak pos={[-12.85, y, -1.3]} size={[18.3, h, 2.6]} color={c} tex={tx} radius={0.02} />
-            <Kotak pos={[16.6, y, -1.3]} size={[10.8, h, 2.6]} color={c} tex={tx} radius={0.02} />
-          </React.Fragment>
-        );
-      })}
-      <Kotak pos={[0, -4.3, -4.6]} size={[44, 1.8, 9.2]} color="#7d4f2c" tex={B.tanah} radius={0.02} />
-      <Kotak pos={[0, -6.4, -4.6]} size={[44, 2.4, 9.2]} color="#6b4226" tex={B.tanah2} radius={0.02} />
-
-      {/* ---- rumput + pohon */}
-      {[-11.4, -9.8, -8.8, 3.1, 3.7, 8.2, 8.9, 11.4, 12.3, 5.2, 6.1, 13.2].map((x, i) => (
-        <Rumput key={"r" + i} x={x} z={-0.4 - 0.5 * random("gz" + i)} seed={"g" + i} />
-      ))}
-      <Pohon x={-10.6} z={-1.4} s={0.95} />
-      <Pohon x={-13.4} z={-0.8} s={0.75} />
-      {/* batu dan semak di sekitar halaman, supaya tanah tidak gundul */}
-      {Array.from({length: 9}).map((_, i) => (
+      <Rumah pos={[-6.4, G, -4.6]} lebar={7.2} dalam={4.4} tinggi={2.9} atap="#b9553b" dinding="#e9dfcb" />
+      <Rumah pos={[5.0, G, -7.4]} lebar={6.4} dalam={4.2} tinggi={2.8} atap="#a94a35" dinding="#e3d8c0" rot={0.06} />
+      <Rumah pos={[-15.0, G, -5.4]} lebar={6.0} dalam={4.0} tinggi={2.7} atap="#b9553b" dinding="#e0d6be" rot={0.18} skala={0.98} />
+      <Pagar pos={[-13.2, G, -1.5]} panjang={7.6} rot={0.02} />
+      <Sekuter pos={[-9.6, G, -0.7]} rot={1.25} />
+      <PohonRimbun pos={[-10.9, G, -2.6]} skala={1.25} />
+      <PohonRimbun pos={[11.4, G, -3.4]} skala={1.05} daun="#567f38" />
+      <Tanaman pos={[-3.1, G, -2.9]} skala={0.55} pot="#d98a5f" />
+      <Tanaman pos={[-9.6, G, -5.0]} skala={0.42} pot="#c07a54" />
+      {/* semak di tepi halaman, jauh dari jalur tokoh */}
+      {[0, 1, 2, 3, 4].map((i) => (
         <Bola
-          key={"bt" + i}
-          pos={[lerp(-9.5, 12.5, random("bxx" + i)), 0.3 + 0.1 * random("byy" + i), -0.2 - 1.6 * random("bzz" + i)]}
-          r={0.14 + 0.14 * random("brr" + i)}
-          scale={[1.3, 0.7, 1]}
-          color="#9c9689"
-          rough={0.9}
+          key={"sm" + i}
+          pos={[[-12.4, -11.0, 11.8, 12.9, 13.8][i], G + 0.3, -2.6 - 0.4 * random("sz" + i)]}
+          r={0.36 + 0.12 * random("sr" + i)}
+          scale={[1.2, 0.8, 1]}
+          color={i % 2 ? "#577f36" : "#65923f"}
+          rough={0.95}
         />
       ))}
-      {[-8.6, -7.5, 4.3, 9.4, 12.0].map((x, i) => (
-        <group key={"sm" + i} position={[x, 0.3, -1.9 - 0.9 * random("smz" + i)]}>
-          <Bola pos={[0, 0.34, 0]} r={0.42} scale={[1.15, 0.85, 1]} color="#5f8040" rough={0.9} />
-          <Bola pos={[0.36, 0.24, 0.1]} r={0.28} color="#547036" rough={0.9} />
-          <Bola pos={[-0.34, 0.22, -0.08]} r={0.26} color="#67894a" rough={0.9} />
-        </group>
-      ))}
+      {/* awan tinggi dan jauh */}
+      <Awan pos={[-16, 22, -46]} skala={1.4} n={4} />
+      <Awan pos={[6, 24, -52]} skala={1.7} n={5} />
+      <Awan pos={[24, 21, -40]} skala={1.1} n={4} />
+      {/* debu di cahaya pagi */}
+      <Debu n={18} luas={[16, 6, 8]} y={2.4} z={-1} warna="#fff8ea" />
+    </>
+  );
+};
 
-      {/* ---- rumah potongan: dinding belakang + samping, depan terbuka */}
-      <Kotak pos={[-4.8, 1.5, -2.9]} size={[6.6, 3.0, 0.28]} color="#efe2c4" radius={0.05} rough={0.85} />
-      {/* lantai rumah, supaya kloset berdiri di dalam ruangan (bukan di atas rumput) */}
-      <Kotak pos={[-4.8, 0.35, -0.9]} size={[6.6, 0.18, 4.2]} color="#e2d3b4" radius={0.04} rough={0.9} />
-      <Kotak pos={[-8.05, 1.5, -0.8]} size={[0.28, 3.0, 4.4]} color="#e9dbbd" radius={0.05} rough={0.85} />
-      <Kotak pos={[-1.55, 1.5, -0.8]} size={[0.28, 3.0, 4.4]} color="#e9dbbd" radius={0.05} rough={0.85} />
-      {/* atap pelana: dua bidang bertemu tepat di bubungan (x -4.8, y 4.42),
-          dipotong rata di bidang z = 0 seperti penampang rumah */}
-      <Kotak pos={[-6.42, 3.6, -1.7]} size={[3.49, 0.16, 3.4]} color="#c2543c" radius={0.05} rot={[0, 0, 0.353]} rough={0.7} />
-      <Kotak pos={[-3.18, 3.6, -1.7]} size={[3.49, 0.16, 3.4]} color="#b84a33" radius={0.05} rot={[0, 0, -0.353]} rough={0.7} />
-      <Kotak pos={[-4.8, 4.2, -1.7]} size={[0.34, 0.2, 3.4]} color="#a8412c" radius={0.06} rough={0.7} />
-      {/* pintu + jendela */}
-      <Kotak pos={[-6.35, 1.05, -2.74]} size={[1.05, 2.1, 0.1]} color="#8a5c34" tex={B.kayu} radius={0.05} rough={0.6} />
-      <Bola pos={[-5.98, 1.0, -2.66]} r={0.06} color={PAL.sun} rough={0.25} metal={0.6} />
-      <Kotak pos={[-3.1, 1.9, -2.74]} size={[1.7, 1.1, 0.1]} color={PAL.sun} radius={0.04} rough={0.2} />
-      <Kotak pos={[-3.1, 1.9, -2.7]} size={[0.07, 1.1, 0.06]} color="#efe2c4" radius={0.02} />
-      <Kotak pos={[-3.1, 1.9, -2.7]} size={[1.7, 0.07, 0.06]} color="#efe2c4" radius={0.02} />
-      {/* lampu di teras */}
-      <Bola pos={[-2.1, 2.5, 0.4]} r={0.13} color="#fff2c8" rough={0.2} />
-
-      <Kloset3 />
-      <RuangKloset />
-
-      {/* ---- pipa dari kloset ke tangki: turun di dalam rumah, lalu masuk ke parit */}
-      <Pipa a={[-4.6, 0.84, 0.2]} b={[-4.6, -0.45, 0.2]} r={0.14} color="#e8e6de" rough={0.35} />
-      <Pipa a={[-4.6, -0.45, 0.2]} b={[-3.5, -0.45, 0.2]} r={0.14} color="#e8e6de" rough={0.35} />
-      <Pipa a={[-3.5, -0.45, 0.2]} b={[-3.5, -0.45, ZP]} r={0.14} color="#e8e6de" rough={0.35} />
-      <Pipa a={[-3.5, -0.45, ZP]} b={[-3.15, -0.45, ZP]} r={0.14} color="#e8e6de" rough={0.35} />
-
-      {/* ---- tangki septik dua ruang, dibelah (dinding depan dibuang) */}
-      <Kotak pos={[-0.5, TANK.bot + 0.15, TANK.z]} size={[5.6, 0.3, TANK.d]} color="#cfccc5" tex={B.beton} radius={0.04} />
-      <Kotak pos={[TANK.l + 0.15, -1.52, TANK.z]} size={[WALL, 2.4, TANK.d]} color="#d6d3cc" tex={B.beton} radius={0.03} />
-      <Kotak pos={[TANK.r - 0.15, -1.52, TANK.z]} size={[WALL, 2.4, TANK.d]} color="#d6d3cc" tex={B.beton} radius={0.03} />
-      <Kotak pos={[-0.5, -1.52, TANK.z - TANK.d / 2 + 0.15]} size={[5.6, 2.4, WALL]} color="#c6c3bc" tex={B.beton} radius={0.03} />
-      <Kotak pos={[DIV, -1.52, TANK.z]} size={[WALL, 2.4, TANK.d]} color="#d6d3cc" tex={B.beton} radius={0.03} />
-      {/* pelat atas dengan lubang masuk dan lubang periksa */}
-      <Kotak pos={[-2.5, -0.4, TANK.z]} size={[1.6, 0.3, TANK.d]} color="#dcd9d2" tex={B.beton} radius={0.03} />
-      <Kotak pos={[-0.3, -0.4, TANK.z]} size={[1.5, 0.3, TANK.d]} color="#dcd9d2" tex={B.beton} radius={0.03} />
-      <Kotak pos={[1.8, -0.4, TANK.z]} size={[1.0, 0.3, TANK.d]} color="#dcd9d2" tex={B.beton} radius={0.03} />
-      {/* lubang periksa: tutup beton di permukaan rumput, tempat selang sedot masuk */}
-      <Kotak pos={[0.9, 0.28, TANK.z]} size={[1.0, 0.16, 1.0]} color="#e8e6de" tex={B.beton} radius={0.07} />
-
-      {/* isi tangki: air, lumpur, kerak */}
+/* ---------------------------------------------------------------- isi tangki */
+const Tangki: React.FC<{sDasar: number; sBak: number; sKerak: number; sPenuh: number; sKedap: number}> = ({
+  sDasar,
+  sBak,
+  sKerak,
+  sPenuh,
+  sKedap,
+}) => {
+  const t = useSec();
+  const beton = usePlester("#d3d0c8", "#bfbcb4", 3, 41);
+  const settle = useTween(sDasar, 1.2, ease.inOut);
+  const up = useTween(sKerak, 1.2, ease.out);
+  const full = useTween(sPenuh, 1.5, ease.inOut);
+  const yKerak = lerp(LUMPUR + 0.45 - 0.9 * up, -1.1, full);
+  const hKerak = 0.16 + 0.46 * full;
+  const kedap = clamp((t - sKedap) / 0.4) * clamp((sPenuh + 0.7 - t) / 0.4);
+  return (
+    <group>
+      {/* dinding tangki dua ruang (muka depan dibuang supaya isi terlihat) */}
+      <Kotak pos={[0.2, TANK.bot + 0.15, ZF]} size={[TANK.r - TANK.l, 0.3, TANK.d]} color="#cfccc5" tex={beton} radius={0.03} />
+      <Kotak pos={[TANK.l + 0.14, -1.55, ZF]} size={[WALL, 2.7, TANK.d]} color="#d9d6cf" tex={beton} radius={0.02} />
+      <Kotak pos={[TANK.r - 0.14, -1.55, ZF]} size={[WALL, 2.7, TANK.d]} color="#d9d6cf" tex={beton} radius={0.02} />
+      <Kotak pos={[0.2, -1.55, ZF - TANK.d / 2 + 0.14]} size={[TANK.r - TANK.l, 2.7, WALL]} color="#c6c3bc" tex={beton} radius={0.02} />
+      <Kotak pos={[DIV, -1.55, ZF]} size={[WALL, 2.7, TANK.d]} color="#d9d6cf" tex={beton} radius={0.02} />
+      {/* pelat atas + lubang periksa di rumput */}
+      <Kotak pos={[-0.9, -0.15, ZF]} size={[1.9, 0.26, TANK.d + 0.1]} color="#dedbd4" tex={beton} radius={0.02} />
+      <Kotak pos={[1.45, -0.15, ZF]} size={[1.6, 0.26, TANK.d + 0.1]} color="#dedbd4" tex={beton} radius={0.02} />
+      <Kotak pos={[UbinTutup.x, G + 0.06, ZF]} size={[1.0, 0.14, 1.0]} color="#e8e6de" tex={beton} radius={0.06} />
+      {/* isi: air, lumpur, permukaan */}
       {[
         [TANK.l + WALL, DIV - WALL / 2],
         [DIV + WALL / 2, TANK.r - WALL],
@@ -341,162 +241,160 @@ const Dunia: React.FC<{
         const w = x1 - x0;
         return (
           <group key={"c" + ci}>
-            <Air pos={[cx, (AIR + LUMPUR) / 2, TANK.z + 0.1]} size={[w, AIR - LUMPUR, TANK.d - 0.5]} color="#b08a4e" opacity={0.55} />
-            <Kotak pos={[cx, LUMPUR + 0.18, TANK.z + 0.1]} size={[w, 0.36, TANK.d - 0.5]} color="#8a4a34" radius={0.06} rough={0.9} />
-            <mesh position={[cx, AIR, TANK.z + 0.1]} rotation={[-Math.PI / 2, 0, 0]}>
-              <planeGeometry args={[w, TANK.d - 0.5]} />
-              <meshStandardMaterial color="#f0cf86" roughness={0.1} metalness={0.2} transparent opacity={0.75} />
+            {/* dinding dalam tangki digelapkan supaya isinya kontras */}
+            <Kotak pos={[cx, (AIR + LUMPUR) / 2, ZF + TANK.d / 2 - 0.36]} size={[w, AIR - LUMPUR, 0.08]} color="#6f7276" radius={0.02} rough={1} shadow={false} />
+            <Air pos={[cx, (AIR + LUMPUR) / 2, ZF + 0.08]} size={[w, AIR - LUMPUR, TANK.d - 0.55]} color="#8f6a32" opacity={0.62} />
+            <Kotak pos={[cx, LUMPUR + 0.16, ZF + 0.08]} size={[w, 0.32, TANK.d - 0.55]} color="#6a3524" radius={0.05} rough={0.95} />
+            <mesh position={[cx, AIR, ZF + 0.08]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[w, TANK.d - 0.55]} />
+              <meshStandardMaterial color="#c79a4d" roughness={0.12} metalness={0.15} transparent opacity={0.8} />
             </mesh>
           </group>
         );
       })}
-      {/* kerak terapung: naik ke permukaan lalu menebal kalau tangki penuh */}
+      {/* kerak yang naik ke permukaan */}
       {t >= sKerak - 0.05 ? (
-        <Kotak pos={[-0.5, yKerak, TANK.z + 0.1]} size={[4.9, hKerak, TANK.d - 0.5]} color="#D98C7C" radius={0.12} rough={0.75} />
+        <Kotak pos={[0.2, yKerak, ZF + 0.08]} size={[4.0, hKerak, TANK.d - 0.55]} color="#CE8676" radius={0.12} rough={0.8} />
       ) : null}
-      {/* partikel lumpur yang mengendap */}
-      {[0, 1, 2, 3, 4].map((i) => {
-        const p = useSpringAt(sDasar + 0.08 * i);
-        const x = lerp(-2.2, 1.4, random("ex" + i));
-        const y = lerp(-0.6, LUMPUR + 0.4, settle) + 0.05 * Math.sin(t * 3 + i);
-        return <Bola key={"e" + i} pos={[x, y, TANK.z + 0.4]} r={Math.max(p * (0.1 + 0.05 * random("es" + i)), 0.0001)} color="#c46a4e" rough={0.6} />;
+      {/* butiran lumpur mengendap */}
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const p = useSpringAt(sDasar + 0.06 * i);
+        const x = lerp(-1.9, 2.2, random("ex" + i));
+        const y = lerp(-0.75, LUMPUR + 0.35, settle) + 0.04 * Math.sin(t * 3 + i);
+        return <Bola key={"e" + i} pos={[x, y, ZF + 0.5]} r={Math.max(p * (0.08 + 0.05 * random("es" + i)), 0.0001)} color="#b9634a" rough={0.6} shadow={false} />;
       })}
-      {/* bakteri di dalam air */}
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <Bakteri3
+      {/* bakteri tanpa oksigen */}
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <Bakteri
           key={"bk" + i}
-          start={sBak + 0.09 * i}
-          x={lerp(-2.4, 1.7, random("bx" + i))}
-          y0={LUMPUR + 0.15}
+          start={sBak + 0.08 * i}
+          x={lerp(-1.9, 2.2, random("bx" + i))}
+          y0={LUMPUR + 0.2}
           y1={AIR - 0.15}
           seed={"tk" + i}
           color={i % 2 ? PAL.koral : PAL.pink}
         />
       ))}
-      {/* penanda "wajib kedap": bingkai kuning yang mengelilingi tangki */}
+      {/* bingkai kuning "wajib kedap" */}
       {kedap > 0.01 ? (
         <group>
-          <Kotak pos={[-0.5, TANK.bot - 0.06, TANK.z]} size={[5.9, 0.12, TANK.d + 0.2]} color={PAL.sun} radius={0.06} rough={0.3} opacity={kedap} />
-          <Kotak pos={[-0.5, 0.05, TANK.z]} size={[5.9, 0.12, TANK.d + 0.2]} color={PAL.sun} radius={0.06} rough={0.3} opacity={kedap} />
-          <Kotak pos={[TANK.l - 0.24, -1.38, TANK.z]} size={[0.12, 3.0, TANK.d + 0.2]} color={PAL.sun} radius={0.06} rough={0.3} opacity={kedap} />
-          <Kotak pos={[TANK.r + 0.24, -1.38, TANK.z]} size={[0.12, 3.0, TANK.d + 0.2]} color={PAL.sun} radius={0.06} rough={0.3} opacity={kedap} />
+          <Kotak pos={[0.2, TANK.bot - 0.02, ZF]} size={[5.1, 0.12, TANK.d + 0.2]} color={PAL.sun} radius={0.06} rough={0.3} opacity={kedap} shadow={false} />
+          <Kotak pos={[0.2, 0.08, ZF]} size={[5.1, 0.12, TANK.d + 0.2]} color={PAL.sun} radius={0.06} rough={0.3} opacity={kedap} shadow={false} />
+          <Kotak pos={[TANK.l - 0.2, -1.42, ZF]} size={[0.12, 3.05, TANK.d + 0.2]} color={PAL.sun} radius={0.06} rough={0.3} opacity={kedap} shadow={false} />
+          <Kotak pos={[TANK.r + 0.2, -1.42, ZF]} size={[0.12, 3.05, TANK.d + 0.2]} color={PAL.sun} radius={0.06} rough={0.3} opacity={kedap} shadow={false} />
         </group>
       ) : null}
+    </group>
+  );
+};
 
-      {/* ---- pipa keluar + bidang resapan */}
-      <Pipa a={[TANK.r, -1.2, ZF]} b={[3.45, -1.2, ZF]} r={0.16} color="#e8e6de" rough={0.35} />
-      <Bola pos={[3.45, -1.2, ZF]} r={0.17} color="#e8e6de" rough={0.35} />
-      <Pipa a={[3.45, -1.2, ZF]} b={[3.45, RESAP.top - 0.3, ZF]} r={0.16} color="#e8e6de" rough={0.35} />
-      <Pipa a={[3.45, RESAP.top - 0.3, ZF]} b={[4.1, RESAP.top - 0.3, ZF]} r={0.16} color="#e8e6de" rough={0.35} />
-      {/* bak resapan dibuka depan: dinding + dasar saja, kerikil di dalamnya terlihat */}
-      <Kotak pos={[5.6, RESAP.bot + 0.06, ZF]} size={[3.2, 0.12, 1.9]} color="#d8d2c3" tex={B.beton} radius={0.03} />
-      <Kotak pos={[5.6, (RESAP.top + RESAP.bot) / 2, ZF - 0.87]} size={[3.2, 0.6, 0.16]} color="#d8d2c3" tex={B.beton} radius={0.03} />
-      <Kotak pos={[RESAP.l + 0.08, (RESAP.top + RESAP.bot) / 2, ZF]} size={[0.16, 0.6, 1.9]} color="#d8d2c3" tex={B.beton} radius={0.03} />
-      <Kotak pos={[RESAP.r - 0.08, (RESAP.top + RESAP.bot) / 2, ZF]} size={[0.16, 0.6, 1.9]} color="#d8d2c3" tex={B.beton} radius={0.03} />
-      {Array.from({length: 26}).map((_, i) => (
+const UbinTutup = {x: 0.65};
+
+/* ---------------------------------------------------------------- pipa, resapan, sumur */
+const Resapan: React.FC<{sResap: number; masuk: number}> = ({sResap, masuk}) => {
+  const t = useSec();
+  const beton = usePlester("#d3d0c8", "#bfbcb4", 3, 41);
+  return (
+    <group>
+      {/* pipa keluar tangki -> resapan */}
+      <Pipa a={[TANK.r, -1.15, ZF]} b={[3.1, -1.15, ZF]} r={0.15} color="#e8e6de" rough={0.3} />
+      <Bola pos={[3.1, -1.15, ZF]} r={0.17} color="#e8e6de" rough={0.3} />
+      <Pipa a={[3.1, -1.15, ZF]} b={[3.1, RESAP.top - 0.25, ZF]} r={0.15} color="#e8e6de" rough={0.3} />
+      <Pipa a={[3.1, RESAP.top - 0.25, ZF]} b={[3.7, RESAP.top - 0.25, ZF]} r={0.15} color="#e8e6de" rough={0.3} />
+      {/* bak resapan berkerikil */}
+      <Kotak pos={[4.8, RESAP.bot + 0.06, ZF]} size={[2.9, 0.12, 1.85]} color="#d8d2c3" tex={beton} radius={0.02} />
+      <Kotak pos={[4.8, (RESAP.top + RESAP.bot) / 2, ZF - 0.85]} size={[2.9, 0.56, 0.15]} color="#d8d2c3" tex={beton} radius={0.02} />
+      <Kotak pos={[RESAP.l + 0.07, (RESAP.top + RESAP.bot) / 2, ZF]} size={[0.15, 0.56, 1.85]} color="#d8d2c3" tex={beton} radius={0.02} />
+      <Kotak pos={[RESAP.r - 0.07, (RESAP.top + RESAP.bot) / 2, ZF]} size={[0.15, 0.56, 1.85]} color="#d8d2c3" tex={beton} radius={0.02} />
+      {Array.from({length: 30}).map((_, i) => (
         <Bola
           key={"gr" + i}
-          pos={[lerp(RESAP.l + 0.2, RESAP.r - 0.2, random("gpx" + i)), lerp(RESAP.top - 0.08, RESAP.bot + 0.08, random("gpy" + i)), ZF + (random("gpz" + i) - 0.5) * 1.4]}
-          r={0.09}
-          color="#9fb0a6"
+          pos={[
+            lerp(RESAP.l + 0.18, RESAP.r - 0.18, random("gpx" + i)),
+            lerp(RESAP.top - 0.08, RESAP.bot + 0.08, random("gpy" + i)),
+            ZF + (random("gpz" + i) - 0.5) * 1.4,
+          ]}
+          r={0.085}
+          color="#a3b0a4"
           rough={0.8}
+          shadow={false}
         />
       ))}
-      <Pipa a={[RESAP.l + 0.15, RESAP.top - 0.3, ZF]} b={[RESAP.r - 0.15, RESAP.top - 0.3, ZF]} r={0.1} color="#cfc6ae" rough={0.5} />
-      {/* tetesan merembes */}
+      <Pipa a={[RESAP.l + 0.12, RESAP.top - 0.24, ZF]} b={[RESAP.r - 0.12, RESAP.top - 0.24, ZF]} r={0.09} color="#cfc6ae" rough={0.5} />
+      {/* tetesan merembes ke tanah */}
       {t >= sResap
-        ? [0, 1, 2].map((i) => {
-            const u = ((t - sResap) * 0.5 + i * 0.33) % 1;
-            return <Bola key={"dr" + i} pos={[4.7 + i * 0.8, RESAP.bot - 0.05 - 0.3 * u, ZF]} r={0.09} color="#7fc9dc" rough={0.2} />;
+        ? [0, 1, 2, 3].map((i) => {
+            const u = ((t - sResap) * 0.55 + i * 0.25) % 1;
+            return <Bola key={"dr" + i} pos={[3.9 + i * 0.7, RESAP.bot - 0.05 - 0.35 * u, ZF]} r={0.085} color="#7fc9dc" rough={0.2} shadow={false} />;
           })
         : null}
+      {/* benda padat ikut keluar saat tangki penuh */}
+      {masuk > 0.01
+        ? [0, 1, 2].map((i) => {
+            const u = clamp(masuk * 1.4 - i * 0.25);
+            return <Bola key={"sp" + i} pos={[lerp(2.9, 4.7, u), lerp(-1.25, RESAP.top - 0.3, u), ZF]} r={0.13 * masuk} color="#7d422e" rough={0.9} shadow={false} />;
+          })
+        : null}
+    </group>
+  );
+};
 
-      {/* ---- sumur air */}
-      <Kotak pos={[SUMUR.l + 0.12, (SUMUR.top + SUMUR.bot) / 2, ZF]} size={[0.24, SUMUR.top - SUMUR.bot, 1.9]} color="#d6d3cc" tex={B.beton} radius={0.04} />
-      <Kotak pos={[SUMUR.r - 0.12, (SUMUR.top + SUMUR.bot) / 2, ZF]} size={[0.24, SUMUR.top - SUMUR.bot, 1.9]} color="#d6d3cc" tex={B.beton} radius={0.04} />
-      <Kotak pos={[9.9, (SUMUR.top + SUMUR.bot) / 2, ZF - 0.85]} size={[1.2, SUMUR.top - SUMUR.bot, 0.24]} color="#c6c3bc" tex={B.beton} radius={0.04} />
-      <Kotak pos={[9.9, SUMUR.bot + 0.1, ZF]} size={[1.2, 0.24, 1.9]} color="#c6c3bc" tex={B.beton} radius={0.04} />
-      <Air pos={[9.9, (AIRSUMUR + SUMUR.bot) / 2, ZF]} size={[0.72, AIRSUMUR - SUMUR.bot - 0.1, 1.6]} color="#7fc9dc" opacity={0.66} />
-      {murky > 0.01 ? <Air pos={[9.9, (AIRSUMUR + SUMUR.bot) / 2, ZF]} size={[0.72, AIRSUMUR - SUMUR.bot - 0.1, 1.6]} color={PAL.koral} opacity={0.45 * murky} /> : null}
-      <Kotak pos={[9.9, 0.34, ZF]} size={[1.9, 0.3, 2.3]} color="#e8e6de" tex={B.beton} radius={0.08} />
-      {/* tali + ember */}
-      {(() => {
-        const by = -0.45 + 0.05 * Math.sin(t * 1.6);
-        return (
-          <group>
-            <Pipa a={[9.9, 0.55, ZF]} b={[9.9, by + 0.1, ZF]} r={0.025} color="#6a6152" rough={0.8} seg={8} />
-            <Tabung pos={[9.9, by, ZF]} r0={0.22} r1={0.24} h={0.34} color="#c9b48c" tex={B.kayu} seg={20} />
-          </group>
-        );
-      })()}
+const Sumur: React.FC<{murky: number; sBakteri: number}> = ({murky, sBakteri}) => {
+  const t = useSec();
+  const beton = usePlester("#d3d0c8", "#bfbcb4", 3, 41);
+  const kayu = useGaris("#b07d4d", ["#9b6b3e", "#c08f5c", "#8a5c34"], 70, 2, 9);
+  const by = -0.55 + 0.05 * Math.sin(t * 1.6);
+  return (
+    <group>
+      <Kotak pos={[SUMUR.l + 0.11, (SUMUR.top + SUMUR.bot) / 2, ZF]} size={[0.22, SUMUR.top - SUMUR.bot, 1.85]} color="#d6d3cc" tex={beton} radius={0.03} />
+      <Kotak pos={[SUMUR.r - 0.11, (SUMUR.top + SUMUR.bot) / 2, ZF]} size={[0.22, SUMUR.top - SUMUR.bot, 1.85]} color="#d6d3cc" tex={beton} radius={0.03} />
+      <Kotak pos={[8.6, (SUMUR.top + SUMUR.bot) / 2, ZF - 0.82]} size={[1.2, SUMUR.top - SUMUR.bot, 0.22]} color="#c6c3bc" tex={beton} radius={0.03} />
+      <Kotak pos={[8.6, SUMUR.bot + 0.08, ZF]} size={[1.2, 0.2, 1.85]} color="#c6c3bc" tex={beton} radius={0.03} />
+      <Air pos={[8.6, (AIRSUMUR + SUMUR.bot) / 2, ZF]} size={[0.7, AIRSUMUR - SUMUR.bot - 0.1, 1.55]} color="#7fc9dc" opacity={0.62} />
+      {murky > 0.01 ? <Air pos={[8.6, (AIRSUMUR + SUMUR.bot) / 2, ZF]} size={[0.7, AIRSUMUR - SUMUR.bot - 0.1, 1.55]} color={PAL.koral} opacity={0.45 * murky} /> : null}
+      <Kotak pos={[8.6, G + 0.04, ZF]} size={[1.9, 0.24, 2.3]} color="#e8e6de" tex={beton} radius={0.07} />
+      <Pipa a={[8.6, G + 0.3, ZF]} b={[8.6, by + 0.12, ZF]} r={0.025} color="#6a6152" rough={0.8} seg={8} />
+      <Tabung pos={[8.6, by, ZF]} r0={0.21} r1={0.23} h={0.32} color="#c9b48c" tex={kayu} seg={20} />
       {[0, 1, 2, 3, 4, 5].map((i) => (
-        <Bakteri3
+        <Bakteri
           key={"wb" + i}
-          start={sBakteri + 0.12 * i}
-          x={9.9 + (random("wx" + i) - 0.5) * 0.5}
+          start={sBakteri + 0.1 * i}
+          x={8.6 + (random("wx" + i) - 0.5) * 0.5}
           y0={SUMUR.bot + 0.3}
           y1={AIRSUMUR - 0.1}
           seed={"wl" + i}
           color={PAL.koral}
-          size={0.12}
+          size={0.11}
         />
       ))}
-
-      {/* ---- selang penyedot masuk lewat lubang periksa */}
-      <Sedot sSedot={sSedot} lumpur={LUMPUR} />
-
-      {/* ---- garis ukur sepuluh meter */}
-      {clamp((t - sJarak) / 0.35) * clamp((sTahun + 0.4 - t) / 0.4) > 0.01 ? (
-        <group position={[0, 0, ZF + 0.9]} scale={clamp((t - sJarak) / 0.35) * clamp((sTahun + 0.4 - t) / 0.4)}>
-          <Kotak pos={[7.75, 0.95, 0]} size={[3.4, 0.12, 0.12]} color={PAL.ink} radius={0.05} />
-          <Kotak pos={[6.2, 0.7, 0]} size={[0.12, 0.5, 0.12]} color={PAL.ink} radius={0.04} />
-          <Kotak pos={[9.3, 0.7, 0]} size={[0.12, 0.5, 0.12]} color={PAL.ink} radius={0.04} />
-          <Tabung pos={[6.55, 0.95, 0]} r0={0.17} r1={0.0} h={0.4} rot={[0, 0, Math.PI / 2]} color={PAL.ink} seg={14} />
-          <Tabung pos={[8.95, 0.95, 0]} r0={0.17} r1={0.0} h={0.4} rot={[0, 0, -Math.PI / 2]} color={PAL.ink} seg={14} />
-        </group>
-      ) : null}
-
-      {/* ---- tangki penuh: benda padat ikut keluar ke bidang resapan */}
-      {masuk > 0.01
-        ? [0, 1, 2].map((i) => (
-            <Bola
-              key={"sp" + i}
-              pos={[lerp(2.6, 5.0, clamp(masuk * 1.4 - i * 0.25)), lerp(-1.3, RESAP.top - 0.35, clamp(masuk * 1.4 - i * 0.25)), ZF]}
-              r={0.14 * masuk}
-              color="#8a4a34"
-              rough={0.85}
-            />
-          ))
-        : null}
-    </>
+    </group>
   );
 };
 
-const Sedot: React.FC<{sSedot: number; lumpur: number}> = ({sSedot, lumpur}) => {
+const Sedot: React.FC<{sSedot: number}> = ({sSedot}) => {
   const t = useSec();
-  const down = useTween(sSedot - 0.35, 0.9, ease.out);
-  const pop = useSpringAt(sSedot - 0.3);
+  const down = useTween(sSedot - 0.3, 0.9, ease.out);
+  const pop = useSpringAt(sSedot - 0.25);
   if (down <= 0.001) return null;
-  const x = 0.9;
-  const yTop = 2.6;
-  const yHead = lerp(0.3, lumpur + 0.25, down);
+  const x = 0.65;
+  const yHead = lerp(G + 0.05, LUMPUR + 0.3, down);
   return (
     <group>
-      <Pipa a={[x, yTop, ZF]} b={[x, yHead, ZF]} r={0.16} color="#3b4a58" rough={0.45} />
-      <Tabung pos={[x, yHead, ZF]} r0={0.4} r1={0.22} h={0.34} color="#28313c" rough={0.4} seg={20} />
-      <Kotak pos={[x, 2.75, ZF]} size={[1.7, 0.55, 0.7]} color="#9aa6ae" radius={0.1} rough={0.35} metal={0.3} />
-      <Pipa a={[x, 2.5, ZF]} b={[x, 2.05, ZF]} r={0.2} color="#3b4a58" rough={0.45} />
-      {/* isi tangki tersedot naik */}
+      <Pipa a={[x, 2.9, ZF]} b={[x, yHead, ZF]} r={0.15} color="#3b4a58" rough={0.45} />
+      <Tabung pos={[x, yHead, ZF]} r0={0.38} r1={0.2} h={0.32} color="#28313c" rough={0.4} seg={20} />
+      <Kotak pos={[x, 3.0, ZF]} size={[1.6, 0.5, 0.66]} color="#9aa6ae" radius={0.1} rough={0.35} metal={0.3} />
+      <Pipa a={[x, 2.75, ZF]} b={[x, 2.4, ZF]} r={0.19} color="#3b4a58" rough={0.45} />
       {[0, 1, 2, 3].map((i) => {
         const u = (t * 0.8 + i * 0.25) % 1;
         return (
           <Bola
             key={"sd" + i}
-            pos={[x, lerp(yHead + 0.1, yTop + 0.2, u), ZF + 0.02]}
-            r={0.09}
+            pos={[x, lerp(yHead + 0.1, 2.2, u), ZF + 0.02]}
+            r={0.085}
             color={PAL.pink}
             rough={0.4}
             opacity={clamp(pop * 2)}
+            shadow={false}
           />
         );
       })}
@@ -515,7 +413,7 @@ const StickerInner: React.FC<{from: number; top: number; text: string; bg: strin
           color: PAL.ink,
           fontFamily: FONT,
           fontWeight: 800,
-          fontSize: fit(text, 76, 800),
+          fontSize: fit(text, 70, 820),
           padding: "10px 40px",
           borderRadius: 999,
           whiteSpace: "nowrap",
@@ -530,27 +428,9 @@ const StickerInner: React.FC<{from: number; top: number; text: string; bg: strin
 };
 
 const Sticker: React.FC<{from: number; to: number; top: number; text: string; bg: string}> = ({from, to, top, text, bg}) => (
-  <Show from={from} to={to} fade={0.1}>
+  <Show from={from} to={to} fade={0.12}>
     <StickerInner from={from} top={top} text={text} bg={bg} />
   </Show>
-);
-
-const Sumber: React.FC = () => (
-  <div style={{position: "absolute", top: 1300, left: 0, width: W, display: "flex", justifyContent: "center"}}>
-    <div
-      style={{
-        fontFamily: FONT,
-        fontSize: 32,
-        fontWeight: 700,
-        color: PAL.ink,
-        background: "rgba(247,241,226,0.88)",
-        padding: "6px 20px",
-        borderRadius: 999,
-      }}
-    >
-      Sumber angka: SNI 2398:2017
-    </div>
-  </div>
 );
 
 /* ---------------------------------------------------------------- video utama */
@@ -576,110 +456,118 @@ const Video: React.FC = () => {
   const sBakteri = at("kemasukan bakteri");
 
   const keys: K[] = [
-    {t: 0, p: [-3.7, 2.9, 12.6], l: [-4.6, 1.75, 0]},
-    {t: sHook + 0.2, p: [-3.6, 2.95, 12.2], l: [-4.6, 1.7, 0]},
-    {t: sNih - 0.5, p: [-3.0, 3.1, 11.2], l: [-4.4, 1.5, 0]},
-    {t: sNih, p: [0.2, 5.4, 19.5], l: [0.2, -1.0, -1.2]},
-    // dekat ke tokoh yang menunjuk tangki (bukan lagi wide shot)
-    {t: sTank + 0.3, p: [4.2, 1.9, 7.0], l: [1.5, 0.8, -0.4]},
-    {t: sDasar + 0.4, p: [-2.6, 0.9, 7.6], l: [-2.0, -1.8, -1.0]},
-    {t: sBak + 0.4, p: [-2.4, 1.0, 7.4], l: [-2.0, -1.8, -1.0]},
-    {t: sKerak + 0.4, p: [0.2, 3.4, 14.6], l: [0.0, -1.4, -1.0]},
-    {t: sCair + 0.1, p: [0.2, 3.2, 14.0], l: [0.0, -1.4, -1.0]},
-    {t: sResap - 0.35, p: [4.0, 2.2, 11.8], l: [4.4, -2.5, -1.0]},
-    {t: sBidang + 0.3, p: [4.2, 2.1, 11.2], l: [4.6, -2.5, -1.0]},
-    {t: sSyarat + 0.1, p: [3.0, 3.6, 17.0], l: [2.4, -1.0, -1.0]},
-    {t: sKedap + 0.4, p: [-0.4, 3.6, 15.6], l: [-0.4, -1.2, -1.0]},
-    {t: sJarak - 0.25, p: [7.6, 4.8, 18.0], l: [7.6, 0.0, -1.0]},
-    {t: sJarak + 1.4, p: [7.6, 4.8, 18.0], l: [7.6, 0.0, -1.0]},
-    {t: sTahun - 0.3, p: [-0.5, 3.5, 14.8], l: [-0.4, -1.2, -1.0]},
-    {t: sSedot + 0.3, p: [-0.2, 3.5, 14.2], l: [-0.3, -1.2, -1.0]},
-    {t: sKalau - 0.15, p: [-0.4, 3.5, 14.8], l: [-0.4, -1.2, -1.0]},
-    {t: sPenuh + 0.5, p: [-0.3, 3.1, 13.6], l: [-0.3, -1.3, -1.0]},
-    {t: sBakteri - 0.3, p: [9.9, 2.6, 9.6], l: [9.9, -1.2, -1.0]},
-    {t: sBakteri + 1.4, p: [9.9, 2.8, 10.2], l: [9.9, -1.3, -1.0]},
+    {t: 0, p: [5.2, 2.9, 8.6], l: [0.6, 1.0, -3.6]},
+    {t: sHook + 0.4, p: [5.0, 2.9, 8.2], l: [0.5, 1.0, -3.6]},
+    {t: sNih - 0.55, p: [1.2, 4.6, 14.6], l: [-2.0, 1.0, -3.0]},
+    {t: sNih + 0.9, p: [3.0, 7.4, 18.4], l: [1.0, -0.9, -2.2]},
+    // dekat ke tokoh yang menunjuk tangki
+    {t: sTank - 0.2, p: [4.3, 2.0, 1.9], l: [1.1, 0.9, -3.0]},
+    {t: sTank + 1.6, p: [4.0, 1.9, 2.6], l: [1.0, 0.85, -3.0]},
+    {t: sDasar + 0.2, p: [0.4, 1.1, 7.4], l: [0.3, -1.9, -0.8]},
+    {t: sBak + 0.4, p: [1.1, 1.2, 7.3], l: [0.7, -1.8, -0.8]},
+    {t: sKerak + 0.4, p: [1.4, 3.7, 13.4], l: [0.8, -1.3, -0.8]},
+    {t: sCair + 0.1, p: [2.0, 3.4, 12.6], l: [1.0, -1.2, -0.8]},
+    {t: sResap - 0.3, p: [5.8, 1.7, 7.4], l: [4.9, -2.4, -0.8]},
+    {t: sBidang + 0.5, p: [5.6, 1.6, 6.9], l: [4.9, -2.4, -0.8]},
+    {t: sSyarat + 0.1, p: [3.4, 4.0, 15.2], l: [3.0, -1.1, -0.8]},
+    {t: sKedap + 0.4, p: [0.5, 3.6, 12.6], l: [0.4, -1.2, -0.8]},
+    {t: sJarak - 0.2, p: [7.2, 3.1, 10.6], l: [5.4, -0.3, -1.2]},
+    {t: sJarak + 1.5, p: [7.4, 3.2, 11.2], l: [5.6, -0.4, -1.2]},
+    {t: sTahun - 0.3, p: [1.2, 3.4, 12.0], l: [0.8, -1.2, -0.8]},
+    {t: sSedot + 0.3, p: [1.0, 3.0, 10.6], l: [0.8, -1.3, -0.6]},
+    {t: sKalau - 0.15, p: [2.2, 3.5, 13.2], l: [1.0, -1.2, -0.8]},
+    {t: sPenuh + 0.5, p: [1.3, 2.7, 10.2], l: [1.0, -1.4, -0.7]},
+    {t: sBakteri - 0.35, p: [11.4, 3.0, 7.4], l: [8.2, -0.6, -1.2]},
+    {t: sBakteri + 1.5, p: [11.6, 3.1, 8.0], l: [8.2, -0.8, -1.2]},
   ];
 
-  // Tokoh channel: berjalan masuk dari kanan, lalu menunjuk tangki dan papan ukur.
-  const langkahMasuk = clamp((t - (sNih - 0.2)) / 1.15);
-  const xTokoh = lerp(4.3, 1.8, ease.out(langkahMasuk));
-  const zTokoh = lerp(-1.3, -0.25, ease.out(langkahMasuk));
-  const langkahTokoh = t > sNih - 0.2 && t < sNih + 1.15 ? 1 : 0;
-  const tunjukTangki = clamp((t - sTank - 0.15) / 0.4) * clamp((sCair + 0.6 - t) / 0.4);
-  const tunjukPapan = clamp((t - sJarak - 0.2) / 0.4) * clamp((sTahun - 0.1 - t) / 0.4);
-  const tunjukTokoh = Math.max(tunjukTangki, tunjukPapan, 0);
+  // Tokoh: jalan masuk dari kanan saat kamera melebar, lalu berdiri di depan rumah tetangga.
+  const masuk = ease.out(clamp((t - (sNih + 0.1)) / 1.3));
+  const jalanUkur = ease.out(clamp((t - (sKedap + 0.2)) / 2.4));
+  const xTokoh = lerp(lerp(2.4, 0.9, masuk), 6.7, jalanUkur);
+  const zTokoh = lerp(lerp(-3.6, -3.4, masuk), -3.0, jalanUkur);
+  const langkah = (t > sNih + 0.1 && t < sNih + 1.4) || (t > sKedap + 0.2 && t < sKedap + 2.6) ? 1 : 0;
+  const tunjukTank = clamp((t - sTank - 0.1) / 0.35) * clamp((sKedap + 0.1 - t) / 0.35);
+  const tunjukUkur = clamp((t - sJarak - 0.15) / 0.35);
+  const tunjukSumur = 0;
+  const tunjuk = Math.max(tunjukTank, tunjukUkur, tunjukSumur, 0);
 
-  const sh = useShake(sTank, 0.45, 0.4);
-  const sh2 = useShake(sBakteri, 0.5, 0.3);
+  const sh = useShake(sTank, 0.4, 0.35);
+  const sh2 = useShake(sBakteri, 0.45, 0.3);
   const c = camAt(t, keys);
-  const cam: V3 = [c.p[0] + 0.5 * (sh[0] + sh2[0]) + 0.06 * Math.sin(t * 0.6), c.p[1] + 0.4 * (sh[1] + sh2[1]), c.p[2] + 0.5 * sh[2]];
+  const cam: V3 = [
+    c.p[0] + 0.45 * (sh[0] + sh2[0]) + 0.05 * Math.sin(t * 0.55),
+    c.p[1] + 0.35 * (sh[1] + sh2[1]),
+    c.p[2] + 0.45 * sh[2],
+  ];
+
+  const murky = useTween(sBakteri, 1.2, ease.inOut);
+  const masukPadat = useTween(sPenuh, 1.2, ease.inOut);
 
   return (
     <>
-      <AbsoluteFill style={{background: "#cfe4f2"}} />
-      <Show from={-1} to={Infinity} fade={0.01}>
-        <Stage3D sky="#cfe4f2" fog={{color: "#cfe4f2", near: 34, far: 70}} sun={[7, 15, 12]} area={22} sunPower={2.2}>
-          <Kamera pos={cam} look={c.l} fov={42} />
-          <Dunia
-            sDasar={sDasar}
-            sBak={sBak}
-            sKerak={sKerak}
-            sPenuh={sPenuh}
-            sKedap={sKedap}
-            sJarak={sJarak}
-            sResap={sResap}
-            sBakteri={sBakteri}
-            sTahun={sTahun}
-            sSedot={sSedot}
-            sCair={sCair}
-          />
-          <Tokoh pos={[xTokoh, 0.26, zTokoh]} rot={-0.55} langkah={langkahTokoh} tunjuk={tunjukTokoh} />
-        </Stage3D>
-      </Show>
+      <Stage3D sky="#cfe4f2" fog={{color: "#d6e7f2", near: 34, far: 78}} sun={[7, 16, 13]} area={26} sunPower={2.35} exposure={1.12}>
+        <Kamera pos={cam} look={c.l} fov={42} />
 
-      <Grain opacity={0.1} vignette={0.22} />
+        <TanahPotong />
+        <Halaman />
 
-      <Show from={0.1} to={sNih - 0.55} fade={0.15}>
-        <div style={{position: "absolute", top: 500, left: 0, width: W, display: "flex", justifyContent: "center"}}>
+        {/* rumah potongan: kamar mandi di dalam + kloset */}
+        <Kotak pos={[-6.3, G + 1.5, -6.55]} size={[6.6, 3.0, 0.26]} color="#efe2c4" radius={0.04} rough={0.9} />
+        <Kotak pos={[-9.6, G + 1.5, -4.6]} size={[0.26, 3.0, 4.2]} color="#e9dbbd" radius={0.04} rough={0.9} />
+        <Kotak pos={[-3.05, G + 1.5, -4.6]} size={[0.26, 3.0, 4.2]} color="#e9dbbd" radius={0.04} rough={0.9} />
+        <Kotak pos={[-6.3, G + 0.16, -4.8]} size={[6.6, 0.2, 4.0]} color="#e2d3b4" radius={0.03} rough={0.9} />
+        <Kloset />
+        <RuangKloset />
+
+        {/* pipa kloset -> tangki */}
+        <Pipa a={[-6.2, G + 0.95, -4.4]} b={[-6.2, G - 0.55, -4.4]} r={0.13} color="#e8e6de" rough={0.3} />
+        <Pipa a={[-6.2, G - 0.55, -4.4]} b={[-2.9, G - 0.55, -2.4]} r={0.13} color="#e8e6de" rough={0.3} />
+        <Pipa a={[-2.9, G - 0.55, -2.4]} b={[-2.9, G - 0.55, PIPA_Z]} r={0.13} color="#e8e6de" rough={0.3} />
+        <Pipa a={[-2.9, G - 0.55, PIPA_Z]} b={[TANK.l + 0.2, G - 0.55, PIPA_Z]} r={0.13} color="#e8e6de" rough={0.3} />
+
+        <Tangki sDasar={sDasar} sBak={sBak} sKerak={sKerak} sPenuh={sPenuh} sKedap={sKedap} />
+        <Resapan sResap={sResap} masuk={masukPadat} />
+        <Sumur murky={murky} sBakteri={sBakteri} />
+        <Sedot sSedot={sSedot} />
+
+        {/* papan ukur sepuluh meter */}
+        {t >= sJarak - 0.3 && t <= sTahun + 0.6 ? (
+          <group>
+            <Kotak pos={[5.45, G + 0.85, -1.9]} size={[5.5, 0.1, 0.1]} color={PAL.ink} radius={0.05} shadow={false} />
+            <Kotak pos={[2.75, G + 0.6, -1.9]} size={[0.1, 0.5, 0.1]} color={PAL.ink} radius={0.04} shadow={false} />
+            <Kotak pos={[8.15, G + 0.6, -1.9]} size={[0.1, 0.5, 0.1]} color={PAL.ink} radius={0.04} shadow={false} />
+            <Tabung pos={[3.1, G + 0.85, -1.9]} r0={0.15} r1={0.0} h={0.36} rot={[0, 0, Math.PI / 2]} color={PAL.ink} seg={14} />
+            <Tabung pos={[7.8, G + 0.85, -1.9]} r0={0.15} r1={0.0} h={0.36} rot={[0, 0, -Math.PI / 2]} color={PAL.ink} seg={14} />
+          </group>
+        ) : null}
+
+        <Tokoh pos={[xTokoh, G, zTokoh]} rot={0.0} langkah={langkah} tunjuk={tunjuk} />
+      </Stage3D>
+
+      <Grain opacity={0.08} vignette={0.2} />
+
+      <Show from={0.15} to={sNih - 0.6} fade={0.2}>
+        <div style={{position: "absolute", top: 470, left: 0, width: W, display: "flex", justifyContent: "center"}}>
           <div style={{background: PAL.krem, borderRadius: 44, padding: "14px 34px 20px", boxShadow: `0 12px 0 ${PAL.ink}`}}>
-          <WordPop
-            text="KE MANA PERGI?"
-            at={0.12}
-            /* di atas dinding krem, bukan di atap merah */
-            color={PAL.ink}
-            style={{fontFamily: FONT, fontWeight: 800, fontSize: fit("KE MANA PERGI?", 108, 780), textAlign: "center"}}
-          />
+            <WordPop text="KE MANA PERGI?" at={0.18} color={PAL.ink} style={{fontFamily: FONT, fontWeight: 800, fontSize: 88}} />
           </div>
         </div>
       </Show>
 
-      <Sticker from={sTank} to={sDasar - 0.15} top={300} text="TANGKI SEPTIK" bg={PAL.sun} />
-      <Sticker from={sDasar} to={sBak - 0.15} top={1160} text="MENGENDAP" bg={PAL.koral} />
-      <Sticker from={sBak} to={sKerak - 0.15} top={300} text="BAKTERI TANPA OKSIGEN" bg={PAL.teal} />
-      <Sticker from={sCair} to={sResap + 0.2} top={300} text="TETAP CAIR" bg={PAL.sun} />
-      <Sticker from={sBidang} to={sSyarat - 0.1} top={300} text="BIDANG RESAPAN" bg={PAL.teal} />
-      <Sticker from={sKedap} to={sJarak - 0.2} top={300} text="WAJIB KEDAP" bg={PAL.pink} />
-      <Sticker from={sJarak} to={sTahun - 0.15} top={330} text="SEPULUH METER DARI SUMUR" bg={PAL.sun} />
-      <Show from={sJarak} to={sTahun - 0.15} fade={0.2}>
-        <Sumber />
-      </Show>
-      <Sticker from={sSedot - 0.3} to={sKalau - 0.1} top={300} text="SEDOT TIAP 2-5 TAHUN" bg={PAL.koral} />
-      <Show from={sSedot} to={sKalau - 0.15} fade={0.2}>
-        <Sumber />
-      </Show>
-      <Sticker from={sPenuh} to={sBakteri - 0.4} top={300} text="TANGKI PENUH" bg={PAL.koral} />
-      <Sticker from={sBakteri - 0.3} to={999} top={1120} text="AIR SUMUR KENA BAKTERI" bg={PAL.koral} />
+      <Sticker from={sTank + 0.3} to={sDasar - 0.15} top={300} text="TANGKI SEPTIK" bg={PAL.sun} />
+      <Sticker from={sKerak + 0.3} to={sCair - 0.1} top={300} text="KERAK" bg={PAL.pink} />
+      <Sticker from={sResap + 0.2} to={sSyarat - 0.1} top={300} text="BIDANG RESAPAN" bg={PAL.teal} />
+      <Sticker from={sKedap + 0.2} to={sJarak - 0.2} top={300} text="WAJIB KEDAP" bg={PAL.sun} />
+      <Sticker from={sJarak + 0.2} to={sTahun - 0.2} top={300} text="SEPULUH METER" bg={PAL.krem2} />
+      <Sticker from={sSedot + 0.3} to={sPenuh - 0.1} top={300} text="WAJIB DISEDOT" bg={PAL.sun} />
+      <Sticker from={sBakteri + 0.3} to={999} top={300} text="SUMUR TERCEMAR" bg={PAL.koral} />
 
-      <Sfx kind="pop" at={sNih - 0.5} />
+      <Sfx kind="whoosh" at={sNih - 0.2} />
       <Sfx kind="impact" at={sTank} />
-      <Sfx kind="whoosh" at={sResap - 0.3} />
-      <Sfx kind="tick" at={sJarak} />
-      <Sfx kind="impact" at={sBakteri - 0.1} />
-
-      <Flash at={sNih - 0.12} color={PAL.krem} dur={0.26} />
-      <Flash at={sJarak - 0.12} color={PAL.krem} dur={0.26} />
-      <Wipe at={sSyarat - 0.25} dur={0.5} dir="left" color={PAL.teal} />
-      <Flash at={sKalau - 0.1} color={PAL.koral} dur={0.3} peak={0.65} />
+      <Sfx kind="pop" at={sKerak} />
+      <Sfx kind="whoosh" at={sResap - 0.2} />
+      <Flash at={sBakteri - 0.15} dur={0.3} color={PAL.krem} peak={0.55} />
     </>
   );
 };

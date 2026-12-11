@@ -61,6 +61,10 @@ export const useTex = (base: string, bintik: string[], jumlah = 900, sMin = 1, s
     t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(repeat, repeat);
     t.colorSpace = THREE.SRGBColorSpace;
+    // Anisotropi tinggi: permukaan lantai dan atap tetap tajam walau dilihat miring (kunci tampilan HD).
+    t.anisotropy = 16;
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
     return t;
   }, [base, bintik.join(","), jumlah, sMin, sMax, repeat, seed]);
 
@@ -90,23 +94,26 @@ export const useGaris = (base: string, garis: string[], jumlah = 90, repeat = 2,
     t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(repeat, repeat);
     t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 16;
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
     return t;
   }, [base, garis.join(","), jumlah, repeat, seed]);
 
 export {gambar};
 
 /* ---------------------------------------------------------------- panggung */
-const Renderer: React.FC<{bg: string; fog: {color: string; near: number; far: number} | null}> = ({bg, fog}) => {
+const Renderer: React.FC<{bg: string; fog: {color: string; near: number; far: number} | null; exposure: number}> = ({bg, fog, exposure}) => {
   const {gl, scene} = useThree();
   React.useLayoutEffect(() => {
     gl.shadowMap.enabled = true;
     gl.shadowMap.type = THREE.PCFSoftShadowMap;
     gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = 1.05;
+    gl.toneMappingExposure = exposure;
     gl.outputColorSpace = THREE.SRGBColorSpace;
     scene.fog = fog ? new THREE.Fog(fog.color, fog.near, fog.far) : null;
     scene.background = new THREE.Color(bg);
-  }, [gl, scene, bg, fog]);
+  }, [gl, scene, bg, fog, exposure]);
   return null;
 };
 
@@ -116,7 +123,7 @@ const Sun: React.FC<{area: number; intensity: number; pos: V3}> = ({area, intens
   React.useLayoutEffect(() => {
     const l = ref.current;
     if (!l) return;
-    l.shadow.mapSize.set(2048, 2048);
+    l.shadow.mapSize.set(4096, 4096);
     l.shadow.bias = -0.0006;
     l.shadow.normalBias = 0.02;
     const c = l.shadow.camera;
@@ -144,10 +151,10 @@ export const Stage3D: React.FC<{
   area?: number;
   exposure?: number;
   children?: React.ReactNode;
-}> = ({sky = "#bcd7ec", fog = null, sun = [7, 12, 9], sunPower = 2.1, fill = "#bcdcff", area = 22, children}) => (
+}> = ({sky = "#bcd7ec", fog = null, sun = [7, 12, 9], sunPower = 2.1, fill = "#bcdcff", area = 22, exposure = 1.08, children}) => (
   <AbsoluteFill style={{background: sky}}>
     <ThreeCanvas width={W} height={H} shadows camera={{fov: 42, position: [0, 3, 14]}} gl={{antialias: true}}>
-      <Renderer bg={sky} fog={fog} />
+      <Renderer bg={sky} fog={fog} exposure={exposure} />
       <hemisphereLight args={["#e6f2ff", "#7a5c3e", 0.85]} />
       <ambientLight intensity={0.3} color="#fff6ea" />
       <Sun area={area} intensity={sunPower} pos={sun} />
@@ -238,8 +245,9 @@ export const Bola: React.FC<{
   rough?: number;
   metal?: number;
   opacity?: number;
-}> = ({pos = [0, 0, 0], r = 1, scale = [1, 1, 1], color, tex = null, rot = [0, 0, 0], rough = 0.7, metal = 0, opacity = 1}) => (
-  <mesh position={pos} rotation={rot} scale={[r * scale[0], r * scale[1], r * scale[2]]} castShadow receiveShadow>
+  shadow?: boolean;
+}> = ({pos = [0, 0, 0], r = 1, scale = [1, 1, 1], color, tex = null, rot = [0, 0, 0], rough = 0.7, metal = 0, opacity = 1, shadow = true}) => (
+  <mesh position={pos} rotation={rot} scale={[r * scale[0], r * scale[1], r * scale[2]]} castShadow={shadow} receiveShadow={shadow}>
     <sphereGeometry args={[1, 32, 24]} />
     <PBR color={color} map={tex} rough={rough} metal={metal} opacity={opacity} />
   </mesh>

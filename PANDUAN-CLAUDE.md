@@ -325,7 +325,9 @@ Kalau kamu tidak punya sandbox repo (pemilik hanya memegang HP), langkah 3 di ba
 
 ### `../kit3d-hiasan` (properti pengisi)
 
-`Dinding`, `Debu`, `Tanaman`, `Bantal`, `Buku`, `Bingkai`, `Lampu`, `Mangkuk`, `Botol`, `Kain`, `BawangKecil`, `Uap`, `Rak`, `MejaLab`, `BolaMainan`, `Tokoh`. Pakai secukupnya: 2 sampai 4 hiasan per adegan sudah cukup untuk menghilangkan kesan kosong.
+`Dinding`, `Debu`, `Tanaman`, `Bantal`, `Buku`, `Bingkai`, `Lampu`, `Mangkuk`, `Botol`, `Kain`, `BawangKecil`, `Uap`, `Rak`, `MejaLab`, `BolaMainan`, `Tokoh`, `Rumah`, `Pagar`, `Sekuter`, `PohonRimbun`, `Awan`, `Prisma`. Pakai secukupnya: 2 sampai 4 hiasan per adegan sudah cukup untuk menghilangkan kesan kosong.
+
+Untuk gaya "rumah kampung" seperti referensi channel: `Rumah` (dinding berplester, atap genteng, jendela, lampu teras), `Pagar`, `Sekuter` (motor matik), `PohonRimbun` (tajuk bergerombol), `Awan` (taruh tinggi di belakang, `y` sekitar 20, `z` sekitar -45), dan `Prisma` (dinding segitiga di bawah atap). Tekstur HD-nya: `useAtap` (genteng), `useUbin` (lantai ubin), `usePlester` (dinding), `useRumput` (helai rumput). Naikkan `repeat` supaya butiran tidak terlihat besar: lantai 30 sampai 40, dinding 7 sampai 12, rumput 18 sampai 20.
 
 ### `Tokoh` (karakter tetap channel)
 
@@ -343,10 +345,10 @@ Kalau kamu tidak punya sandbox repo (pemilik hanya memegang HP), langkah 3 di ba
 
 - **Bentuknya:** badan kotak ber-bevel (jaket teal `PAL.teal`), celana `PAL.ink`, topi kuning `PAL.sun`, sepatu krem. **Tanpa wajah**, tanpa jari, tanpa rambut. Itu yang membuatnya khas dan murah dirender.
 - **Warna ciri:** jaket teal dan topi kuning. Jangan ganti warna jaket, karena itu pengenal channel.
-- **Fungsi:** pembanding ukuran, bukan aktor. Taruh dia di sebelah benda supaya penonton tahu besar bendanya (tangki, bawang raksasa, papan ukur). Satu tokoh per video sudah cukup, paling banyak dua.
+- **Fungsi:** pelaku utama sekaligus pembanding ukuran. Dia yang berjalan, menunjuk, dan bereaksi; benda di sebelahnya memberi skala. Satu tokoh per video sudah cukup, paling banyak dua (misalnya tokoh kedua sebagai teman yang menggelitik).
 - **Ukuran tetap:** satu `Tokoh` tingginya sekitar 1,73 meter di dunia 3D. Jangan di-scale untuk membuatnya "lebih tua" atau "lebih muda".
 - **Posisi:** kaki harus menyentuh lantai atau rumput. Jangan letakkan dia di dalam benda lain atau mengambang.
-- **Sebagai pelaku:** beri dia satu shot dekat (2 sampai 3 detik) saat dia berjalan atau menunjuk, jadi penonton melihat ada yang bergerak. Di luar shot itu, biarkan `langkah={0}` dan `tunjuk={0}` supaya dia tidak berayun tanpa sebab.
+- **Sebagai pelaku:** beri dia satu shot dekat (2 sampai 3 detik) saat dia berjalan atau menunjuk, jadi penonton melihat ada yang bergerak. Di luar shot itu, biarkan `langkah={0}` dan `tunjuk={0}` supaya dia tidak berayun tanpa sebab. Untuk reaksi (tertawa, kaget), bungkus `<Tokoh>` dalam `<group>` dan goyangkan `rotation`/`position` grup itu; jangan mengubah bentuk tokohnya.
 - **Kamera:** pastikan tokoh masuk frame minimal 3 detik. Kalau kamera terlalu jauh, tokoh akan tampak seperti titik; dekatkan kamera atau perbesar benda di sebelahnya.
 - **Dilarang:** memberi mata, mulut, atau ekspresi dengan bola tambahan. Kalau adegan butuh emosi, ubah bahasa tubuh (miringkan `rot`, ganti tinggi `pos`), bukan wajahnya.
 
