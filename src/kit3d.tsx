@@ -123,7 +123,7 @@ const Sun: React.FC<{area: number; intensity: number; pos: V3}> = ({area, intens
   React.useLayoutEffect(() => {
     const l = ref.current;
     if (!l) return;
-    l.shadow.mapSize.set(4096, 4096);
+    l.shadow.mapSize.set(2048, 2048);
     l.shadow.bias = -0.0006;
     l.shadow.normalBias = 0.02;
     const c = l.shadow.camera;

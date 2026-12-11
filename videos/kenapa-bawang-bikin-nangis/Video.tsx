@@ -372,10 +372,10 @@ const Video: React.FC = () => {
   const sMemb = at("membela diri");
 
   const keys: K[] = [
-    {t: 0, p: [2.1, 2.15, 9.0], l: [0.7, 1.4, -3.5]},
-    // dekat ke tokoh yang menunjuk bawang
-    {t: sHurt + 0.15, p: [4.4, 1.75, 2.1], l: [1.9, 1.1, -3.8]},
-    {t: sCry + 0.4, p: [4.1, 1.75, 2.6], l: [1.8, 1.1, -3.8]},
+    {t: 0, p: [1.4, 2.05, 6.2], l: [-0.6, 1.35, -3.5]},
+    // medium: tokoh di kiri meja menunjuk bawang
+    {t: sHurt + 0.15, p: [0.9, 1.9, 4.0], l: [-0.7, 1.35, -3.7]},
+    {t: sCry + 0.4, p: [0.6, 1.88, 3.4], l: [-0.6, 1.35, -3.6]},
     {t: s2 - 0.35, p: [0.8, 1.9, 1.9], l: [-0.4, 1.6, -3.2]},
     {t: s3 - 0.25, p: [0.8, 1.95, 1.6], l: [-0.4, 1.6, -3.2]},
     {t: sMix + 0.6, p: [0.2, 1.9, 1.8], l: [-0.4, 1.6, -3.2]},
@@ -390,10 +390,8 @@ const Video: React.FC = () => {
     {t: sMemb + 0.4, p: [2.4, 2.2, 5.6], l: [0.5, 1.35, -3.2]},
   ];
 
-  // Tokoh: jalan masuk di balik meja, lalu berdiri menghadap kamera sambil menunjuk.
-  const masuk = ease.out(clamp((t - 0.1) / 1.4));
-  const xTokoh = lerp(3.9, 2.2, masuk);
-  const langkah = t > 0.1 && t < 1.5 ? 1 : 0;
+  // Tokoh: berdiri di balik ujung kiri meja, menghadap bawang, lalu menunjuk.
+  const langkah = 0;
   const tunjukBawang = clamp((t - sHurt - 0.3) / 0.4) * clamp((s3 - 0.35 - t) / 0.4);
   const tunjukMata = clamp((t - sUp - 0.1) / 0.4) * clamp((sMemb + 0.2 - t) / 0.4);
   const tunjuk = Math.max(tunjukBawang, tunjukMata, 0);
@@ -407,7 +405,7 @@ const Video: React.FC = () => {
 
         <Dapur />
 
-        <Tokoh pos={[xTokoh, 0, -4.9]} rot={0.18} langkah={langkah} tunjuk={tunjuk} />
+        <Tokoh pos={[-1.75, 0, -4.7]} rot={1.35} langkah={langkah} tunjuk={tunjuk} />
 
         <Bawang sCut={s3} sBreak={sBreak} sOut={sHit + 0.4} />
         <Irisan s3={s3} />
