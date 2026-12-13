@@ -3,7 +3,6 @@ import {AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig} from
 import type {Caption as CaptionData} from "@remotion/captions";
 import {FONT, W} from "../src/kit";
 import {Kamera, Kotak, Lantai, Pipa, Stage3D, useTex, Bola, Tabung} from "../src/kit3d";
-import {PohonRimbun, Rumah} from "../src/kit3d-hiasan";
 
 export type GayaId = "foto" | "sore" | "malam" | "studio";
 
@@ -169,22 +168,25 @@ export const Gaya: React.FC<{gaya: GayaId}> = ({gaya}) => {
           <Lantai pos={[0, -0.02, 0]} size={[40, 40]} color={p.rumput} tex={rumput} />
         )}
 
-        {/* rumah */}
-        <Rumah
-          pos={[1.6, 0, -0.85]}
-          rot={-0.28}
-          lebar={2.9}
-          dalam={2.4}
-          tinggi={2.4}
-          dinding={p.rumah.dinding}
-          atap={p.rumah.atap}
-          pintu={p.rumah.pintu}
-        />
+        {/* balok rumah sederhana: dinding, atap, pintu */}
+        <group position={[1.6, 0, -0.85]} rotation={[0, -0.28, 0]}>
+          <Kotak pos={[0, 1.2, 0]} size={[2.9, 2.4, 2.4]} color={p.rumah.dinding} radius={0.03} rough={0.92} />
+          <Kotak pos={[0, 2.48, 0]} size={[3.2, 0.18, 2.8]} color={p.rumah.atap} radius={0.03} rough={0.85} />
+          <Kotak pos={[0, 3.0, 0]} size={[1.6, 0.9, 2.2]} color={p.rumah.atap} radius={0.03} rough={0.85} />
+          <Kotak pos={[-0.75, 1.0, 1.22]} size={[1.0, 2.0, 0.08]} color={p.rumah.pintu} radius={0.02} rough={0.55} />
+        </group>
 
-        {/* pohon latar */}
-        <PohonRimbun pos={[-2.6, 0, -1.6]} skala={0.55} />
-        <PohonRimbun pos={[-3.2, 0, -2.4]} skala={0.62} />
-        <PohonRimbun pos={[3.0, 0, -2.4]} skala={0.6} />
+        {/* pohon latar: batang + tajuk bulat */}
+        {[
+          [-2.6, -1.6, 1.5],
+          [-3.2, -2.4, 1.7],
+          [3.0, -2.4, 1.6],
+        ].map(([x, z, h], i) => (
+          <group key={i} position={[x, 0, z]}>
+            <Tabung pos={[0, h / 2, 0]} r0={0.14} r1={0.1} h={h} color="#6B5442" seg={14} rough={0.95} />
+            <Bola pos={[0, h + 0.5, 0]} r={0.95} scale={[1.1, 0.85, 1.05]} color="#4E6B45" rough={0.95} />
+          </group>
+        ))}
 
         {/* batu kecil */}
         <Bola pos={[-2.3, 0.12, 1.4]} r={0.2} scale={[1.3, 0.7, 1]} color={p.tanah} rough={0.95} />

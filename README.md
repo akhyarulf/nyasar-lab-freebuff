@@ -11,7 +11,7 @@ Mesin tetap: menyambungkan naskah dengan waktu kata, memasang suara, subtitle, d
 | Bagian | Berkas |
 |---|---|
 | Panggung dan benda | `src/kit3d.tsx` |
-| Hiasan dan tokoh | `src/kit3d-hiasan.tsx` |
+| Hiasan dan properti | `src/kit3d-hiasan.tsx` |
 | Waktu, teks, subtitle, logo | `src/kit.tsx` |
 | Mesin waktu dan komposisi | `src/engine/`, `src/Root.tsx` |
 | Pemeriksa | `scripts/check.mjs`, `scripts/prepare.mjs` |

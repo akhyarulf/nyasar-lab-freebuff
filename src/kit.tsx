@@ -15,15 +15,17 @@ export {W, H, FPS};
 const {fontFamily} = loadFont("normal", {weights: ["500", "600", "700", "800"], subsets: ["latin"]});
 export const FONT = `${fontFamily}, 'Segoe UI', system-ui, sans-serif`;
 
-/** Palet inti Nyasar Lab. Pakai ini, jangan menulis hex sendiri. */
+/**
+ * Palet netral Nyasar Lab. Pakai ini, jangan menulis hex sendiri.
+ * Ini titik awal, bukan keputusan akhir: warna aksen tetap belum dipilih.
+ */
 export const PAL = {
-  ink: "#2B2A4C",
-  krem: "#FFF4E0",
-  krem2: "#FFE6BD",
-  koral: "#FF6B5B",
-  teal: "#1FA99B",
-  sun: "#FFC145",
-  pink: "#F6A6B2",
+  ink: "#221D18",
+  paper: "#F2E9D8",
+  accent: "#E3A33A",
+  clay: "#B4543A",
+  moss: "#5B6B45",
+  sky: "#CFE3EF",
 };
 
 // ---------------------------------------------------------------- opsi video (export const meta)
@@ -299,7 +301,7 @@ export const Flash: React.FC<{at: number; dur?: number; color?: string; peak?: n
 export const Wipe: React.FC<{at: number; dur?: number; color?: string; dir?: "left" | "right" | "up" | "down"}> = ({
   at: t0,
   dur = 0.5,
-  color = PAL.krem,
+  color = PAL.paper,
   dir = "left",
 }) => {
   const t = useSec();
@@ -384,7 +386,7 @@ export const Counter: React.FC<{
 export const Underline: React.FC<{at: number; dur?: number; color?: string; thickness?: number; style?: React.CSSProperties}> = ({
   at: t0,
   dur = 0.5,
-  color = PAL.sun,
+  color = PAL.accent,
   thickness = 10,
   style,
 }) => {
@@ -437,7 +439,7 @@ export const Arrow: React.FC<{
   width?: number;
   head?: boolean;
   bend?: number;
-}> = ({from: a, to: b, at: t0, dur = 0.45, color = PAL.sun, width = 12, head = true, bend = 0}) => {
+}> = ({from: a, to: b, at: t0, dur = 0.45, color = PAL.accent, width = 12, head = true, bend = 0}) => {
   const p = useTween(t0, dur, ease.out);
   if (p <= 0.001) return null;
   const mx = (a.x + b.x) / 2;
@@ -483,7 +485,7 @@ export const Ring: React.FC<{x: number; y: number; r?: number; at: number; dur?:
   r = 180,
   at: t0,
   dur = 0.45,
-  color = PAL.koral,
+  color = PAL.clay,
   width = 12,
 }) => {
   const p = useTween(t0, dur, ease.back);
@@ -538,7 +540,7 @@ export const Callout: React.FC<{
   color?: string;
   size?: number;
   line?: string;
-}> = ({x, y, tx, ty, text, at: t0, bg = PAL.sun, color = PAL.ink, size = 40, line = PAL.ink}) => {
+}> = ({x, y, tx, ty, text, at: t0, bg = PAL.accent, color = PAL.ink, size = 40, line = PAL.ink}) => {
   const p = useTween(t0, 0.35, ease.out);
   const q = useTween(t0 + 0.1, 0.4, ease.out);
   if (p <= 0.001) return null;
@@ -595,7 +597,7 @@ export const Label: React.FC<{
   color?: string;
   size?: number;
   anchor?: "center" | "left" | "right";
-}> = ({x, y, text, at: t0, bg = PAL.krem, color = PAL.ink, size = 42, anchor = "center"}) => {
+}> = ({x, y, text, at: t0, bg = PAL.paper, color = PAL.ink, size = 42, anchor = "center"}) => {
   const p = useSpringAt(t0);
   if (p <= 0.001) return null;
   const tx = anchor === "center" ? "-50%" : anchor === "right" ? "-100%" : "0";

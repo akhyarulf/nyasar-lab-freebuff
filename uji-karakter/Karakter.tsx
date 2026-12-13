@@ -1,6 +1,6 @@
 import React from "react";
 import {AbsoluteFill} from "remotion";
-import {FONT, PAL, W} from "../src/kit";
+import {FONT, W} from "../src/kit";
 import {Bola, Kamera, Kotak, Lantai, Pipa, Stage3D, Tabung, useTex} from "../src/kit3d";
 
 /**
@@ -37,10 +37,10 @@ export const Pengembara: React.FC<Props> = ({pos = [0, 0, 0], rot = 0, skala = 1
     {/* bahu lebar */}
     <Kotak pos={[0, 1.47, 0]} size={[0.54, 0.12, 0.3]} color={KAIN} radius={0.06} rough={0.75} />
     {/* syal: satu aksen */}
-    <Kotak pos={[0, 1.53, 0.11]} size={[0.34, 0.1, 0.1]} color={PAL.koral} radius={0.03} rough={0.65} />
+    <Kotak pos={[0, 1.53, 0.11]} size={[0.34, 0.1, 0.1]} color={"#B4543A"} radius={0.03} rough={0.65} />
     {/* ransel + gulungan tikar, di belakang */}
     <Kotak pos={[0, 1.24, -0.27]} size={[0.42, 0.52, 0.2]} color={KAIN_TUA} radius={0.08} rough={0.85} />
-    <Tabung pos={[0, 1.56, -0.28]} r0={0.09} r1={0.09} h={0.42} color={PAL.sun} rot={[0, 0, Math.PI / 2]} rough={0.8} seg={18} />
+    <Tabung pos={[0, 1.56, -0.28]} r0={0.09} r1={0.09} h={0.42} color={"#E3A33A"} rot={[0, 0, Math.PI / 2]} rough={0.8} seg={18} />
     {/* lengan depan, tangan terlihat di atas mantel */}
     {[-1, 1].map((s) => (
       <group key={"l" + s} position={[0.29 * s, 1.44, 0.08]} rotation={[0.22, 0, 0.1 * s]}>
@@ -78,7 +78,7 @@ export const Peneliti: React.FC<Props> = ({pos = [0, 0, 0], rot = 0, skala = 1})
     {/* celana pendek */}
     <Kotak pos={[0, 0.76, 0]} size={[0.38, 0.22, 0.26]} color={KAIN_TUA} radius={0.07} rough={0.85} />
     {/* badan: rompi teal solid, kaus terang hanya di tengah depan */}
-    <Kotak pos={[0, 1.15, 0]} size={[0.46, 0.46, 0.3]} color={PAL.teal} radius={0.1} rough={0.72} />
+    <Kotak pos={[0, 1.15, 0]} size={[0.46, 0.46, 0.3]} color={"#5B6B45"} radius={0.1} rough={0.72} />
     <Kotak pos={[0, 1.15, 0.155]} size={[0.05, 0.44, 0.02]} color={KAIN} radius={0.01} rough={0.75} />
     {/* saku rompi */}
     {[-1, 1].map((s) => (
@@ -88,9 +88,9 @@ export const Peneliti: React.FC<Props> = ({pos = [0, 0, 0], rot = 0, skala = 1})
     {[-1, 1].map((s) => (
       <group key={"l" + s} position={[0.228 * s, 1.27, 0]} rotation={[0, 0, -0.1 * s]}>
         {/* penutup bahu: bola teal menutup ujung selongsong, menyatu dengan rompi */}
-        <Bola pos={[0, 0.03, 0]} r={0.086} scale={[1, 0.95, 1.15]} color={PAL.teal} rough={0.72} />
+        <Bola pos={[0, 0.03, 0]} r={0.086} scale={[1, 0.95, 1.15]} color={"#5B6B45"} rough={0.72} />
         {/* lengan atas: kaus terang keluar dari lubang lengan rompi */}
-        <Tabung pos={[0, -0.15, 0]} r0={0.054} r1={0.072} h={0.3} color={PAL.teal} rough={0.72} seg={18} />
+        <Tabung pos={[0, -0.15, 0]} r0={0.054} r1={0.072} h={0.3} color={"#5B6B45"} rough={0.72} seg={18} />
         <Tabung pos={[0, -0.31, 0]} r0={0.058} r1={0.055} h={0.035} color={KAIN} rough={0.7} seg={18} />
         <group position={[0, -0.31, 0]} rotation={[0, 0, 0.2 * s]}>
           {/* lengan bawah: kulit, sedikit ke depan */}
@@ -130,7 +130,7 @@ export const Penjaga: React.FC<Props> = ({pos = [0, 0, 0], rot = 0, skala = 1}) 
     {/* badan */}
     <Kotak pos={[0, 1.42, 0]} size={[0.4, 0.36, 0.26]} color={KAIN_TUA} radius={0.1} rough={0.85} />
     {/* syal terang di leher, satu aksen */}
-    <Kotak pos={[0, 1.58, 0.03]} size={[0.3, 0.09, 0.24]} color={PAL.sun} radius={0.03} rough={0.7} />
+    <Kotak pos={[0, 1.58, 0.03]} size={[0.3, 0.09, 0.24]} color={"#E3A33A"} radius={0.03} rough={0.7} />
     {/* lengan keluar dari mantel, tangan terlihat */}
     {[-1, 1].map((s) => (
       <group key={"l" + s} position={[0.25 * s, 1.42, 0.06]} rotation={[0.16, 0, 0.08 * s]}>
@@ -149,7 +149,7 @@ export const Penjaga: React.FC<Props> = ({pos = [0, 0, 0], rot = 0, skala = 1}) 
       return (
         <group>
           {/* kaca: lebih besar, satu aksen terang */}
-          <Kotak pos={[x, y, z]} size={[w, h, w]} color={PAL.sun} radius={0.02} rough={0.35} />
+          <Kotak pos={[x, y, z]} size={[w, h, w]} color={"#E3A33A"} radius={0.02} rough={0.35} />
           {/* nyala di dalam kaca */}
           <Bola pos={[x, y - 0.02, z]} r={0.055} color="#ffe7a8" rough={0.3} />
           {/* tiang sudut */}
