@@ -94,15 +94,15 @@ export function validateProject(root, slug) {
       );
     }
   }
-  const is3D = /<Scene3D\b|<Stage3D\b|<ThreeCanvas\b/.test(src);
+  const is3D = /<Stage3D\b|<ThreeCanvas\b/.test(src);
   const full3D = /<Stage3D\b/.test(src);
   const is2D = /<svg\b/.test(src);
   if (!is3D && !is2D)
     err(
-      "Video.tsx tidak punya panggung: gambar adegan dengan <Stage3D> (3D penuh), <Scene3D> (3D low-poly lama), atau <svg> (2D)."
+      "Video.tsx tidak punya panggung: gambar adegan dengan <Stage3D> (3D penuh) atau <svg> (2D)."
     );
   if (is3D && is2D)
-    warn("Video.tsx mencampur <Scene3D> dan <svg>. Pilih satu gaya: 2D penuh (satu peta SVG) atau 3D penuh.");
+    warn("Video.tsx mencampur panggung 3D dan <svg>. Pilih satu gaya: 2D penuh (satu peta SVG) atau 3D penuh.");
   if (/<(?:Camera|PopSvg)\b|\bstarPoints\b/.test(src))
     err(
       "Video.tsx memakai perkakas 2D lama (Camera, PopSvg, starPoints) yang sudah dihapus. Kamera 2D sekarang digerakkan lewat viewBox di dalam <svg>."

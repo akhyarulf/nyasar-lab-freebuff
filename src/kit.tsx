@@ -1,11 +1,8 @@
-// KIT NYASAR LAB (3D): perkakas untuk videos/<slug>/Video.tsx.
-// Semua video Nyasar Lab adalah 3D low-poly. Kit ini menyediakan panggung 3D (cahaya + kamera),
-// gerak kamera dari waktu, muncul dengan pegas, material datar, dan palet warna channel.
+// KIT NYASAR LAB: perkakas teks, suara, dan aksen 2D untuk videos/<slug>/Video.tsx.
+// Panggung 3D ada di kit3d.tsx. Kit ini menyediakan waktu dari naskah, muncul dengan pegas,
+// subtitle, efek suara, transisi, dan palet warna channel.
 import React from "react";
-import {AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
-import {ThreeCanvas} from "@remotion/three";
-import {useThree} from "@react-three/fiber";
-import * as THREE from "three";
+import {AbsoluteFill, Audio, Easing, Img, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 import {loadFont} from "@remotion/google-fonts/Poppins";
 import {locatePhrase} from "./engine/timing.mjs";
 import {FPS, H, W} from "./engine/config";
@@ -153,220 +150,6 @@ export const Pop: React.FC<{
   );
 };
 
-// ---------------------------------------------------------------- 3D
-type V3 = [number, number, number];
-
-/** Material datar: warna solid + flatShading (tampilan low-poly). Pakai untuk SEMUA benda 3D. */
-export const Mat: React.FC<{color: string; opacity?: number; rough?: number}> = ({color, opacity = 1, rough = 0.85}) => (
-  <meshStandardMaterial color={color} flatShading roughness={rough} metalness={0} transparent={opacity < 1} opacity={opacity} />
-);
-
-/**
- * Benda 3D bergaya ilustrasi: mesh + garis tepi ink + bayangan.
- * `outline` = tebal garis sebagai pecahan ukuran benda (0 = tanpa garis, bawaan 0.04).
- * Pakai untuk benda utama (tangki, rumah, kloset, pipa, sumur). Butiran kecil seperti bakteri,
- * kerikil, dan tetesan cukup <mesh> + <Mat> supaya jumlah mesh tetap wajar.
- */
-export const Obj: React.FC<{
-  pos?: V3;
-  rot?: V3;
-  scale?: number | V3;
-  color: string;
-  opacity?: number;
-  outline?: number;
-  outlineColor?: string;
-  rough?: number;
-  shadow?: boolean;
-  children?: React.ReactNode;
-}> = ({
-  pos = [0, 0, 0],
-  rot = [0, 0, 0],
-  scale = 1,
-  color,
-  opacity = 1,
-  outline = 0.04,
-  outlineColor = PAL.ink,
-  rough = 0.9,
-  shadow = true,
-  children,
-}) => (
-  <group position={pos} rotation={rot} scale={scale}>
-    <mesh castShadow={shadow} receiveShadow={shadow}>
-      {children}
-      <Mat color={color} opacity={opacity} rough={rough} />
-    </mesh>
-    {outline > 0 && opacity >= 0.99 ? (
-      <mesh scale={1 + outline}>
-        {children}
-        <meshBasicMaterial color={outlineColor} side={THREE.BackSide} />
-      </mesh>
-    ) : null}
-  </group>
-);
-
-/**
- * Pipa atau batang yang menyambung dua titik 3D (a ke b). Panjang dan putarannya dihitung otomatis.
- * Pakai untuk pipa, selang, tali, dan lengan yang menghubungkan dua benda.
- */
-export const Tube: React.FC<{a: V3; b: V3; r?: number; color: string; outline?: number; shadow?: boolean}> = ({
-  a,
-  b,
-  r = 0.18,
-  color,
-  outline = 0.08,
-  shadow = true,
-}) => {
-  const dir = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-  const len = Math.max(dir.length(), 0.0001);
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-  const e = new THREE.Euler().setFromQuaternion(q);
-  const mid: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-  return (
-    <Obj pos={mid} rot={[e.x, e.y, e.z] as V3} color={color} outline={outline} shadow={shadow}>
-      <cylinderGeometry args={[r, r, len, 8]} />
-    </Obj>
-  );
-};
-
-// Bayangan: shadow map diaktifkan langsung di renderer (tanpa prop, supaya aman di semua versi).
-const GLSetup: React.FC = () => {
-  const {gl} = useThree();
-  React.useLayoutEffect(() => {
-    const g = gl as any;
-    g.shadowMap.enabled = true;
-    g.shadowMap.type = THREE.PCFSoftShadowMap;
-  }, [gl]);
-  return null;
-};
-
-// Lampu utama: satu cahaya directional yang membuang bayangan, dengan cakupan kamera bayangan.
-const KeyLight: React.FC = () => {
-  const ref = React.useRef<any>(null);
-  React.useLayoutEffect(() => {
-    const l = ref.current;
-    if (!l) return;
-    l.castShadow = true;
-    l.shadow.mapSize.set(1024, 1024);
-    l.shadow.bias = -0.0009;
-    l.shadow.normalBias = 0.02;
-    l.shadow.radius = 3;
-    const c = l.shadow.camera;
-    c.left = -14;
-    c.right = 14;
-    c.top = 14;
-    c.bottom = -14;
-    c.near = 0.5;
-    c.far = 45;
-    c.updateProjectionMatrix();
-  }, []);
-  return <directionalLight ref={ref} position={[6, 10, 8]} intensity={2.0} color={PAL.krem} />;
-};
-
-/**
- * Panggung 3D: latar solid, cahaya tiga arah (utama + isi + tepi) dengan bayangan, kanvas 1080x1920.
- * Taruh <Rig> dan semua benda 3D sebagai anak. Teks HTML (Show, Pop, div) dipasang SETELAH <Scene3D>, bukan di dalamnya.
- * `flat` mematikan bayangan dan kembali ke satu lampu datar (untuk video lama).
- */
-export const Scene3D: React.FC<{
-  bg: string;
-  fov?: number;
-  camera?: V3;
-  flat?: boolean;
-  children?: React.ReactNode;
-}> = ({bg, fov = 40, camera = [0, 1.2, 12], flat = false, children}) => (
-  <AbsoluteFill style={{background: bg}}>
-    <ThreeCanvas width={W} height={H} camera={{fov, position: camera}}>
-      {!flat && <GLSetup />}
-      {!flat && <hemisphereLight args={[PAL.krem, PAL.teal, 0.35]} />}
-      <ambientLight intensity={flat ? 0.9 : 0.5} color={PAL.krem} />
-      {flat ? (
-        <directionalLight position={[4, 8, 6]} intensity={1.4} />
-      ) : (
-        <>
-          <KeyLight />
-          <directionalLight position={[-8, 4, 7]} intensity={0.45} color={PAL.teal} />
-          <directionalLight position={[-4, 8, -9]} intensity={0.8} color={PAL.sun} />
-        </>
-      )}
-      {children}
-    </ThreeCanvas>
-  </AbsoluteFill>
-);
-
-export type CamKey = {t: number; pos?: V3; look?: V3; fov?: number};
-
-/** Posisi di lingkaran: titik kamera yang mengorbit titik `center` pada sudut `angle` (radian). */
-export const orbit = (angle: number, radius: number, height: number, center: V3 = [0, 0, 0]): V3 => [
-  center[0] + Math.sin(angle) * radius,
-  center[1] + height,
-  center[2] + Math.cos(angle) * radius,
-];
-
-/**
- * Kamera 3D yang digerakkan dari waktu (tanpa useFrame). Tiap key = posisi kamera (pos), titik yang dipandang (look),
- * dan sudut pandang (fov) pada detik t. Di antara dua key bergerak halus. Nilai yang tidak diisi mengikuti key sebelumnya.
- * Atau pakai `fn`: fungsi dari detik ke {pos, look, fov} untuk gerak bebas (misalnya orbit).
- * Letakkan di dalam <Scene3D>.
- */
-export const Rig: React.FC<{
-  keys?: CamKey[];
-  fn?: (t: number) => {pos: V3; look: V3; fov?: number};
-  easing?: (t: number) => number;
-}> = ({keys = [], fn, easing = ease.inOut}) => {
-  const t = useSec();
-  const {camera} = useThree();
-  let pos: V3 = [0, 1.2, 12];
-  let look: V3 = [0, 1, 0];
-  let fov: number | undefined;
-  if (fn) {
-    const r = fn(t);
-    pos = r.pos;
-    look = r.look;
-    fov = r.fov;
-  } else if (keys.length) {
-    const ks = [...keys].sort((a, b) => a.t - b.t);
-    const ts: number[] = [];
-    const P: V3[] = [];
-    const L: V3[] = [];
-    const F: number[] = [];
-    ks.forEach((k, i) => {
-      ts.push(i > 0 && k.t <= ts[i - 1] ? ts[i - 1] + 0.001 : k.t);
-      P.push(k.pos ?? (i > 0 ? P[i - 1] : pos));
-      L.push(k.look ?? (i > 0 ? L[i - 1] : look));
-      F.push(k.fov ?? (i > 0 ? F[i - 1] : 40));
-    });
-    const v = (arr: number[]): number =>
-      arr.length === 1 ? arr[0] : interpolate(t, ts, arr, {easing, extrapolateLeft: "clamp", extrapolateRight: "clamp"});
-    pos = [v(P.map((p) => p[0])), v(P.map((p) => p[1])), v(P.map((p) => p[2]))];
-    look = [v(L.map((p) => p[0])), v(L.map((p) => p[1])), v(L.map((p) => p[2]))];
-    fov = v(F);
-  }
-  camera.position.set(pos[0], pos[1], pos[2]);
-  camera.lookAt(look[0], look[1], look[2]);
-  const pc = camera as any;
-  if (fov != null && pc.isPerspectiveCamera && Math.abs(pc.fov - fov) > 0.001) {
-    pc.fov = fov;
-    pc.updateProjectionMatrix();
-  }
-  return null;
-};
-
-/** Memunculkan benda 3D dengan pegas (membesar dari nol, sedikit melenting) mulai detik `start`. Anak boleh banyak mesh. */
-export const Pop3: React.FC<{
-  start: number;
-  position?: V3;
-  rotation?: V3;
-  scale?: number;
-  children?: React.ReactNode;
-}> = ({start, position = [0, 0, 0], rotation = [0, 0, 0], scale = 1, children}) => {
-  const p = useSpringAt(start);
-  const s = Math.max(p * scale, 0.0001);
-  return (
-    <group position={position} rotation={rotation} scale={s} visible={p > 0.001}>
-      {children}
-    </group>
-  );
-};
 
 // ---------------------------------------------------------------- bantuan teks
 /** Ukuran font yang mengecil otomatis supaya teks muat di lebar tertentu. k = perkiraan lebar huruf per ukuran font. */
@@ -528,7 +311,7 @@ export const Wipe: React.FC<{at: number; dur?: number; color?: string; dir?: "le
   return <AbsoluteFill style={{background: color, transform: `translate(${tx}px, ${ty}px)`, pointerEvents: "none"}} />;
 };
 
-/** Getaran kamera mulai detik `at`. Tambahkan hasilnya ke posisi kamera di `Rig fn`. */
+/** Getaran kamera mulai detik `at`. Tambahkan hasilnya ke posisi kamera di kit3d.tsx. */
 export const useShake = (at: number, dur = 0.4, amp = 0.3): [number, number, number] => {
   const t = useSec();
   const dt = t - at;
@@ -723,7 +506,7 @@ export const Ring: React.FC<{x: number; y: number; r?: number; at: number; dur?:
 /**
  * Tekstur kertas + vignette di atas kanvas 3D: butiran halus dan sudut yang sedikit menggelap.
  * Ini yang membuat render terasa seperti ilustrasi cetak, bukan plastik mengkilap.
- * Pasang SEKALI, tepat setelah <Scene3D> (sebelum teks dan stiker).
+ * Pasang SEKALI, tepat setelah panggung 3D (sebelum teks dan stiker).
  */
 export const Grain: React.FC<{opacity?: number; vignette?: number}> = ({opacity = 0.16, vignette = 0.26}) => (
   <AbsoluteFill style={{pointerEvents: "none"}}>
@@ -742,7 +525,7 @@ export const Grain: React.FC<{opacity?: number; vignette?: number}> = ({opacity 
 /**
  * Label penunjuk bergaya catatan ilustrasi: titik di benda, garis siku, lalu kapsul teks.
  * `x,y` = titik yang ditunjuk (koordinat layar), `tx,ty` = posisi tengah label.
- * Pasang setelah <Scene3D>, di zona aman.
+ * Pasang setelah panggung 3D, di zona aman.
  */
 export const Callout: React.FC<{
   x: number;
