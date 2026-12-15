@@ -31,14 +31,8 @@ export PATH="$PWD/lemo/.bin:$PATH"
 
 Dua kunci, keduanya disimpan di Settings → Project settings → Secrets pada Freebuff, tidak pernah di-commit dan tidak pernah ditempel di chat:
 
-- `KUNCI_LAB` — kunci situs untuk menulis katalog. Nilainya sama dengan `env.KUNCI_LAB` di situs.
+- `KUNCI_LAB` — kunci situs untuk menulis katalog. Nilainya sama dengan `env.KUNCI_LAB` di situs. Skrip membacanya langsung dari Secret; tidak perlu menulis berkas.
 - `GH_TOKEN` — token GitHub (fine-grained atau classic) dengan izin **Contents: read & write** pada repo ini, untuk mengunggah berkas ke GitHub Releases. Opsional: `GH_REPO` kalau reponya lain.
-
-Lalu tulis kunci situs ke berkas (sudah masuk `.gitignore`):
-
-```sh
-printf '%s\n' "$KUNCI_LAB" > kunci-lab.txt
-```
 
 Kalau hanya membuat video dan belum mau unggah, lewati langkah ini.
 
@@ -139,7 +133,7 @@ Aturan unggah:
 | Chrome gagal start / pustaka tidak ketemu | Jalankan ulang `sh scripts/siapkan-vm.sh`; pastikan `LD_LIBRARY_PATH=/tmp/chlibs/usr/lib/x86_64-linux-gnu` |
 | `lemo/.bin/ffmpeg` tidak ada | `sh scripts/siapkan-vm.sh` |
 | `voiceover ... lebih panjang dari DUR` | Perpanjang `DUR` di `timeline.mjs` |
-| Onggah ditolak 401 | Isi `kunci-lab.txt` dengan kunci yang benar (`printf '%s\n' "$KUNCI_LAB" > kunci-lab.txt`) |
+| Onggah ditolak 401 | Pastikan Secret `KUNCI_LAB` berisi kunci yang benar dan sama dengan situs |
 | `GH_TOKEN belum diisi` | Simpan token GitHub di Secrets dengan nama `GH_TOKEN` (izin Contents: read & write) |
 | `judul sudah ada di katalog` | Pakai judul lain; jangan menimpa video lama |
 | Layar render kosong di gaya WebGL | Coba tanpa gaya WebGL, atau set `LEMO_ANGLE=default`; VM ini tanpa GPU |

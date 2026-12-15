@@ -7,7 +7,8 @@ Pakai:
 Butuh:
   - GH_TOKEN di lingkungan (atau Secrets Freebuff): token GitHub dengan izin tulis isi repo.
     GH_REPO boleh diisi, bawaannya akhyarulf/nyasar-lab-freebuff.
-  - kunci-lab.txt: kunci situs untuk menulis katalog.
+  - KUNCI_LAB di lingkungan (Secrets Freebuff) untuk menulis katalog situs;
+    kalau tidak ada, dipakai isi kunci-lab.txt.
 
 Yang dilakukan:
   1. Periksa mp4 dengan ffprobe (h264, 1080x1920, 30 fps, audio aac) dan poster (png/jpg/webp).
@@ -190,10 +191,12 @@ def main():
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", nama):
         mati("nama-dasar hanya huruf kecil, angka, dan tanda hubung, contoh: kenapa-langit-biru")
 
-    kunci_path = ROOT / "kunci-lab.txt"
-    kunci = kunci_path.read_text().strip() if kunci_path.exists() else ""
+    kunci = os.environ.get("KUNCI_LAB", "").strip()
     if not kunci:
-        mati("kunci-lab.txt kosong atau belum ada (lihat PANDUAN-BIKIN-VIDEO.md langkah 3)")
+        kunci_path = ROOT / "kunci-lab.txt"
+        kunci = kunci_path.read_text().strip() if kunci_path.exists() else ""
+    if not kunci:
+        mati("KUNCI_LAB belum diisi di Secrets Freebuff, dan kunci-lab.txt juga kosong/tidak ada (lihat PANDUAN-BIKIN-VIDEO.md langkah 3)")
 
     repo = os.environ.get("GH_REPO", "akhyarulf/nyasar-lab-freebuff").strip()
     tag_rilis = f"video/{nama}"
