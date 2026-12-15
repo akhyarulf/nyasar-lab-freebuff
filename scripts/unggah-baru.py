@@ -171,6 +171,30 @@ def unggah_lampiran(repo, rilis, path, nama_berkas, jenis):
 
 
 # ------------------------------------------------------------------ situs
+def kunci_situs():
+    """Kunci katalog: utamakan Secret KUNCI_LAB, cadangan kunci-lab.txt. Yang lolos /api/stat dipakai."""
+    calon = [("KUNCI_LAB", os.environ.get("KUNCI_LAB", "").strip())]
+    kunci_path = ROOT / "kunci-lab.txt"
+    if kunci_path.exists():
+        calon.append(("kunci-lab.txt", kunci_path.read_text().strip()))
+    for asal, nilai in calon:
+        if not nilai:
+            continue
+        req = urllib.request.Request(f"{BASE}/api/stat", headers={"x-kunci": nilai, "user-agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                if r.status == 200:
+                    return nilai
+        except urllib.error.HTTPError as e:
+            if e.code == 401:
+                print(f"!  kunci dari {asal} ditolak situs (401), coba sumber lain")
+            else:
+                mati(f"gagal memeriksa kunci situs: HTTP {e.code}")
+        except urllib.error.URLError as e:
+            mati(f"tidak bisa menghubungi situs: {e.reason}")
+    mati("tidak ada kunci situs yang benar: isi Secret KUNCI_LAB dengan nilai yang sama seperti di situs, atau kunci-lab.txt (lihat PANDUAN-BIKIN-VIDEO.md langkah 3)")
+
+
 def katalog_situs():
     semua = []
     hal = 1
@@ -191,12 +215,7 @@ def main():
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", nama):
         mati("nama-dasar hanya huruf kecil, angka, dan tanda hubung, contoh: kenapa-langit-biru")
 
-    kunci = os.environ.get("KUNCI_LAB", "").strip()
-    if not kunci:
-        kunci_path = ROOT / "kunci-lab.txt"
-        kunci = kunci_path.read_text().strip() if kunci_path.exists() else ""
-    if not kunci:
-        mati("KUNCI_LAB belum diisi di Secrets Freebuff, dan kunci-lab.txt juga kosong/tidak ada (lihat PANDUAN-BIKIN-VIDEO.md langkah 3)")
+    kunci = kunci_situs()
 
     repo = os.environ.get("GH_REPO", "akhyarulf/nyasar-lab-freebuff").strip()
     tag_rilis = f"video/{nama}"
