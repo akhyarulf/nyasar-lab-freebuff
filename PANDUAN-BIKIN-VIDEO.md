@@ -87,7 +87,7 @@ Chat Freebuff hanya menerima teks. Untuk mp3:
 Kalau agen perlu push (misalnya supaya folder `videos/<slug>/` dan `naskah.txt` muncul di GitHub tanpa koneksi GitHub Freebuff), pakai token yang sama:
 
 ```sh
-sh scripts/dorong.sh origin main
+sh scripts/dorong.sh
 ```
 
 Skrip itu memakai `GH_TOKEN` untuk autentikasi HTTPS tanpa menulis token ke URL atau berkas.
