@@ -137,7 +137,7 @@ Situs (`nyasar-lab-video-pt0bm7.freebuff.site`) memutar video dari tautan GitHub
 
 Aturan unggah:
 
-- Selalu pakai `unggah-baru.py` untuk video baru. Jangan pakai skrip pengganti entri (`unggah-katalog.py`, `unggah-video.py`); jangan hapus video lain.
+- Selalu pakai `unggah-baru.py` untuk video baru. Jangan pakai skrip pengganti entri (`unggah-katalog.py`); jangan hapus video lain.
 - Video lama yang sudah ada di R2 Freebuff tetap diputar seperti biasa.
 - Aman diulang: kalau katalog sempat gagal, jalankan lagi perintah yang sama; rilis dan lampiran yang sudah ada dipakai ulang.
 - Cek hasil: buka `https://nyasar-lab-video-pt0bm7.freebuff.site`, pastikan video baru muncul, bisa diputar, dan video lama tetap ada.

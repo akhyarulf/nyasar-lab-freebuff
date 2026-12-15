@@ -2,12 +2,6 @@
   "name": "nyasar-lab",
   "version": "5.0.0",
   "private": true,
-  "scripts": {
-    "render": "node scripts/render.mjs",
-    "dev": "node scripts/render.mjs --dev",
-    "check": "node scripts/check.mjs",
-    "qc": "node scripts/qc.mjs"
-  },
   "dependencies": {
     "@react-three/fiber": "^8.17.10",
     "@remotion/captions": "4.0.548",

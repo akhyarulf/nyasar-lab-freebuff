@@ -32,7 +32,7 @@ Semua langkah ada di `films/<slug>/build.sh`.
 
 ## Video lama
 
-Empat video bawang dan uji Blueprint versi Remotion masih ada di `videos/` dan di situs. Video baru memakai Lemo penuh.
+Sisa Remotion dan video coba-coba sudah dihapus dari repo. Yang tersisa: film contoh `films/ke-mana-isi-klosetmu-pergi/` dan `videos/uji-blueprint-kloset/`. Semua video baru memakai Lemo penuh.
 
 ## Batas
 
