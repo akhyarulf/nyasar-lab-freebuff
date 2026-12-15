@@ -14,7 +14,7 @@ Mesin gambar, render, dan mux memakai pustaka **Lemo-Opuscar** di folder `lemo/`
 | Film | `films/<slug>/` — `index.html`, `main.js` (Canvas 2D), `timeline.mjs`, `fonts/`, `assets/`, `build.sh`, `mix.py` |
 | Mix suara | `scripts/campur.py` |
 | Cek timeline | `scripts/cek-timeline.mjs`, `scripts/ekspor-timeline.mjs` |
-| Unggah | `scripts/unggah-baru.py` (entri baru), `scripts/unggah-katalog.py` (ganti entri) |
+| Unggah | `scripts/unggah-baru.py` (entri baru: video + poster ke GitHub Releases, katalog ke situs), `scripts/unggah-katalog.py` (ganti entri, darurat) |
 
 ## Alur satu video
 

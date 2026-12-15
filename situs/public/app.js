@@ -226,7 +226,7 @@ function buka(butir, dorongSejarah) {
     s.textContent = t;
     tiraiTag.appendChild(s);
   });
-  tiraiUnduh.href = `${butir.videoUrl}?unduh=1`;
+  tiraiUnduh.href = butir.videoUrl.includes("/berkas/") ? `${butir.videoUrl}?unduh=1` : butir.videoUrl;
   captionAktif = butir.caption || {};
   pakaiCaption(platAktif);
   tiraiSalin.dataset.tautan = `${location.origin}${butir.tonton}`;

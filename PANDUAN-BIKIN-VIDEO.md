@@ -27,15 +27,20 @@ export LD_LIBRARY_PATH="/tmp/chlibs/usr/lib/x86_64-linux-gnu"
 export PATH="$PWD/lemo/.bin:$PATH"
 ```
 
-## 3. Siapkan kunci lab
+## 3. Siapkan kunci (hanya perlu saat mau unggah)
 
-`kunci-lab.txt` tidak ikut git. Ambil kuncinya dari penyimpanan pribadi kamu (atau Secrets Freebuff), lalu tulis ke file:
+Dua kunci, keduanya disimpan di Settings → Project settings → Secrets pada Freebuff, tidak pernah di-commit dan tidak pernah ditempel di chat:
+
+- `KUNCI_LAB` — kunci situs untuk menulis katalog. Nilainya sama dengan `env.KUNCI_LAB` di situs.
+- `GH_TOKEN` — token GitHub (fine-grained atau classic) dengan izin **Contents: read & write** pada repo ini, untuk mengunggah berkas ke GitHub Releases. Opsional: `GH_REPO` kalau reponya lain.
+
+Lalu tulis kunci situs ke berkas (sudah masuk `.gitignore`):
 
 ```sh
-printf '%s\n' 'ISI-KUNCI' > kunci-lab.txt
+printf '%s\n' "$KUNCI_LAB" > kunci-lab.txt
 ```
 
-File ini sudah masuk `.gitignore`. Jangan pernah di-commit dan jangan ditempel di chat.
+Kalau hanya membuat video dan belum mau unggah, lewati langkah ini.
 
 ## 4. Pilih gaya
 
@@ -107,13 +112,25 @@ ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,sampl
 Poster diambil dari frame film (pakai `still.mjs` Lemo), simpan sebagai PNG.
 
 ```sh
-python3 scripts/unggah-baru.py films/<slug>/out/final.mp4 poster.png <nama-dasar> "<Judul>" "<Ringkasan>" "<tag1,tag2>" <durasi-detik>
+python3 scripts/unggah-baru.py films/<slug>/out/final.mp4 poster.png <nama-dasar> "<Judul>" "<Ringkasan>" "<tag1,tag2>"
 ```
+
+Yang dilakukan skrip:
+
+1. Memeriksa mp4 dengan ffprobe: harus h264, 1080×1920, 30 fps, audio aac. Durasi diambil otomatis.
+2. Menolak kalau judul atau slug sudah ada di katalog.
+3. Membuat rilis GitHub dengan tag `video/<nama-dasar>`, lalu mengunggah `<nama-dasar>.mp4` dan `<nama-dasar>-poster.png` ke Releases (batas 2 GiB per berkas).
+4. Mendaftarkan entri baru di katalog situs dengan tautan video dan poster dari Releases.
+5. Memastikan entri masuk dan jumlah katalog bertambah satu.
+
+Situs (`nyasar-lab-video-pt0bm7.freebuff.site`) memutar video dari tautan GitHub Releases. Katalog tetap di situs Freebuff. Setelah push perubahan situs (`situs/`), situs perlu di-deploy ulang (Publish/Deploy) dari panel Freebuff.
 
 Aturan unggah:
 
-- Selalu pakai `unggah-baru.py` untuk video baru. Jangan pakai skrip pengganti entri; jangan hapus video lain.
-- Cek hasil: buka `https://nyasar-lab-video-pt0bm7.freebuff.site`, pastikan video baru muncul dan video lama tetap ada.
+- Selalu pakai `unggah-baru.py` untuk video baru. Jangan pakai skrip pengganti entri (`unggah-katalog.py`, `unggah-video.py`); jangan hapus video lain.
+- Video lama yang sudah ada di R2 Freebuff tetap diputar seperti biasa.
+- Aman diulang: kalau katalog sempat gagal, jalankan lagi perintah yang sama; rilis dan lampiran yang sudah ada dipakai ulang.
+- Cek hasil: buka `https://nyasar-lab-video-pt0bm7.freebuff.site`, pastikan video baru muncul, bisa diputar, dan video lama tetap ada.
 
 ## Masalah yang sering muncul
 
@@ -122,5 +139,7 @@ Aturan unggah:
 | Chrome gagal start / pustaka tidak ketemu | Jalankan ulang `sh scripts/siapkan-vm.sh`; pastikan `LD_LIBRARY_PATH=/tmp/chlibs/usr/lib/x86_64-linux-gnu` |
 | `lemo/.bin/ffmpeg` tidak ada | `sh scripts/siapkan-vm.sh` |
 | `voiceover ... lebih panjang dari DUR` | Perpanjang `DUR` di `timeline.mjs` |
-| Onggah ditolak 401 | Isi `kunci-lab.txt` dengan kunci yang benar |
+| Onggah ditolak 401 | Isi `kunci-lab.txt` dengan kunci yang benar (`printf '%s\n' "$KUNCI_LAB" > kunci-lab.txt`) |
+| `GH_TOKEN belum diisi` | Simpan token GitHub di Secrets dengan nama `GH_TOKEN` (izin Contents: read & write) |
+| `judul sudah ada di katalog` | Pakai judul lain; jangan menimpa video lama |
 | Layar render kosong di gaya WebGL | Coba tanpa gaya WebGL, atau set `LEMO_ANGLE=default`; VM ini tanpa GPU |

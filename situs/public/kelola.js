@@ -129,7 +129,7 @@ function baris(butir) {
   hapus.className = "ikon ikon--bahaya";
   hapus.textContent = "Hapus";
   hapus.addEventListener("click", async () => {
-    if (!confirm(`Hapus "${butir.judul}" beserta berkasnya?`)) return;
+    if (!confirm(`Hapus "${butir.judul}" dari katalog? Berkas di R2 ikut dihapus; berkas di GitHub Releases tidak.`)) return;
     const jawab = await fetch("/api/hapus", {
       method: "POST",
       headers: {"content-type": "application/json", ...kepala()},

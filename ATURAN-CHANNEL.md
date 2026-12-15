@@ -71,7 +71,7 @@ Tiga pengenal yang harus ada di tiap video:
    `node lemo/core/render/video.mjs films/<slug> --size 1080x1920 --fps 30 --workers 3 --out films/<slug>/out/video-raw.mp4`
 8. **Mux** —
    `sh lemo/core/render/mux.sh films/<slug>/out/video-raw.mp4 films/<slug>/mix.wav films/<slug>/out/final.mp4 30 2`
-9. **Unggah** — entri baru: `python3 scripts/unggah-baru.py <mp4> <poster.png> <nama-dasar> <judul> <ringkas> <tag1,tag2> [durasi]`. Ganti entri lama: `python3 scripts/unggah-katalog.py <slug> <id-katalog> <mp4>`. Jangan menghapus entri lain.
+9. **Unggah** — entri baru: `python3 scripts/unggah-baru.py <mp4> <poster.png> <nama-dasar> "<Judul>" "<Ringkasan>" "<tag1,tag2>"`. Video dan poster masuk ke GitHub Releases; katalog tetap di situs Freebuff. Jangan menghapus entri lain. Skrip pengganti entri hanya untuk darurat oleh pemilik.
 
 Semua langkah 5–8 bisa dijalankan sekaligus dengan `sh films/<slug>/build.sh` (dari root repo).
 
@@ -117,11 +117,23 @@ Semua langkah 5–8 bisa dijalankan sekaligus dengan `sh films/<slug>/build.sh` 
 
 ---
 
-## 10. Periksa sebelum unggah
+## 10. Aturan unggah dan simpan berkas
+
+- **Video dan poster** disimpan di GitHub Releases repo ini (satu rilis per video, tag `video/<nama-dasar>`). Batas per berkas di bawah 2 GiB; ukuran video tidak perlu dikecilkan demi kuota.
+- **Katalog dan situs** tetap di Freebuff (`nyasar-lab-video-pt0bm7.freebuff.site`, berkas `situs/`). Entri katalog menyimpan tautan video (`sumber`) dan poster dari Releases; entri lama boleh tetap memakai berkas R2.
+- **Kunci**: `KUNCI_LAB` (situs, lewat `kunci-lab.txt`) dan `GH_TOKEN` (GitHub Releases) hanya di Secrets Freebuff. Tidak pernah di chat, dokumen, atau commit.
+- **Nama**: `<nama-dasar>` huruf kecil, angka, tanda hubung. Judul dan slug tidak boleh sama dengan entri lain; skrip menolak duplikat.
+- **Jangan** menimpa, mengganti, atau menghapus entri lain saat unggah. Hapus entri hanya lewat halaman kelola oleh pemilik.
+- **Format final**: h264, 1080×1920, 30 fps, audio aac, mux −14 LUFS. Skrip menolak berkas yang tidak sesuai.
+- Setelah mengubah `situs/`, deploy ulang situs dari panel Freebuff.
+
+---
+
+## 11. Periksa sebelum unggah
 
 1. Durasi, fps, ukuran, codec, dan audio final sesuai format (cek dengan `ffprobe`).
 2. Loudness dan puncak sesuai target.
 3. Teks lolos `readcheck`; subtitle tidak menabrak unsur penting.
 4. Still di awal, tengah, akhir sudah dilihat.
 5. Kredit Lemo-Opuscar dan lisensi semua aset tercatat di `CREDITS.md` dan caption.
-6. Jumlah entri katalog tetap sama setelah unggah.
+6. Jumlah entri katalog bertambah satu setelah unggah, dan video lama tetap ada.

@@ -9,6 +9,8 @@ const aman = (teks) =>
 
 const teksJs = (isi) => JSON.stringify(isi).replace(/</g, "\\u003c");
 
+const unduhan = (u) => (String(u).includes("/berkas/") ? `${u}?unduh=1` : String(u));
+
 const detik = (d) => {
   if (!d) return "";
   const m = Math.floor(d / 60);
@@ -58,7 +60,7 @@ ${gambar ? `<meta property="og:image" content="${gambar}" />` : ""}
       ${butir.ringkas ? `<p class="ringkas">${ringkas}</p>` : ""}
       <div class="chips">${tag}</div>
       <div class="tombol-baris">
-        <a class="tombol" href="${aman(butir.videoUrl)}?unduh=1">Unduh video</a>
+        <a class="tombol" href="${aman(unduhan(butir.videoUrl))}">Unduh video</a>
         <button class="tombol tombol--garis" data-salin="${aman(butir.videoUrl)}">Salin tautan berkas</button>
       </div>
       <p class="kecil">Tautan halaman ini tetap: <span class="mono">/v/${aman(butir.slug)}</span></p>

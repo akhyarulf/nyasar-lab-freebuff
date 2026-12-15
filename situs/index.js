@@ -96,6 +96,18 @@ function urlBerkas(asal, key) {
   return new URL(`/berkas/${key.split("/").map(encodeURIComponent).join("/")}`, asal).toString();
 }
 
+// Video dan poster boleh disimpan di R2 (key) atau berupa tautan luar (sumber, poster).
+const alamatLuar = (s) => /^https?:\/\//i.test(String(s || ""));
+
+function tautanVideo(asal, b) {
+  return b.sumber ? b.sumber : urlBerkas(asal, b.key);
+}
+
+function tautanPoster(asal, b) {
+  if (!b.poster) return null;
+  return alamatLuar(b.poster) ? b.poster : urlBerkas(asal, b.poster);
+}
+
 /* ------------------------------------------------------------------ caption */
 // Caption siap tempel untuk Instagram, Facebook, TikTok, dan YouTube.
 // Dibuat dari judul, ringkasan, dan tag supaya tidak perlu menulis ulang.
@@ -136,8 +148,8 @@ function tampilkan(butir, asal) {
     ukuran: b.ukuran || 0,
     rasio: b.rasio || "9/16",
     dibuat: b.dibuat,
-    videoUrl: urlBerkas(asal, b.key),
-    posterUrl: b.poster ? urlBerkas(asal, b.poster) : null,
+    videoUrl: tautanVideo(asal, b),
+    posterUrl: tautanPoster(asal, b),
     tonton: `/v/${b.slug}`,
     caption: buatCaption(b),
   }));
@@ -192,11 +204,19 @@ async function simpanButir(request, env, url) {
   const lama = isi.id ? katalog.butir.find((b) => b.id === isi.id) : null;
   if (isi.id && !lama) return json({error: "Video itu tidak ada di katalog."}, 404);
 
-  const key = isi.key || lama?.key;
-  if (!key) return json({error: "Berkas video belum dipilih."}, 400);
+  const sumber = isi.sumber !== undefined ? String(isi.sumber || "").trim() : lama?.sumber || "";
+  if (sumber && !alamatLuar(sumber)) return json({error: "Tautan video harus diawali http:// atau https://."}, 400);
 
-  const info = await env.FILES.head(key);
-  if (!info) return json({error: "Berkas videonya tidak ditemukan di penyimpanan."}, 404);
+  const poster = isi.poster !== undefined ? isi.poster || null : lama?.poster || null;
+  if (poster && String(poster).includes("://") && !alamatLuar(poster)) {
+    return json({error: "Tautan poster harus diawali http:// atau https://."}, 400);
+  }
+
+  const key = isi.key || lama?.key || null;
+  if (!key && !sumber) return json({error: "Berkas video belum dipilih."}, 400);
+
+  const info = key ? await env.FILES.head(key) : null;
+  if (key && !info) return json({error: "Berkas videonya tidak ditemukan di penyimpanan."}, 404);
 
   let slug = lama?.slug || slugkan(isi.judul);
   if (!lama || slug !== slugkan(isi.judul)) {
@@ -215,8 +235,9 @@ async function simpanButir(request, env, url) {
     durasi: Number(isi.durasi || lama?.durasi || 0),
     rasio: isi.rasio || lama?.rasio || "9/16",
     key,
-    poster: isi.poster || lama?.poster || null,
-    ukuran: info.size,
+    sumber: sumber || null,
+    poster,
+    ukuran: info ? info.size : Number(isi.ukuran || lama?.ukuran || 0),
     dibuat: lama?.dibuat || new Date().toISOString(),
     diubah: new Date().toISOString(),
   };
@@ -249,8 +270,8 @@ async function hapusButir(request, env, url) {
 
   if (isi.berkas !== false) {
     for (const b of kena) {
-      await env.FILES.delete(b.key);
-      if (b.poster) await env.FILES.delete(b.poster);
+      if (b.key) await env.FILES.delete(b.key);
+      if (b.poster && !alamatLuar(b.poster)) await env.FILES.delete(b.poster);
     }
   }
   return json({ok: true, dihapus: kena.length});

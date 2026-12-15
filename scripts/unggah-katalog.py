@@ -1,3 +1,5 @@
+# DARURAT SAJA: ganti berkas entri katalog yang sudah ada di R2 situs.
+# Untuk video baru, pakai scripts/unggah-baru.py (GitHub Releases + katalog).
 # Unggah hasil render ke penyimpanan situs lalu perbarui entri katalog yang sudah ada.
 # Pakai: python3 scripts/unggah-katalog.py <slug-folder> <id-katalog> <berkas.mp4>
 # Kunci lab dibaca dari kunci-lab.txt (tidak pernah dicetak).
