@@ -31,6 +31,16 @@ export const prepare = (slug) => {
   if (fs.existsSync(stt)) fs.copyFileSync(stt, path.join(pub, "stt.json"));
   else fs.rmSync(path.join(pub, "stt.json"), {force: true});
 
+  // Gambar pendukung (mis. foto kolase): videos/<slug>/foto/ disalin ke public/foto/.
+  const foto = path.join(dir, "foto");
+  const pubFoto = path.join(pub, "foto");
+  fs.rmSync(pubFoto, {recursive: true, force: true});
+  if (fs.existsSync(foto)) fs.cpSync(foto, pubFoto, {recursive: true});
+
   fs.copyFileSync(path.join(dir, "Video.tsx"), path.join(cur, "Video.tsx"));
+  // timeline.mjs (opsional, gaya Lemo): satu sumber kebenaran untuk kamera, teks, skor, foley, subtitle.
+  const tl = path.join(dir, "timeline.mjs");
+  if (fs.existsSync(tl)) fs.copyFileSync(tl, path.join(cur, "timeline.mjs"));
+  else fs.rmSync(path.join(cur, "timeline.mjs"), {force: true});
   return report;
 };

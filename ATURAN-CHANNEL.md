@@ -1,165 +1,127 @@
-# Aturan Channel Nyasar Lab (versi baru)
+# Aturan Channel Nyasar Lab — mesin Lemo
 
-Berlaku untuk semua video baru. Menggantikan aturan gaya lama, yang sudah dibuang.
-Logo tetap. Gaya visual, karakter, dan aturan channel dibuat ulang.
+Berlaku untuk semua video baru. Aturan lama (diorama 3D dengan Remotion dan rujukan skill) sudah tidak dipakai.
 
-Yang disimpan dari masa lama hanya voice over, di `vo-lama/`.
-
-Arah acuan: `uji-gaya/` (empat uji cahaya) dan `uji-karakter/` (tiga opsi siluet).
+Mesin gambar, render, dan mux memakai pustaka **Lemo-Opuscar** di folder `lemo/`. Yang tetap milik kita: naskah, fakta, voice over manual, campuran suara, dan semua keputusan kreatif.
 
 ---
 
-## 1. Identitas channel dalam satu kalimat
+## 1. Identitas channel
 
-Nyasar Lab membuat diorama kecil yang terlihat nyata, diambil dengan kamera samping yang tenang,
-lalu satu benda atau satu tokoh kecil dibesarkan supaya pertanyaan sainsnya terbaca.
+Nyasar Lab membuat video penjelasan sains pendek: satu pertanyaan, satu gaya gambar dari pustaka Lemo-Opuscar, satu jawaban yang terlihat.
 
-Penonton harus bisa mengenali channel ini dari tiga hal, tanpa melihat logo:
+Tiga pengenal yang harus ada di tiap video:
 
-1. **Diorama potong tanah**: benda duduk di atas tanah yang dipotong, bukan di latar polos.
-2. **Cahaya alami satu matahari**: bayangan lembut, langit satu warna, kabut tipis di kejauhan.
-3. **Siluet karakter tanpa wajah**: satu tokoh kecil, satu warna aksen, tidak pernah tersenyum.
-
----
-
-## 2. Yang berubah dari aturan lama
-
-| Lama | Baru |
-|---|---|
-| Gaya mainan 3D: jaket teal, topi kuning, warna mentah | Gaya diorama realistis: kain krem, tanah coklat, satu aksen |
-| Karakter tidak boleh jadi pemeran utama | Karakter boleh jadi pemeran utama, tapi tetap tanpa wajah |
-| Palet tujuh warna dipakai bebas | Dua warna netral (tanah, kain) + satu aksen; maksimal empat warna |
-| Langit pucat atau warna solid berani | Langit satu warna lembut, sesuai waktu: siang, sore, malam |
-| Kamera dekat dan banyak gerak | Kamera samping yang tenang, satu gerakan besar per adegan |
-
-Yang **tidak** berubah: tanpa AI, voice over manual, tanpa tautan di caption, angka ditulis dengan huruf,
-kata "lho" dilarang, dan kunci lab tidak pernah muncul di chat.
+1. **Logo lama** Nyasar Lab (`nyasarlab-logo.png`) di penutup.
+2. **Naskah bahasa Indonesia ngobrol**, dibuka dengan pertanyaan.
+3. **Kredit Lemo-Opuscar** di caption dan di `CREDITS.md` film.
 
 ---
 
-## 3. Palet
+## 2. Yang tetap (tidak boleh berubah)
 
-Dua lapis. Lapis pertama netral dan selalu ada. Lapis kedua satu aksen.
-
-**Netral (dasar diorama):**
-
-| Peran | Contoh |
-|---|---|
-| Tanah | `#7a4a2b`, `#8a5a3a`, `#2b2622` (malam) |
-| Rumput | `#6f9b3e`, `#8e9a4c`, `#2c4436` (malam) |
-| Kain / dinding | `#e8e0d2`, `#e9dfcb`, `#c2bcae` |
-| Langit | `#cfe3ef` (siang), `#f4d3af` (sore), `#141a2e` (malam) |
-
-**Aksen, pilih satu per video:** koral `#FF6B5B`, kuning `#FFC145`, teal `#1FA99B`.
-Aksen hanya untuk hal yang sedang dibahas: syal tokoh, satu benda penting, atau satu label.
-Jangan memakai dua aksen sekaligus.
-
-Aturan kontras: benda terang tidak boleh berdiri di langit terang. Kalau kainnya krem,
-taruh di depan tanah gelap atau pohon, bukan di depan langit.
+- Tanpa API AI.
+- Voice over manual dari ElevenLabs, bukan TTS otomatis.
+- Caption tanpa tautan.
+- Angka di naskah dan subtitle ditulis dengan huruf.
+- Kata "lho" dilarang.
+- Kunci lab tidak pernah muncul di chat, di berkas, atau di video.
+- Logo lama tetap `nyasarlab-logo.png`.
+- Unggah tidak menghapus video lain.
 
 ---
 
-## 4. Cahaya dan waktu
+## 3. Format teknis
 
-Tiga suasana tetap. Pilih satu per video, jangan campur.
-
-| Suasana | Langit | Matahari | Kekuatan | Exposure | Dipakai untuk |
-|---|---|---|---|---|---|
-| Siang | `#cfe3ef` | `[7, 15, 10]` | 2.4 | 1.05 | topik sehari-hari, penjelasan proses |
-| Sore | `#f4d3af` | `[13, 7, 6]` | 2.9 | 1.0 | topik yang terasa hangat atau nostalgia |
-| Malam | `#141a2e` | `[5, 9, -7]` | 1.05 | 1.35 | topik gelap, tidur, ruang, ketakutan |
-| Studio | `#f2eee6` | `[5, 13, 9]` | 1.75 | 1.08 | topik yang butuh benda dibandingkan |
-
-Aturan cahaya:
-
-- Satu matahari saja. Jangan menambah lampu sendiri, kecuali satu sorotan kecil di malam.
-- Kabut tipis selalu ada di luar studio. Contoh: `{color: "#cfe3ef", near: 30, far: 85}`.
-- Malam tidak boleh jadi hitam. Naikkan exposure dan pertahankan satu bidang terang (jendela, lentera, kain krem).
-- Bayangan jangan dimatikan. Bayangan lembut itu yang membuat diorama terasa nyata.
+- Vertikal **1080×1920**, **30 fps**.
+- Durasi **30–50 detik** (target sekitar 45 detik; boleh ada ekor hening setelah VO selesai).
+- Video H.264, 30 fps tetap (format piksel mengikuti keluaran Lemo, bawaan `yuvj420p`).
+- Audio AAC 48 kHz; target **−14 LUFS**, LRA ≤ 11, true peak ≤ −1 dBTP (diatur oleh `lemo/core/render/mux.sh`).
+- Font dan gambar yang dipakai ada di folder film, bukan tautan internet saat render.
 
 ---
 
-## 5. Kamera
+## 4. Gaya
 
-Kamera samping, tinggi sekitar tiga meter, jarak dua puluh satu sampai dua puluh dua meter,
-fov tiga puluh delapan. Ini yang membuat diorama terbaca seperti potret, bukan seperti layar mainan.
-
-- Satu gerakan besar per adegan: dorong masuk, tarik keluar, atau geser menyusuri tanah.
-- Gerak kecil terus-menerus boleh, tapi pelan: satu meter per dua detik paling cepat.
-- Jangan orbit penuh dan jangan kamera goyang. Getaran hanya untuk satu hentakan.
-- Potong antar adegan dengan gerak kamera, bukan dengan efek. Kalau perlu potong tajam,
-  tutup dengan satu kilatan warna krem.
+- Satu video satu gaya dari pustaka Lemo (`lemo/styles/`).
+- Baca `STYLE.md` gaya itu **sebelum** menulis treatment.
+- Tulis treatment dulu: tiga calon struktur, pilih satu, logline, shot list, beat sheet, desain bunyi, subtitle. Baru buka `DEMO.md` untuk belajar teknik, bukan untuk meniru isi demo.
+- Catat semua adaptasi gaya di `CREDITS.md` film.
+- Wajib kredit: dokumen dan gaya Lemo-Opuscar berlisensi **CC BY-NC 4.0**; kode **MIT**. Sebut Lemo-Opuscar dan perubahan yang dilakukan.
+- Gaya yang tersedia: 99 gaya di `lemo/styles/` (pustaka Lemo-Opuscar lengkap), lihat `GAYA-RUJUKAN.md`. Belum ada gaya yang dikunci; boleh eksplor.
 
 ---
 
-## 6. Karakter
+## 5. Alur satu video (full Lemo)
 
-Tiga opsi siluet sudah dibuat di `uji-karakter/`: **Pengembara** (topi lebar, mantel, ransel),
-**Peneliti** (topi rimba, rompi, tas), **Penjaga** (topi kerucut, mantel panjang, lentera).
-Pilih satu, lalu pakai bentuk itu di semua video, tanpa mengubah proporsinya.
-Tinggi yang sudah dirender: A 1,97 m, B 1,86 m, C 2,14 m. Setelah dipilih, tinggi itu jadi patokan.
+1. **Topik dan naskah** — tulis `naskah.txt`, cek klaim, catat sumber di `FACTS.md`.
+2. **VO** — buat manual di ElevenLabs, simpan ke `films/<slug>/assets/voiceover.mp3`.
+3. **Treatment** — tulis di `TREATMENT.md`: struktur, logline, benchmark, shot list, beat sheet, bunyi, judul dan subtitle.
+4. **Film** — folder `films/<slug>/` berisi:
+   - `index.html` dan `main.js` — halaman gambar Canvas 2D dengan kontrak halaman Lemo.
+   - `timeline.mjs` — satu sumber semua waktu, kamera, cue, teks, label, skor, event, ambience.
+   - `fonts/`, `assets/`, `CREDITS.md`, `build.sh`, `mix.py`.
+5. **Periksa sebelum render**:
+   - `node lemo/core/render/events.mjs films/<slug> --size 1080x1920 --out films/<slug>/events.json`
+   - `node lemo/core/render/readcheck.mjs films/<slug> --step 0.04 --size 1080x1920`
+   - `node scripts/cek-timeline.mjs <slug>` (bila naskah dan SRT dicek dari timeline)
+   - `node lemo/core/render/still.mjs films/<slug> 2 10 20 42.7 --out <folder>` untuk still di beberapa detik; lihat sendiri, cocokkan dengan treatment.
+6. **Suara** — campur skor, foley, ambience, dan VO lewat `mix.py` film menjadi `mix.wav` (VO di tempat yang sama dengan timeline; musik dan foley di bawah VO).
+7. **Render gambar** —
+   `node lemo/core/render/video.mjs films/<slug> --size 1080x1920 --fps 30 --workers 3 --out films/<slug>/out/video-raw.mp4`
+8. **Mux** —
+   `sh lemo/core/render/mux.sh films/<slug>/out/video-raw.mp4 films/<slug>/mix.wav films/<slug>/out/final.mp4 30 2`
+9. **Unggah** — entri baru: `python3 scripts/unggah-baru.py <mp4> <poster.png> <nama-dasar> <judul> <ringkas> <tag1,tag2> [durasi]`. Ganti entri lama: `python3 scripts/unggah-katalog.py <slug> <id-katalog> <mp4>`. Jangan menghapus entri lain.
 
-Aturan bentuk:
-
-- Tinggi tetap sekitar dua meter. Jangan di-scale untuk membuatnya besar atau kecil.
-- Tanpa wajah, tanpa jari, tanpa rambut. Arah pandang dibaca dari topi dan bahu.
-- Satu warna aksen saja, dan warna itu sama di semua video. Ini pengenal kedua setelah siluet.
-- Kaki selalu menyentuh tanah. Benda yang dipegang selalu menempel di tangan.
-- Karakter boleh jadi pemeran utama: berjalan, menunjuk, mengangkat benda, memegang lentera.
-- Emosi disampaikan lewat bahasa tubuh: condong, berhenti, mundur, menoleh. Bukan lewat wajah.
-
-Kalau video butuh dua tokoh, tokoh kedua memakai bentuk yang sama dengan warna kain lebih gelap.
-Jangan membuat variasi bentuk baru.
-
----
-
-## 7. Caption di dalam video
-
-- Posisi `top` sekitar 1270. Subtitle mesin tetap di 1450 ke bawah.
-- Ukuran 84 sampai 104 px, tebal, satu baris, maksimal empat kata.
-- Di suasana terang: teks putih dengan bayangan gelap. Di studio: teks `#2b2a3c` tanpa bayangan.
-- Muncul dengan naik sedikit dan fade 0,35 detik. Jangan diketik huruf per huruf.
-- Data caption tetap bertipe `Caption` dari `@remotion/captions`, bukan teks bebas.
+Semua langkah 5–8 bisa dijalankan sekaligus dengan `sh films/<slug>/build.sh` (dari root repo).
 
 ---
 
-## 8. Naskah dan caption unggahan
+## 6. Kontrak halaman film (Lemo)
 
-- Durasi tiga puluh sampai lima puluh detik, sekitar enam puluh enam sampai seratus sepuluh kata.
-- Kalimat pertama pertanyaan. Bahasa ngobrol, pakai "kamu", "nih", "ternyata". Tanpa "lho".
-- Angka dan satuan ditulis dengan huruf.
-- Tiga sampai lima bagian, satu bagian satu adegan.
-- Caption unggahan: judul sekitar tujuh puluh karakter, ringkasan satu sampai dua kalimat,
-  tiga sampai enam tag. Tanpa tautan. Situs menambahkan `#nyasarlab`.
+- Halaman menyediakan `window.READY`, `window.render(t)` (harus deterministik untuk tiap t), `window.DUR`, `window.EV`, dan `window.TEXTS(t)`.
+- Semua waktu, teks, kamera, label, skor, dan event ada di `timeline.mjs`. Halaman hanya menggambar keadaan pada detik `t`.
+- Aset dan font dimuat dari folder film sendiri. Tidak ada permintaan jaringan atau API saat render.
+- Ukuran kanvas mengikuti ukuran layar yang diminta mesin render.
+
+---
+
+## 7. Naskah dan subtitle
+
+- Panjang **30–50 detik**, sekitar **66–110 kata**.
+- Kalimat pertama pertanyaan. Bahasa ngobrol: "kamu", "nih", "ternyata". Tanpa "lho".
+- Angka dan satuan ditulis dengan huruf di naskah dan subtitle.
+- Subtitle mengikuti ucapan VO; teks pada gambar mengikuti kaidah gaya (angka notasi gambar boleh dipakai di lembar/gambar, tidak dibacakan).
+- Caption unggahan: judul, ringkasan satu sampai dua kalimat, tiga sampai enam tag, tanpa tautan. Sebut gaya dan kredit Lemo-Opuscar.
+
+---
+
+## 8. Suara
+
+- VO manual, ditaruh di tempat yang sama dengan timeline.
+- Skor, foley, dan ambience dibuat sendiri oleh film (saat ini lewat `mix.py` film → `scripts/campur.py`). Alat audio Lemo (`lemo/core/audio/`: `sfx.py`, `sampler.py`, `pluck.py`) boleh dipakai bila cocok.
+- Musik dan foley diturunkan di bawah VO.
+- Target akhir di mux: −14 LUFS, LRA ≤ 11, puncak ≤ −1 dBTP.
 
 ---
 
 ## 9. Larangan
 
-- Jangan kembali ke gaya mainan: plastik mengkilap, warna mentah, sudut tajam.
-- Jangan memberi karakter mata, mulut, atau ekspresi.
-- Jangan memakai lebih dari satu aksen warna dalam satu video.
-- Jangan menaruh teks besar di bagian atas tiap adegan.
-- Jangan memakai angka di layar tanpa sumber kecil di bawahnya.
-- Jangan memakai efek: blur, dissolve berasap, kaca, gradien buatan tangan.
+- Jangan memakai API AI.
+- Jangan menaruh tautan di caption.
+- Jangan memakai kata "lho".
+- Jangan menghapus video lain saat unggah.
+- Jangan memakai gaya Lemo-Opuscar tanpa kredit dan tanpa catatan perubahan.
+- Jangan memakai aset (font, gambar, suara) tanpa lisensi yang jelas; catat semua di `CREDITS.md`.
+- Jangan mengubah logo lama.
 
 ---
 
-## 10. Periksa sebelum render penuh
+## 10. Periksa sebelum unggah
 
-1. Satu fokus per adegan, benda utama minimal sepertiga lebar layar.
-2. Hitung tinggi benda di layar dengan rumus `tinggi × 1920 / (2 × jarak × tan(fov/2))`.
-3. Caption tidak menutupi benda penting dan tidak masuk area subtitle.
-4. Kaki karakter menyentuh tanah, benda yang dipegang menempel di tangan.
-5. Langit dan benda utama tidak senada.
-6. Render still di frame pembuka, tengah, dan akhir. Lihat sendiri sebelum render MP4.
-
----
-
-## 11. Yang masih harus diputuskan
-
-- Pilihan siluet final: A, B, atau C.
-- Warna aksen tetap: koral, kuning, atau teal.
-- Apakah karakter selalu muncul, atau hanya di video tertentu.
-
-Setelah tiga hal itu diputuskan, aturan ini dikunci dan dipindahkan ke skill `nyasar-lab`.
+1. Durasi, fps, ukuran, codec, dan audio final sesuai format (cek dengan `ffprobe`).
+2. Loudness dan puncak sesuai target.
+3. Teks lolos `readcheck`; subtitle tidak menabrak unsur penting.
+4. Still di awal, tengah, akhir sudah dilihat.
+5. Kredit Lemo-Opuscar dan lisensi semua aset tercatat di `CREDITS.md` dan caption.
+6. Jumlah entri katalog tetap sama setelah unggah.

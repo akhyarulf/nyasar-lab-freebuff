@@ -13,6 +13,7 @@ const ALLOWED_IMPORTS = [
   /^\.\.\/kit3d$/,
   /^\.\.\/kit3d-hiasan$/,
   /^@remotion\/google-fonts\/[A-Za-z0-9]+$/,
+  /^\.\/timeline$/,
   // 3D: kit.tsx = low-poly flat (video lama), kit3d.tsx = 3D penuh (bevel + tekstur + ACES)
   /^three$/,
   /^@remotion\/three$/,

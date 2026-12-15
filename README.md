@@ -1,52 +1,38 @@
 # Nyasar Lab
 
-Diorama kecil yang terlihat nyata, diambil dengan kamera samping yang tenang, lalu satu benda atau satu tokoh kecil dibesarkan supaya pertanyaan sainsnya terbaca.
+Video penjelasan sains pendek: satu pertanyaan, satu gaya gambar dari pustaka Lemo-Opuscar, satu jawaban yang terlihat. Vertikal 1080×1920, 30 fps, sekitar 45 detik.
 
-Aturan channel ada di **`ATURAN-CHANNEL.md`**. Itu satu-satunya acuan. Berkas gaya lama sudah dibuang.
+Aturan channel ada di **`ATURAN-CHANNEL.md`**. Gaya yang tersedia ada di **`GAYA-RUJUKAN.md`**.
 
-## Mesin
+## Mesin: Lemo
 
-Mesin tetap: menyambungkan naskah dengan waktu kata, memasang suara, subtitle, dan logo, memeriksa berkas, lalu merender di GitHub Actions.
+Mesin gambar, render, dan mux memakai pustaka **Lemo-Opuscar** di folder `lemo/` (kode MIT, dokumen dan gaya CC BY-NC 4.0). Voice over tetap rekaman manual dari ElevenLabs.
 
 | Bagian | Berkas |
 |---|---|
-| Panggung dan benda | `src/kit3d.tsx` |
-| Hiasan dan properti | `src/kit3d-hiasan.tsx` |
-| Waktu, teks, subtitle, logo | `src/kit.tsx` |
-| Mesin waktu dan komposisi | `src/engine/`, `src/Root.tsx` |
-| Pemeriksa | `scripts/check.mjs`, `scripts/prepare.mjs` |
-| Render dan QC | `scripts/render.mjs`, `scripts/qc.mjs` |
-| Suara sintesis | `scripts/gen-sfx.mjs` ke `public/sfx/` |
-| Workflow | `.github/workflows/stt.yml`, `qc.yml`, `render.yml` |
-
-## Berkas satu video
-
-| Berkas | Asalnya |
-|---|---|
-| `videos/<slug>/Video.tsx` | dibuat di chat, mengikuti `ATURAN-CHANNEL.md` |
-| `videos/<slug>/naskah.txt` | dibuat di chat, persis seperti yang dibacakan |
-| `videos/<slug>/voiceover.mp3` | kamu buat di ElevenLabs, unggah manual |
-| `videos/<slug>/stt.json` | dibuat workflow **Buat stt.json** |
-| `videos/<slug>/music.mp3` | opsional |
+| Pustaka Lemo | `lemo/` — `core/` (render, mux, audio, font), `styles/`, `TECHNIQUE.md`, `DIRECTOR.md` |
+| Film | `films/<slug>/` — `index.html`, `main.js` (Canvas 2D), `timeline.mjs`, `fonts/`, `assets/`, `build.sh`, `mix.py` |
+| Mix suara | `scripts/campur.py` |
+| Cek timeline | `scripts/cek-timeline.mjs`, `scripts/ekspor-timeline.mjs` |
+| Unggah | `scripts/unggah-baru.py` (entri baru), `scripts/unggah-katalog.py` (ganti entri) |
 
 ## Alur satu video
 
-1. Tentukan topik, lalu cek klaim sainsnya.
-2. Tulis naskah dan konsep adegan sesuai aturan baru.
-3. Buat voice over di ElevenLabs dari HP, unduh mp3, unggah ke `videos/<slug>/voiceover.mp3`.
-4. Jalankan **Buat stt.json**, isi slug. Hasilnya `stt.json`.
-5. Minta `Video.tsx` dan taruh di folder yang sama.
-6. Jalankan **QC still** dengan daftar detik. Lihat PNG-nya.
-7. Jalankan **Render video**, isi slug. Unduh mp4 dari Artifacts hari itu juga.
+1. Topik, naskah, cek fakta (`FACTS.md`).
+2. VO manual ElevenLabs (`assets/voiceover.mp3`).
+3. Treatment (`TREATMENT.md`): struktur, shot list, beat sheet.
+4. Timeline dan halaman film di `films/<slug>/`.
+5. Periksa: events, readcheck, still.
+6. Mix suara → `mix.wav`.
+7. Render gambar dengan `lemo/core/render/video.mjs`.
+8. Mux dengan `lemo/core/render/mux.sh` (−14 LUFS, grain).
+9. Unggah ke katalog situs.
 
-## Uji konsep baru
+Semua langkah ada di `films/<slug>/build.sh`.
 
-- `uji-gaya/`: empat uji cahaya (siang, sore, malam, studio).
-- `uji-karakter/`: tiga siluet (Pengembara, Peneliti, Penjaga).
+## Video lama
 
-## Voice over lama
-
-Tiga voice over video lama disimpan di `vo-lama/`, satu mp3 per judul. Sisa berkas lama sudah dibuang.
+Empat video bawang dan uji Blueprint versi Remotion masih ada di `videos/` dan di situs. Video baru memakai Lemo penuh.
 
 ## Batas
 

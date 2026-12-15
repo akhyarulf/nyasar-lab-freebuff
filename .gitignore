@@ -25,3 +25,9 @@ referensi/sheet/
 
 # Kunci halaman kelola (jangan di-commit)
 kunci-lab.txt
+
+# Mesin Lemo (salinan lokal; dependensi & biner tidak ikut git)
+lemo/node_modules/
+lemo/.bin/
+films/*/out/
+films/*/mix.wav
