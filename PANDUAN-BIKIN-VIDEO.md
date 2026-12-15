@@ -55,7 +55,7 @@ Isi `videos/<slug>/`:
 | Berkas | Isi |
 |---|---|
 | `naskah.txt` | Naskah voice over |
-| `voiceover.mp3` | VO manual dari ElevenLabs |
+| `voiceover.mp3` | VO manual dari ElevenLabs (nama lain boleh, asal satu-satunya `.mp3` di folder) |
 | `timeline.mjs` | Satu sumber data: durasi, teks, kamera, skor, foley, subtitle |
 
 Isi `films/<slug>/` (salin pola dari `films/ke-mana-isi-klosetmu-pergi/`):
@@ -73,8 +73,16 @@ Isi `films/<slug>/` (salin pola dari `films/ke-mana-isi-klosetmu-pergi/`):
 Jebakan:
 
 - `timeline.mjs` ada di dua tempat dan isinya harus sama. Setelah mengubah, salin ulang: `cp videos/<slug>/timeline.mjs films/<slug>/timeline.mjs`.
-- `scripts/campur.py` membaca `videos/<slug>/voiceover.mp3`; `mix.py` di film harus memakai slug yang sama.
+- `scripts/campur.py` membaca `videos/<slug>/voiceover.mp3`; kalau tidak ada, ia memakai satu-satunya `.mp3` di folder itu, jadi nama unduhan ElevenLabs tidak perlu diganti. `mix.py` di film harus memakai slug yang sama.
 - Format nama berkas di situs: `<nama-dasar>.mp4` dan poster `.png`.
+
+### Mengirim VO dari HP ke akun Freebuff lain
+
+Chat Freebuff hanya menerima teks. Untuk mp3:
+
+1. Buat VO di ElevenLabs dari naskah, unduh mp3-nya.
+2. Di GitHub (web/HP), buka `videos/<slug>/` → **Add file → Upload files** → unggah mp3 dengan nama apa saja → Commit. Kalau foldernya belum ada, buat lewat **Add file → Create new file** dengan path `videos/<slug>/naskah.txt`.
+3. Di terminal akun Freebuff: `git pull`. `mix.py`/`scripts/campur.py` otomatis memakai `.mp3` itu.
 
 ## 6. Periksa bahan
 

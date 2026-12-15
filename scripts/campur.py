@@ -4,6 +4,7 @@ voice over ditaruh di tempatnya, musik di-duck di bawah suara, lalu ditulis out/
 
 Pakai: python3 scripts/campur.py <slug> [--tanpa-vo]
 Bahan: out/timeline-<slug>.json (dari scripts/ekspor-timeline.mjs) + videos/<slug>/voiceover.mp3
+(atau satu-satunya .mp3 di videos/<slug>/ kalau namanya lain)
 Tidak memakai API, tidak memakai library audio di luar numpy + ffmpeg (untuk decode mp3).
 """
 import json
@@ -325,7 +326,17 @@ def main():
     vo_len = 0.0
     if not TANPA_VO:
         ff = find_ffmpeg()
-        mp3 = os.path.join(ROOT, "videos", SLUG, "voiceover.mp3")
+        vdir = os.path.join(ROOT, "videos", SLUG)
+        mp3 = os.path.join(vdir, "voiceover.mp3")
+        if not os.path.isfile(mp3):
+            # Tanpa rename: pakai satu-satunya .mp3 di videos/<slug>/ (misalnya nama unduhan ElevenLabs).
+            kandidat = sorted(f for f in os.listdir(vdir) if f.lower().endswith(".mp3")) if os.path.isdir(vdir) else []
+            kandidat = [f for f in kandidat if not f.startswith(".")]
+            if not kandidat:
+                sys.exit(f"X  VO tidak ada: taruh satu berkas .mp3 di videos/{SLUG}/")
+            mp3 = os.path.join(vdir, kandidat[0])
+            if len(kandidat) > 1:
+                print(f"VO: ada {len(kandidat)} mp3 di videos/{SLUG}/, dipakai {kandidat[0]}")
         if not ff:
             sys.exit("X  ffmpeg tidak ditemukan (set env FF)")
         raw = subprocess.run([ff, "-v", "error", "-i", mp3, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
