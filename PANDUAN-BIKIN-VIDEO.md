@@ -84,6 +84,14 @@ Chat Freebuff hanya menerima teks. Untuk mp3:
 2. Di GitHub (web/HP), buka `videos/<slug>/` → **Add file → Upload files** → unggah mp3 dengan nama apa saja → Commit. Kalau foldernya belum ada, buat lewat **Add file → Create new file** dengan path `videos/<slug>/naskah.txt`.
 3. Di terminal akun Freebuff: `git pull`. `mix.py`/`scripts/campur.py` otomatis memakai `.mp3` itu.
 
+Kalau agen perlu push (misalnya supaya folder `videos/<slug>/` dan `naskah.txt` muncul di GitHub tanpa koneksi GitHub Freebuff), pakai token yang sama:
+
+```sh
+sh scripts/dorong.sh origin main
+```
+
+Skrip itu memakai `GH_TOKEN` untuk autentikasi HTTPS tanpa menulis token ke URL atau berkas.
+
 ## 6. Periksa bahan
 
 ```sh
