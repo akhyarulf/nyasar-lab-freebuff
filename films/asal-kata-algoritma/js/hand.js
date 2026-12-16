@@ -170,7 +170,7 @@ export function writeLatin(text, x, by, cap, clock, o = {}) {
     for (const poly of g.paths) {
       const P = poly.map(([px, py]) => { const yy = py * sk; return [X + (px + yy * slant) * k, by - yy * k + dy]; });
       const st = new Stroke(P, { kind: 'write', w: wu, color: o.color || (child ? 'kid' : 'white'), taper: .12, taperLen: .2, land: .6,
-        wob: child ? cap * .02 : cap * .006, wav: cap * 1.4, skip: .15, press: child ? .85 : 1, endSpecks: true, specks: .5, seed: (o.seed ?? 5) * 13 + out.length * 3.1, R: o.R });
+        wob: child ? cap * .02 : cap * .006, wav: cap * 1.4, skip: o.skip ?? .15, press: o.press ?? (child ? .85 : 1), endSpecks: true, specks: .5, seed: (o.seed ?? 5) * 13 + out.length * 3.1, R: o.R });
       const d = clamp(.025 + st.len / (cap * (o.lspeed ?? 40)), .025, .25);
       if (out.length) t += .008;
       st.t0 = t; st.t1 = t + d; t += d; out.push(st);

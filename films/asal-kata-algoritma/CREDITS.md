@@ -20,6 +20,10 @@
 - Semua tulisan papan memakai huruf Latin bahasa Indonesia (SVG font EMS), bukan goresan karakter Tionghoa.
 - Huruf kapur: putih untuk struktur, oranye untuk komponen yang dilacak (`Algor-` pada semua bentuk kata),
   kuning pucat untuk catatan tangan anak ("dari nama orang?").
+- Jam dinding (`stage.js`) digeser dari tengah papan (x 3200) ke kolom film (x 1600) supaya masuk bingkai vertikal saat kamera mundur.
+- Kameranya bergeser turun mengikuti pelajaran dan mendekat di tiap kata; bidikan lebar penutup memuat papan, baki, jam dinding, dinding, dan papan nama logo.
+- Catatan tangan anak diperbesar dan dipertebal; label `= cara berhitung` ditambahkan di bawah `Algorisme`; gambar tiga buku digambar ulang (sampul miring, punggung, garis halaman).
+- `js/hand.js` `writeLatin` menerima opsi `skip` dan `press` (dipakai untuk catatan anak).
 - Logo lama Nyasar Lab dipasang sebagai papan nama di dinding bawah papan (terlihat saat kamera mundur).
 - Subtitle memakai font B612 pada piring gelap di atas area aman bawah.
 - Naskah, voice over manual (ElevenLabs), jeda VO yang dipadatkan, skor, foley, waktu, teks, tata letak,

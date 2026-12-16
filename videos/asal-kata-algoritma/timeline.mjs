@@ -13,7 +13,7 @@ export const T = {
   title: 0.35, sebelum: 3.42, baghdad: 6.65, khwarizmi: 8.30,
   baitul: 12.65, rumah: 15.05, buku: 15.85, india: 19.00, nol: 22.55,
   wipe0: 24.62, wipe1: 25.42,
-  latin: 25.55, algoritmi: 27.55, algorisme: 30.55, algoritma: 34.10,
+  latin: 25.55, algoritmi: 27.55, algorisme: 30.55, arti: 32.45, algoritma: 34.10,
   garis: 38.60, centang: 37.65, wall: 46.25, logo: 46.55,
 };
 
@@ -103,6 +103,7 @@ ev(T.latin, "letter", { dur: 0.9, gain: 0.3 });
 ev(T.algoritmi, "letter", { dur: 1.9, gain: 0.36 });
 ev(29.2, "tick", { gain: 0.38 });
 ev(T.algorisme, "letter", { dur: 1.7, gain: 0.34 });
+ev(T.arti, "letter", { dur: 0.75, gain: 0.28 });
 ev(T.algoritma, "letter", { dur: 2.1, gain: 0.36 });
 ev(T.centang, "tick", { gain: 0.36 });
 ev(T.garis, "slide", { dur: 0.5, gain: 0.26 });

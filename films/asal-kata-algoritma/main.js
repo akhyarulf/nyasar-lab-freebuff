@@ -37,7 +37,7 @@ const reg = (id, arr, text, t1 = DUR) => {
 function put(id, parts, by, cap, t, o = {}) {
   const arr = []; let x = o.x ?? X0, tt = t;
   for (const p of parts) {
-    const st = writeLatin(p.txt, x, by, cap, tt, { lspeed: o.lspeed ?? 135, seed: (o.seed ?? 1) + arr.length * 3, color: p.color || 'white', hand: o.hand, ltrack: o.ltrack });
+    const st = writeLatin(p.txt, x, by, cap, tt, { lspeed: o.lspeed ?? 135, seed: (o.seed ?? 1) + arr.length * 3, color: p.color || 'white', hand: o.hand, ltrack: o.ltrack, lw: o.lw ?? (cap < 70 ? .085 : .068) });
     arr.push(...st); x = st.x; tt = st.end + (o.gap ?? 0.03);
   }
   add(arr, o.phase || 'pre');
@@ -46,15 +46,16 @@ function put(id, parts, by, cap, t, o = {}) {
   return arr;
 }
 // catatan tangan anak (kapur kuning pucat) — sudah ada di papan sebelum film mulai, seperti demo
+let NOTE_X = 0;
 {
-  const txt = 'dari nama orang?', cap = 40;
-  const w = latinWidth(txt, cap, 'child');
-  const arr = writeLatin(txt, 2100 - w, 285, cap, -20, { hand: 'child', lspeed: 80, seed: 7, ltrack: 1 });
+  const txt = 'dari nama orang?', cap = 58;
+  NOTE_X = 2150 - latinWidth(txt, cap, 'child');
+  const arr = writeLatin(txt, NOTE_X, 300, cap, -20, { hand: 'child', lspeed: 80, seed: 7, ltrack: 1, lw: .1, skip: .07, press: .96 });
   add(arr, 'pre'); reg('tanya', arr, txt);
 }
 
 // BABAK 1 — pertanyaan, tokoh, tempat, buku (nanti dihapus satu kali)
-put('title', [{ txt: 'Algor', color: 'orange' }, { txt: 'itma?', color: 'white' }], 470, 120, T.title, { lspeed: 105, seed: 11 });
+put('title', [{ txt: 'Algor', color: 'orange' }, { txt: 'itma?', color: 'white' }], 490, 120, T.title, { lspeed: 105, seed: 11 });
 put('sebelum', [{ txt: 'sebelum komputer' }], 620, 46, T.sebelum, { lspeed: 150, seed: 12, wiped: true });
 put('baghdad', [{ txt: 'Baghdad' }], 760, 58, T.baghdad, { lspeed: 140, seed: 13, wiped: true });
 put('khwarizmi', [{ txt: 'Al-Khwarizmi', color: 'orange' }], 945, 96, T.khwarizmi, { lspeed: 100, seed: 14, wiped: true });
@@ -62,22 +63,27 @@ put('baitul', [{ txt: 'Baitul Hikmah' }], 1090, 60, T.baitul, { lspeed: 120, see
 put('rumah', [{ txt: 'rumah ilmu' }], 1165, 42, T.rumah, { lspeed: 130, seed: 16, wiped: true });
 put('india', [{ txt: 'angka India' }], 1330, 66, T.india, { lspeed: 125, seed: 17, wiped: true });
 put('nol', [{ txt: '0' }], 1332, 100, T.nol, { lspeed: 120, seed: 18, wiped: true, x: X0 + latinWidth('angka India', 66) + 70 });
-// tumpukan tiga buku (kapur putih) di kanan "Baitul Hikmah": buku dari banyak bangsa
+// rak buku (kapur putih) di kanan "Baitul Hikmah": buku-buku dari banyak bangsa
 {
-  const lb = (x0, y0, x1, y1, t) => {
-    const st = new Stroke([[x0, y0], [x1, y0 - 2], [x1 - 3, y1], [x0 + 2, y1 + 2], [x0, y0]], { kind: 'write', w: 7, color: 'white', taper: .08, taperLen: .15, land: .8, wob: 1.2, wav: 120, skip: .12, endSpecks: true, specks: .5, seed: 40 + Math.round(x0) });
-    st.t0 = t; st.t1 = t + 0.5; return st;
+  const BK = [];
+  const seg = (pts, t0, dur, sd, wd = 6.5) => {
+    const st = new Stroke(pts, { kind: 'write', w: wd, color: 'white', taper: .08, taperLen: .14, land: .8, wob: 1.0, wav: 120, skip: .08, endSpecks: true, specks: .5, seed: sd });
+    st.t0 = t0; st.t1 = t0 + dur; return st;
   };
-  const lsp = (x0, y0, x1, y1, t) => {
-    const st = new Stroke([[x0, y0], [x1, y1]], { kind: 'write', w: 6, color: 'white', taper: .1, taperLen: .2, land: .6, wob: 0.8, wav: 90, skip: .1, seed: 50 + Math.round(x0) });
-    st.t0 = t; st.t1 = t + 0.18; return st;
+  const pile = (L, R, yb, Tp, dx, t0, sd) => {     // satu buku berdiri; dx > 0 = miring ke kanan
+    let tt = t0;
+    const one = (pts, dur, wd) => { BK.push(seg(pts, tt, dur, sd++, wd)); tt += dur + .03; };
+    one([[L, yb], [L + dx, Tp]], .2); one([[L + dx, Tp], [R + dx, Tp - 2]], .1); one([[R + dx, Tp - 2], [R, yb]], .2); one([[L + dx + 5, Tp + 24], [R + dx - 5, Tp + 22]], .09, 5.5);
   };
-  const t0 = T.buku;
-  const books = [lb(1828, 1110, 2098, 1156, t0), lsp(1858, 1113, 1858, 1154, t0 + .5),
-    lb(1838, 1060, 2100, 1106, t0 + .6), lsp(1868, 1063, 1868, 1104, t0 + 1.1),
-    lb(1828, 1012, 2098, 1056, t0 + 1.25), lsp(1858, 1015, 1858, 1054, t0 + 1.75)];
-  add(books, 'pre'); books.forEach(s => { s.wiped = true; });
-  reg('buku', books, 'tiga buku', T.wipe0);
+  BK.push(seg([[1806, 1162], [2118, 1158]], T.buku, .3, 431, 7.5));
+  const tb = T.buku + .3;
+  pile(1824, 1872, 1158, 1040, 0, tb, 441);
+  pile(1878, 1924, 1158, 1020, 0, tb + .28, 451);
+  pile(1930, 1982, 1158, 1036, 0, tb + .56, 461);
+  pile(1988, 2038, 1158, 1016, 0, tb + .84, 471);
+  pile(2050, 2094, 1158, 1032, 26, tb + 1.12, 481);
+  add(BK, 'pre'); BK.forEach(s => { s.wiped = true; });
+  reg('buku', BK, 'rak buku', T.wipe0);
 }
 
 // BABAK 2 — satu kali hapus, lalu nama itu berubah bentuk di tempat yang sama
@@ -85,18 +91,19 @@ const wipeTime = T.wipe1;
 const lat = put('latin', [{ txt: 'bahasa Latin' }], 660, 48, T.latin, { lspeed: 150, seed: 21 });
 const alg1 = put('algoritmi', [{ txt: 'Algor', color: 'orange' }, { txt: 'itmi', color: 'white' }], 870, 118, T.algoritmi, { lspeed: 110, seed: 22, phase: 'post' });
 const alg2 = put('algorisme', [{ txt: 'Algor', color: 'orange' }, { txt: 'isme', color: 'white' }], 1090, 118, T.algorisme, { lspeed: 110, seed: 23, phase: 'post' });
-const alg3 = put('algoritma', [{ txt: 'Algor', color: 'orange' }, { txt: 'itma', color: 'white' }], 1350, 128, T.algoritma, { lspeed: 110, seed: 24, phase: 'post' });
+put('arti', [{ txt: 'artinya: cara berhitung' }], 1196, 42, T.arti, { lspeed: 145, seed: 25, phase: 'post', lw: .085 });
+const alg3 = put('algoritma', [{ txt: 'Algor', color: 'orange' }, { txt: 'itma', color: 'white' }], 1372, 128, T.algoritma, { lspeed: 110, seed: 24, phase: 'post' });
 // garis bawah oranye hanya di bawah "Algor" (komponen yang dilacak)
 {
   const wA = latinWidth('Algor', 128);
-  const ul = new Stroke([[X0 - 6, 1387], [X0 + wA + 4, 1383]], { kind: 'write', w: 9, color: 'orange', taper: .05, taperLen: .2, land: .6, wob: 1.2, wav: 9, skip: .1, endSpecks: true, specks: .8, seed: 77 });
+  const ul = new Stroke([[X0 - 6, 1409], [X0 + wA + 4, 1405]], { kind: 'write', w: 9, color: 'orange', taper: .05, taperLen: .2, land: .6, wob: 1.2, wav: 9, skip: .1, endSpecks: true, specks: .8, seed: 77 });
   ul.t0 = T.garis; ul.t1 = T.garis + 0.55;
   add([ul], 'post');
   reg('garis', [ul], 'garis bawah', DUR);
 }
 // centang putih di kiri catatan anak: jawabannya "ya"
 {
-  const st = new Stroke([[1470, 258], [1500, 290], [1538, 214]], { kind: 'write', w: 9, color: 'white', taper: .12, taperLen: .2, land: .8, wob: 0.6, wav: 80, skip: .1, endSpecks: true, specks: .5, seed: 78 });
+  const st = new Stroke([[NOTE_X - 112, 268], [NOTE_X - 76, 308], [NOTE_X - 16, 218]], { kind: 'write', w: 12, color: 'white', taper: .12, taperLen: .2, land: .8, wob: 0.6, wav: 80, skip: .08, endSpecks: true, specks: .5, seed: 78 });
   st.t0 = T.centang; st.t1 = T.centang + 0.32;
   add([st], 'post');
 }
@@ -136,12 +143,12 @@ function drawWet(ctx, t, v) {
     fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(.2, 'rgba(0,0,0,1)'); fg.addColorStop(.8, 'rgba(0,0,0,1)'); fg.addColorStop(1, 'rgba(0,0,0,0)');
     wx.fillStyle = fg; wx.fillRect(w.x0 - 100, w.y0 - 60, w.xEnd - w.x0 + 300, w.y1 - w.y0 + 120); wx.globalCompositeOperation = 'source-over'; }
   wx.globalCompositeOperation = 'source-in'; wx.setTransform(1, 0, 0, 1, 0, 0);
-  wx.fillStyle = 'rgba(0,12,7,.34)'; wx.fillRect(0, 0, W, H);
+  wx.fillStyle = 'rgba(0,12,7,.44)'; wx.fillRect(0, 0, W, H);
   wx.globalCompositeOperation = 'source-atop'; wx.setTransform(...v.m);
-  wx.globalAlpha = .22; wx.drawImage(WETN, w.x0, w.y0 - 40, w.xEnd - w.x0 + 80, w.y1 - w.y0 + 80); wx.globalAlpha = 1;
+  wx.globalAlpha = .28; wx.drawImage(WETN, w.x0, w.y0 - 40, w.xEnd - w.x0 + 80, w.y1 - w.y0 + 80); wx.globalAlpha = 1;
   const sh = wx.createLinearGradient(0, w.y0 - 20, 0, w.y1 + 20);
-  sh.addColorStop(0, 'rgba(185,215,200,.2)'); sh.addColorStop(.22, 'rgba(185,215,200,.08)'); sh.addColorStop(.6, 'rgba(185,215,200,0)'); sh.addColorStop(1, 'rgba(185,215,200,.04)');
-  wx.fillStyle = sh; wx.fillRect(w.x0, w.y0 - 60, w.xEnd - w.x0 + 120, w.y1 - w.y0 + 120);
+  sh.addColorStop(0, 'rgba(185,215,200,.26)'); sh.addColorStop(.22, 'rgba(185,215,200,.1)'); sh.addColorStop(.6, 'rgba(185,215,200,0)'); sh.addColorStop(1, 'rgba(185,215,200,.04)');
+  wx.globalCompositeOperation = 'source-atop'; wx.fillStyle = sh; wx.fillRect(w.x0, w.y0 - 60, w.xEnd - w.x0 + 120, w.y1 - w.y0 + 120); wx.globalCompositeOperation = 'source-over';
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = fade; ctx.drawImage(wetC, 0, 0); ctx.restore();
 }
 
@@ -155,15 +162,15 @@ function wipePath(t) {
 
 // ---------------------------------------------------------------- kamera (diatur untuk bingkai 1920 lebar; diskalakan KS)
 const SH = [
-  { t0: 0, keys: [[0, 1600, 620, 1.70], [1.7, 1600, 660, 1.67], [3.42, 1600, 760, 1.64]] },
-  { t0: 3.42, keys: [[3.42, 1600, 780, 1.64], [6.65, 1600, 860, 1.62]] },
-  { t0: 6.65, keys: [[6.65, 1600, 880, 1.62], [8.3, 1615, 900, 1.66], [12.65, 1600, 930, 1.63]] },
-  { t0: 12.65, keys: [[12.65, 1600, 930, 1.63], [15.1, 1625, 990, 1.66], [18.9, 1600, 1010, 1.63]] },
-  { t0: 18.9, keys: [[18.9, 1600, 1020, 1.64], [22.6, 1635, 1110, 1.70], [25.42, 1635, 1120, 1.70]] },
-  { t0: 25.42, keys: [[25.42, 1635, 1120, 1.70], [26.6, 1600, 960, 1.64], [30.55, 1600, 970, 1.62]] },
-  { t0: 30.55, keys: [[30.55, 1600, 980, 1.62], [34.1, 1610, 1010, 1.66], [36.85, 1600, 1040, 1.64]] },
-  { t0: 36.85, keys: [[36.85, 1600, 1040, 1.64], [40.4, 1600, 990, 1.66], [46.25, 1600, 980, 1.64]] },
-  { t0: 46.25, keys: [[46.25, 1600, 980, 1.64], [47.4, 1600, 1280, 0.86], [DUR + 1, 1600, 1280, 0.85]] },
+  { t0: 0, keys: [[0, 1600, 560, 1.72], [1.7, 1600, 575, 1.70], [3.42, 1600, 620, 1.68]] },
+  { t0: 3.42, keys: [[3.42, 1600, 600, 1.66], [6.65, 1600, 760, 1.64]] },
+  { t0: 6.65, keys: [[6.65, 1600, 820, 1.66], [8.3, 1610, 870, 1.70], [10.6, 1605, 930, 1.68], [12.65, 1600, 960, 1.64]] },
+  { t0: 12.65, keys: [[12.65, 1600, 980, 1.64], [15.2, 1620, 1060, 1.70], [18.9, 1600, 1120, 1.66]] },
+  { t0: 18.9, keys: [[18.9, 1600, 1140, 1.66], [21.5, 1600, 1220, 1.70], [22.7, 1620, 1230, 1.70], [25.42, 1620, 1240, 1.70]] },
+  { t0: 25.42, keys: [[25.42, 1620, 1240, 1.70], [26.5, 1600, 760, 1.66], [27.6, 1610, 820, 1.68], [30.55, 1600, 900, 1.66]] },
+  { t0: 30.55, keys: [[30.55, 1600, 900, 1.66], [31.8, 1610, 1040, 1.70], [34.1, 1600, 1120, 1.70], [36.85, 1600, 1160, 1.72]] },
+  { t0: 36.85, keys: [[36.85, 1600, 1160, 1.72], [38.8, 1600, 1145, 1.72], [41.5, 1600, 1135, 1.70], [46.25, 1600, 1120, 1.68]] },
+  { t0: 46.25, keys: [[46.25, 1600, 1120, 1.68], [47.5, 1600, 1100, 0.86], [DUR + 1, 1600, 1100, 0.85]] },
 ];
 SH.forEach((s, i) => { s.t1 = i + 1 < SH.length ? SH[i + 1].t0 : 1e9; });
 function camAt(t) {

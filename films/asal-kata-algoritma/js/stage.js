@@ -93,8 +93,8 @@ export function bakeWall() {
   chalkStick(c, 1010, TY + 19, 70, 9, [236, 233, 222], .03);
   chalkStick(c, 1105, TY + 18, 36, 9, [240, 150, 86], .1);           // the short orange stub
   chalkStick(c, 5600, TY + 18, 88, 9, [236, 233, 222], .02);
-  // wall clock above the middle of the board: 7:58
-  const cx = 3200, cy = -560, rr = 200;
+  // wall clock above the film's column of the board: 7:58 (digeser dari tengah papan 3200 ke x kolom 1600)
+  const cx = 1600, cy = -680, rr = 190;
   c.save(); c.filter = 'blur(14px)'; c.fillStyle = 'rgba(30,26,20,.4)'; c.beginPath(); c.arc(cx + 14, cy + 18, rr + 8, 0, 6.29); c.fill(); c.restore();
   c.fillStyle = '#2a2a28'; c.beginPath(); c.arc(cx, cy, rr + 16, 0, 6.29); c.fill();
   const fg = c.createRadialGradient(cx - 40, cy - 60, 10, cx, cy, rr); fg.addColorStop(0, '#f6f3ea'); fg.addColorStop(1, '#d9d4c6');
