@@ -19,6 +19,8 @@ if [ -z "$PLAYWRIGHT_CHROME" ]; then
 fi
 export PLAYWRIGHT_CHROME=${PLAYWRIGHT_CHROME:-}
 export LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-/tmp/chlibs/usr/lib/x86_64-linux-gnu}
+# Chrome di VM tanpa /etc/fonts butuh fonts.conf dari scripts/siapkan-vm.sh.
+if [ -z "$FONTCONFIG_FILE" ] && [ -f /tmp/fonts.conf ]; then export FONTCONFIG_FILE=/tmp/fonts.conf; fi
 if [ ! -x "$L/.bin/ffmpeg" ] || [ ! -x "$L/.bin/ffprobe" ]; then
   echo "X  lemo/.bin/ffmpeg atau ffprobe belum ada. Jalankan dulu: sh scripts/siapkan-vm.sh" >&2
   exit 1

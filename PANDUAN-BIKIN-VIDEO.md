@@ -19,11 +19,12 @@ sh scripts/siapkan-vm.sh
 
 Skrip ini memasang: paket root (Remotion), Chrome headless, paket Lemo (`playwright-core`, `three`), numpy, ffmpeg (`imageio-ffmpeg`), pustaka Chrome (`libnspr4`, `libnss3`), lalu membuat `lemo/.bin/ffmpeg` dan `lemo/.bin/ffprobe`. Aman dijalankan ulang; yang sudah ada dilewati.
 
-Di akhir skrip ada tiga baris `export ...`. Jalankan di terminal sesi itu juga (tidak wajib untuk `build.sh`, tapi berguna untuk perintah lain):
+Di akhir skrip ada beberapa baris `export ...`. Jalankan di terminal sesi itu juga (tidak wajib untuk `build.sh`, karena `build.sh` mencari Chrome, `LD_LIBRARY_PATH`, dan `FONTCONFIG_FILE` sendiri; berguna untuk perintah lain):
 
 ```sh
 export PLAYWRIGHT_CHROME="<path chrome-headless-shell dari output>"
 export LD_LIBRARY_PATH="/tmp/chlibs/usr/lib/x86_64-linux-gnu"
+export FONTCONFIG_FILE="/tmp/fonts.conf"   # hanya kalau tanda tangan skrip mencetaknya
 export PATH="$PWD/lemo/.bin:$PATH"
 ```
 
@@ -147,6 +148,7 @@ Aturan unggah:
 | Gejala | Perbaikan |
 |---|---|
 | Chrome gagal start / pustaka tidak ketemu | Jalankan ulang `sh scripts/siapkan-vm.sh`; pastikan `LD_LIBRARY_PATH=/tmp/chlibs/usr/lib/x86_64-linux-gnu` |
+| Chrome mati dengan pesan `SkFontMgr_FontConfigInterface ... Not implemented` | Sistem tidak punya `/etc/fonts`. Skrip `siapkan-vm.sh` versi baru membuat `/tmp/fonts.conf`; jalankan ulang lalu `export FONTCONFIG_FILE=/tmp/fonts.conf` |
 | `lemo/.bin/ffmpeg` tidak ada | `sh scripts/siapkan-vm.sh` |
 | `voiceover ... lebih panjang dari DUR` | Perpanjang `DUR` di `timeline.mjs` |
 | Onggah ditolak 401 | Pastikan Secret `KUNCI_LAB` berisi kunci yang benar dan sama dengan situs |

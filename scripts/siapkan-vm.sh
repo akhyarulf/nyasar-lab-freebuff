@@ -67,6 +67,29 @@ else
 fi
 export LD_LIBRARY_PATH="$CHLIBS/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
+# Chrome headless butuh fontconfig. VM kosong kadang tidak punya /etc/fonts,
+# jadi buat konfigurasi kecil dari font film di repo.
+EKSPOR_FONT=""
+if [ ! -f /etc/fonts/fonts.conf ]; then
+  mkdir -p /tmp/fontdir /tmp/fontcache
+  for f in "$R"/films/*/fonts/*.ttf; do
+    [ -f "$f" ] && cp -n "$f" /tmp/fontdir/ 2>/dev/null || true
+  done
+  {
+    echo '<?xml version="1.0"?>'
+    echo '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">'
+    echo '<fontconfig>'
+    [ -d /usr/share/fonts ] && echo '  <dir>/usr/share/fonts</dir>'
+    echo '  <dir>/tmp/fontdir</dir>'
+    echo '  <cachedir>/tmp/fontcache</cachedir>'
+    echo '</fontconfig>'
+  } > /tmp/fonts.conf
+  EKSPOR_FONT='export FONTCONFIG_FILE="/tmp/fonts.conf"'
+  echo "   /etc/fonts tidak ada, fonts.conf dibuat di /tmp/fonts.conf"
+else
+  echo "   /etc/fonts ada, pakai bawaan sistem"
+fi
+
 echo "== 7/8 sambungkan ffmpeg/ffprobe ke lemo/.bin"
 mkdir -p "$L/.bin"
 ln -sf "$FF" "$L/.bin/ffmpeg"
@@ -89,7 +112,8 @@ cat <<EOF
 
 Siap. Untuk sesi terminal ini, jalankan dulu:
   export PLAYWRIGHT_CHROME="$CH"
-  export LD_LIBRARY_PATH="$CHLIBS/usr/lib/x86_64-linux-gnu"
-  export PATH="$L/.bin:\$PATH"
+export LD_LIBRARY_PATH="$CHLIBS/usr/lib/x86_64-linux-gnu"
+${EKSPOR_FONT:+$EKSPOR_FONT
+}export PATH="$L/.bin:\$PATH"
 File build.sh film sudah mencari Chrome dan ffmpeg sendiri, jadi cukup lemo/.bin yang dibuat skrip ini.
 EOF
