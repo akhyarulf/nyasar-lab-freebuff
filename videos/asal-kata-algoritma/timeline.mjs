@@ -6,15 +6,15 @@ export const BPM = 80;
 export const BEAT = 60 / BPM; // 0.75 dtk
 export const LEAD = 0.55;      // VO dimulai setelah lead ini
 
-// waktu bersama (detik film)
+// waktu bersama (detik film). vo* = awal potongan VO; sisanya waktu gambar dan foley.
 export const T = {
   vo1: 0.55, vo2: 3.28, vo3: 6.57, vo4: 12.48, vo5: 18.85, vo6: 24.48, vo7: 27.45,
   vo8: 30.06, vo9: 33.82, vo10: 36.57,
-  title: 0.12, sebelum: 3.38, baghdad: 6.68, khwarizmi: 7.72,
-  baitul: 12.62, rumah: 15.02, india: 18.90, nol: 22.05,
+  title: 0.35, sebelum: 3.42, baghdad: 6.65, khwarizmi: 8.30,
+  baitul: 12.65, rumah: 15.05, buku: 15.85, india: 19.00, nol: 22.55,
   wipe0: 24.62, wipe1: 25.42,
-  algoritmi: 25.60, algorisme: 30.42, algoritma: 36.00, garis: 38.55,
-  logo: 46.55,
+  latin: 25.55, algoritmi: 27.55, algorisme: 30.55, algoritma: 34.10,
+  garis: 38.60, centang: 37.65, wall: 46.25, logo: 46.55,
 };
 
 // subtitle: menutup ucapan; t0..t1 = lama tayang, s0..s1 = ucapan VO
@@ -84,31 +84,30 @@ N(46.7, "harp", 74, 1.8, 0.5); N(46.75, "box", 86, 1.2, 0.38);
 N(48.0, "harp", 62, 1.0, 0.35); N(48.05, "harp", 69, 1.0, 0.32);
 export const SCORE = S.sort((a, b) => a.t - b.t);
 
-// foley: kapur menulis (letter), ketukan aksen (tick), kain menghapus (wet), klik logo
+// foley: kapur menulis (letter), ketukan aksen (tick), kain menghapus (wet), garis bawah (slide), klik logo
 const E = [];
 const ev = (t, type, p = {}) => E.push({ t: +t.toFixed(3), type, ...p });
 ev(T.title, "letter", { dur: 1.5, gain: 0.34 });
-ev(1.95, "tick", { gain: 0.35 });
-ev(T.sebelum, "letter", { dur: 1.8, gain: 0.32 });
-ev(5.15, "tick", { gain: 0.3 });
-ev(T.baghdad, "letter", { dur: 0.9, gain: 0.32 });
-ev(T.khwarizmi, "letter", { dur: 2.2, gain: 0.36 });
-ev(9.95, "tick", { gain: 0.35 });
-ev(T.baitul, "letter", { dur: 2.0, gain: 0.32 });
-ev(T.rumah, "letter", { dur: 1.0, gain: 0.28 });
-ev(T.india, "letter", { dur: 1.5, gain: 0.32 });
-ev(T.nol, "letter", { dur: 0.9, gain: 0.38 });
-ev(23.05, "tick", { gain: 0.4 });
+ev(T.sebelum, "letter", { dur: 1.3, gain: 0.32 });
+ev(T.baghdad, "letter", { dur: 0.8, gain: 0.32 });
+ev(T.khwarizmi, "letter", { dur: 2.1, gain: 0.36 });
+ev(10.95, "tick", { gain: 0.35 });
+ev(T.baitul, "letter", { dur: 1.5, gain: 0.32 });
+ev(T.rumah, "letter", { dur: 0.8, gain: 0.28 });
+ev(T.buku, "letter", { dur: 1.5, gain: 0.28 });
+ev(T.india, "letter", { dur: 1.4, gain: 0.32 });
+ev(T.nol, "letter", { dur: 0.9, gain: 0.36 });
+ev(23.45, "tick", { gain: 0.4 });
 ev(T.wipe0, "wet", { dur: 0.8, gain: 0.34 });
-ev(T.algoritmi, "letter", { dur: 2.0, gain: 0.36 });
-ev(27.65, "tick", { gain: 0.38 });
-ev(T.algorisme, "letter", { dur: 2.0, gain: 0.34 });
-ev(32.45, "tick", { gain: 0.32 });
-ev(T.algoritma, "letter", { dur: 2.6, gain: 0.36 });
+ev(T.latin, "letter", { dur: 0.9, gain: 0.3 });
+ev(T.algoritmi, "letter", { dur: 1.9, gain: 0.36 });
+ev(29.2, "tick", { gain: 0.38 });
+ev(T.algorisme, "letter", { dur: 1.7, gain: 0.34 });
+ev(T.algoritma, "letter", { dur: 2.1, gain: 0.36 });
+ev(T.centang, "tick", { gain: 0.36 });
 ev(T.garis, "slide", { dur: 0.5, gain: 0.26 });
-ev(39.1, "tick", { gain: 0.42 });
+ev(39.35, "tick", { gain: 0.42 });
 ev(T.logo, "click", { gain: 0.34 });
-ev(47.4, "tick", { gain: 0.24 });
 export const EVENTS = E.sort((a, b) => a.t - b.t);
 
 export const AMB = [{ t0: 0.0, t1: DUR, type: "room", gain: 0.35 }];

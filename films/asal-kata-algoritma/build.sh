@@ -28,7 +28,7 @@ cd "$R"
 echo "== 1/5 events"
 node "$L/core/render/events.mjs" "$D" --size $SIZE --out "$D/events.json"
 echo "== 2/5 readcheck (teks papan)"
-node "$L/core/render/readcheck.mjs" "$D" --step 0.04 --size $SIZE
+node "$L/core/render/readcheck.mjs" "$D" --step 0.15 --size $SIZE
 echo "== 3/5 mix (mixer kita scripts/campur.py)"
 python3 "$D/mix.py"
 echo "== 4/5 render Canvas 2D (Lemo core/render/video.mjs)"

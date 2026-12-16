@@ -6,22 +6,31 @@
   Dokumen dan gaya berlisensi **CC BY-NC 4.0**.
 - Mesin **core/** (`lib.js`, `render/video.mjs`, `render/still.mjs`, `render/events.mjs`, `render/readcheck.mjs`,
   `render/mux.sh`, `audio/*`) dan berkas mesin kapur (`js/chalk.js`, `js/hand.js`, `js/stage.js`, `js/r2d.js`,
-  `js/props.js`, `js/hz.js`) berasal dari repo yang sama, kode berlisensi **MIT**.
+  `js/props.js`, `js/hz.js`, `js/post.js`) berasal dari repo yang sama, kode berlisensi **MIT**.
 - Lisensi lengkap ada di `lemo/LICENSE`.
 
 ## Perubahan dari Lemo
 - Format vertikal 1080×1920 (bawaan demo lanskap 1920×1080).
-- Papan dipakai sebagai satu kolom vertikal; panel geser dan papan belakang tidak dipakai.
+- Halaman film (`main.js`) mengikuti alur demo Chalkboard: papan, dinding, bingkai, dan baki dibakar sekali dari
+  `stage.js`; tulisan memakai `hand.js`/`chalk.js` dengan font EMS; sapuan kain basah yang mengering di pembuka;
+  satu kali hapus kain (write–wipe–rewrite); kamera eases antarbidikan; butir kapur di ujung tulisan (`drawFront`);
+  grain slate soft-light; cahaya jendela; pass WebGL `post.js` (blur gerak kamera, vignette, grade, dither);
+  lalu bidikan lebar dinding kelas di penutup.
+- Papan 6400×1700 dipotong menjadi satu kolom tegak; panel geser dan papan belakang tidak dipakai.
 - Semua tulisan papan memakai huruf Latin bahasa Indonesia (SVG font EMS), bukan goresan karakter Tionghoa.
-- Satu kali hapus kain (write–wipe–rewrite) untuk babak perubahan nama.
-- Naskah, voice over manual (ElevenLabs), jeda VO yang dipadatkan, skor, foley, waktu, teks, tata letak, dan
-  halaman film (`index.html`, `main.js`, `timeline.mjs`) adalah milik Nyasar Lab.
+- Huruf kapur: putih untuk struktur, oranye untuk komponen yang dilacak (`Algor-` pada semua bentuk kata),
+  kuning pucat untuk catatan tangan anak ("dari nama orang?").
+- Logo lama Nyasar Lab dipasang sebagai papan nama di dinding bawah papan (terlihat saat kamera mundur).
+- Subtitle memakai font B612 pada piring gelap di atas area aman bawah.
+- Naskah, voice over manual (ElevenLabs), jeda VO yang dipadatkan, skor, foley, waktu, teks, tata letak,
+  dan `timeline.mjs` adalah milik Nyasar Lab.
 - Suara dicampur dengan mixer kita `scripts/campur.py` (bukan `audio.py` demo), lalu dinormalkan oleh
   `lemo/core/render/mux.sh` (Lemo) ke −14 LUFS dengan grain.
 
 ## Font (SIL Open Font License 1.1, di `fonts/`)
 - EMS Delight, EMS Casual Hand — Sheldon B. Michaels / Windell H. Oskay (svg-fonts)
-- Architects Daughter — Kimberly Geswein
+- B612 — Airbus / Intactile DESIGN
+- Architects Daughter — Kimberly Geswein (tidak dipakai lagi, sisa versi lama)
 
 ## Aset
 - `assets/logo.png` — logo lama Nyasar Lab.
