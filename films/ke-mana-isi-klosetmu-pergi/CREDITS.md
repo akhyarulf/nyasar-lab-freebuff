@@ -10,7 +10,7 @@
 
 ## Perubahan dari Lemo
 - Halaman film ini (`index.html`, `main.js`) menggambar ulang film Blueprint kita yang semula dibuat di
-  Remotion/React (`videos/uji-blueprint-kloset/Video.tsx`) menjadi Canvas 2D dengan kontrak halaman Lemo:
+  Remotion/React (kode lamanya sudah dihapus dari repo) menjadi Canvas 2D dengan kontrak halaman Lemo:
   `window.READY`, `window.render(t)`, `window.DUR`, `window.EV`, `window.TEXTS(t)`.
 - Naskah, voice over (ElevenLabs), skor, foley, waktu, teks, dan tata letak adalah milik Nyasar Lab
   (`timeline.mjs` di folder ini, sama dengan `videos/uji-blueprint-kloset/timeline.mjs`).

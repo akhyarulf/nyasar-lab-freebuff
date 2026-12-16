@@ -20,5 +20,5 @@
 
 ## Lain-lain
 - Logo: `nyasarlab-logo.png` milik Nyasar Lab.
-- Mesin render: Remotion + React; penggabungan akhir: ffmpeg (grain, loudnorm dua tahap −14 LUFS).
+- Mesin render: Remotion + React (kode lamanya sudah dihapus dari repo; filmnya kini dibangun ulang di `films/ke-mana-isi-klosetmu-pergi/` dengan Lemo); penggabungan akhir: ffmpeg (grain, loudnorm dua tahap −14 LUFS).
 - Rujukan isi: SNI 2398:2017 (Tabel 1) untuk jarak resapan–sumur; SSWM · UNICEF untuk interval penyedotan lumpur (lihat `FACTS.md`).

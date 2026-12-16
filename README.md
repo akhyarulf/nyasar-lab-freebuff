@@ -32,7 +32,7 @@ Semua langkah ada di `films/<slug>/build.sh`.
 
 ## Video lama
 
-Sisa Remotion dan video coba-coba sudah dihapus dari repo. Yang tersisa: film contoh `films/ke-mana-isi-klosetmu-pergi/` dan `videos/uji-blueprint-kloset/`. Semua video baru memakai Lemo penuh.
+Kode Remotion dan video coba-coba sudah dihapus dari repo. Yang tersisa: film contoh `films/ke-mana-isi-klosetmu-pergi/` dan bahan sumber `videos/uji-blueprint-kloset/` (naskah, VO, timeline; kode Remotion-nya sudah dihapus). Semua video baru memakai Lemo penuh.
 
 ## Batas
 
