@@ -120,7 +120,8 @@ Semua langkah 5–8 bisa dijalankan sekaligus dengan `sh films/<slug>/build.sh` 
 ## 10. Aturan unggah dan simpan berkas
 
 - **Video dan poster** disimpan di GitHub Releases repo ini (satu rilis per video, tag `video/<nama-dasar>`). Batas per berkas di bawah 2 GiB; ukuran video tidak perlu dikecilkan demi kuota.
-- **Katalog dan situs** tetap di Freebuff (`nyasar-lab-video-pt0bm7.freebuff.site`, berkas `situs/`). Entri katalog menyimpan tautan video (`sumber`) dan poster dari Releases; entri lama boleh tetap memakai berkas R2.
+- **Katalog dan situs** tetap di Freebuff (`nyasar-lab-video-pt0bm7.freebuff.site`, berkas `situs/`). Entri katalog menyimpan tautan video (`sumber`) dan poster dari Releases.
+- **Pemutaran film di iPhone**: GitHub Releases mengirim berkas sebagai `application/octet-stream`, jadi Safari iPhone menolaknya. Situs memutar tautan Releases lewat rute `/putar?u=...` di worker; worker mengambil ulang berkas lalu mengirimnya sebagai `video/mp4` dengan dukungan Range. Jangan menautkan video Releases langsung ke elemen `<video>`.
 - **Kunci**: `KUNCI_LAB` (katalog situs; skrip membacanya dari Secret, cadangannya `kunci-lab.txt`) dan `GH_TOKEN` (GitHub Releases dan push; pakai `sh scripts/dorong.sh`) hanya di Secrets Freebuff. Tidak pernah di chat, dokumen, atau commit.
 - **Nama**: `<nama-dasar>` huruf kecil, angka, tanda hubung. Judul dan slug tidak boleh sama dengan entri lain; skrip menolak duplikat.
 - **Jangan** menimpa, mengganti, atau menghapus entri lain saat unggah. Hapus entri hanya lewat halaman kelola oleh pemilik.

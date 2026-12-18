@@ -99,13 +99,24 @@ function urlBerkas(asal, key) {
 // Video dan poster boleh disimpan di R2 (key) atau berupa tautan luar (sumber, poster).
 const alamatLuar = (s) => /^https?:\/\//i.test(String(s || ""));
 
+// GitHub Releases mengirim berkas sebagai application/octet-stream + attachment,
+// sehingga Safari iPhone menolak memutarnya. Tautan rilis lab ini diputar lewat
+// /putar: worker mengambil ulang lalu mengirim dengan tipe video/mp4 dan Range.
+const AWALAN_RILIS = "https://github.com/akhyarulf/nyasar-lab-freebuff/releases/download/";
+
+function lewatPutar(asal, url) {
+  return String(url).startsWith(AWALAN_RILIS)
+    ? new URL(`/putar?u=${encodeURIComponent(url)}`, asal).toString()
+    : url;
+}
+
 function tautanVideo(asal, b) {
-  return b.sumber ? b.sumber : urlBerkas(asal, b.key);
+  return b.sumber ? lewatPutar(asal, b.sumber) : urlBerkas(asal, b.key);
 }
 
 function tautanPoster(asal, b) {
   if (!b.poster) return null;
-  return alamatLuar(b.poster) ? b.poster : urlBerkas(asal, b.poster);
+  return alamatLuar(b.poster) ? lewatPutar(asal, b.poster) : urlBerkas(asal, b.poster);
 }
 
 /* ------------------------------------------------------------------ caption */
@@ -212,7 +223,8 @@ async function simpanButir(request, env, url) {
     return json({error: "Tautan poster harus diawali http:// atau https://."}, 400);
   }
 
-  const key = isi.key || lama?.key || null;
+  // key boleh dikosongkan (isi.key = "") kalau video sudah pindah ke tautan sumber.
+  const key = isi.key !== undefined ? String(isi.key || "").trim() || null : lama?.key || null;
   if (!key && !sumber) return json({error: "Berkas video belum dipilih."}, 400);
 
   const info = key ? await env.FILES.head(key) : null;
@@ -399,6 +411,51 @@ async function statistik(request, env, url) {
   return json({jumlah: katalog.butir.length, ukuran});
 }
 
+/* ------------------------------------------------------------------ putar (GitHub Releases) */
+function jenisDariNama(nama) {
+  const ext = String(nama || "").toLowerCase().split(".").pop();
+  return JENIS[ext] || "application/octet-stream";
+}
+
+async function putarRelay(request, env, url) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Gunakan GET.", {status: 405, headers: {"content-type": "text/plain; charset=utf-8"}});
+  }
+
+  const target = url.searchParams.get("u") || "";
+  if (!target.startsWith(AWALAN_RILIS)) {
+    return new Response("Hanya berkas GitHub Releases lab ini yang bisa diputar lewat sini.", {
+      status: 403,
+      headers: {"content-type": "text/plain; charset=utf-8"},
+    });
+  }
+
+  const kepala = {"user-agent": "nyasar-lab-relay"};
+  const rentang = request.headers.get("range");
+  if (rentang) kepala.range = rentang;
+
+  const hulu = await fetch(target, {method: request.method, headers: kepala, redirect: "follow"});
+  if (!hulu.ok) {
+    return new Response("Berkas di GitHub tidak bisa diambil.", {
+      status: hulu.status === 404 ? 404 : 502,
+      headers: {"content-type": "text/plain; charset=utf-8"},
+    });
+  }
+
+  const jawab = {
+    "content-type": jenisDariNama(new URL(target).pathname),
+    "accept-ranges": "bytes",
+    "cache-control": "public, max-age=604800",
+  };
+  for (const h of ["content-length", "content-range", "etag", "last-modified"]) {
+    const nilai = hulu.headers.get(h);
+    if (nilai) jawab[h] = nilai;
+  }
+
+  if (request.method === "HEAD") return new Response(null, {status: hulu.status, headers: jawab});
+  return new Response(hulu.body, {status: hulu.status, headers: jawab});
+}
+
 /* ------------------------------------------------------------------ router */
 export default {
   async fetch(request, env) {
@@ -413,6 +470,7 @@ export default {
       if (jalur === "/api/hapus") return await hapusButir(request, env, url);
       if (jalur === "/api/stat") return await statistik(request, env, url);
       if (jalur === "/api/berkas") return await daftarBerkas(request, env, url);
+      if (jalur === "/putar") return await putarRelay(request, env, url);
       if (jalur.startsWith("/berkas/")) return await berkas(request, env, url);
       if (jalur.startsWith("/v/")) {
         const slug = decodeURIComponent(jalur.slice(3)).replace(/\/+$/, "");

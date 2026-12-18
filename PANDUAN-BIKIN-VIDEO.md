@@ -134,7 +134,7 @@ Yang dilakukan skrip:
 4. Mendaftarkan entri baru di katalog situs dengan tautan video dan poster dari Releases.
 5. Memastikan entri masuk dan jumlah katalog bertambah satu.
 
-Situs (`nyasar-lab-video-pt0bm7.freebuff.site`) memutar video dari tautan GitHub Releases. Katalog tetap di situs Freebuff. Setelah push perubahan situs (`situs/`), situs perlu di-deploy ulang (Publish/Deploy) dari panel Freebuff.
+Situs (`nyasar-lab-video-pt0bm7.freebuff.site`) memutar video dari tautan GitHub Releases lewat rute `/putar?u=...` di worker (supaya iPhone bisa memutar; GitHub mengirim video sebagai `application/octet-stream`). Katalog tetap di situs Freebuff. Setelah push perubahan situs (`situs/`), situs perlu di-deploy ulang (Publish/Deploy) dari panel Freebuff.
 
 Aturan unggah:
 
