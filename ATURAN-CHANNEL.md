@@ -14,7 +14,7 @@ Tiga pengenal yang harus ada di tiap video:
 
 1. **Logo lama** Nyasar Lab (`nyasarlab-logo.png`) di penutup.
 2. **Naskah bahasa Indonesia ngobrol**, dibuka dengan pertanyaan.
-3. **Kredit Lemo-Opuscar** di caption dan di `CREDITS.md` film.
+3. **Kredit Lemo-Opuscar** di `CREDITS.md` film. Sudah disebut di deskripsi akun, jadi tidak perlu ditulis di video atau di caption.
 
 ---
 
@@ -47,7 +47,7 @@ Tiga pengenal yang harus ada di tiap video:
 - Baca `STYLE.md` gaya itu **sebelum** menulis treatment.
 - Tulis treatment dulu: tiga calon struktur, pilih satu, logline, shot list, beat sheet, desain bunyi, subtitle. Baru buka `DEMO.md` untuk belajar teknik, bukan untuk meniru isi demo.
 - Catat semua adaptasi gaya di `CREDITS.md` film.
-- Wajib kredit: dokumen dan gaya Lemo-Opuscar berlisensi **CC BY-NC 4.0**; kode **MIT**. Sebut Lemo-Opuscar dan perubahan yang dilakukan.
+- Kredit: dokumen dan gaya Lemo-Opuscar berlisensi **CC BY-NC 4.0**; kode **MIT**. Kredit sudah ada di deskripsi akun; catat Lemo-Opuscar dan perubahan yang dilakukan di `CREDITS.md`. Tidak perlu baris kredit di layar maupun di caption.
 - Gaya yang tersedia: 99 gaya di `lemo/styles/` (pustaka Lemo-Opuscar lengkap), lihat `GAYA-RUJUKAN.md`. Belum ada gaya yang dikunci; boleh eksplor.
 
 ---
@@ -93,7 +93,7 @@ Semua langkah 5–8 bisa dijalankan sekaligus dengan `sh films/<slug>/build.sh` 
 - Kalimat pertama pertanyaan. Bahasa ngobrol: "kamu", "nih", "ternyata". Tanpa "lho".
 - Angka dan satuan ditulis dengan huruf di naskah dan subtitle.
 - Subtitle mengikuti ucapan VO; teks pada gambar mengikuti kaidah gaya (angka notasi gambar boleh dipakai di lembar/gambar, tidak dibacakan).
-- Caption unggahan: judul, ringkasan satu sampai dua kalimat, tiga sampai enam tag, tanpa tautan. Sebut gaya dan kredit Lemo-Opuscar.
+- Caption unggahan: judul, ringkasan satu sampai dua kalimat, tiga sampai enam tag, tanpa tautan. Tidak perlu kredit Lemo-Opuscar (sudah di deskripsi akun).
 
 ---
 
@@ -138,5 +138,5 @@ Semua langkah 5–8 bisa dijalankan sekaligus dengan `sh films/<slug>/build.sh` 
 2. Loudness dan puncak sesuai target.
 3. Teks lolos `readcheck`; subtitle tidak menabrak unsur penting.
 4. Still di awal, tengah, akhir sudah dilihat.
-5. Kredit Lemo-Opuscar dan lisensi semua aset tercatat di `CREDITS.md` dan caption.
+5. Kredit Lemo-Opuscar ada di deskripsi akun, perubahan gaya dan lisensi semua aset tercatat di `CREDITS.md`.
 6. Jumlah entri katalog bertambah satu setelah unggah, dan video lama tetap ada.

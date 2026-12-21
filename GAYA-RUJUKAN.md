@@ -21,7 +21,7 @@ Aturan pakai:
 
 - Tulis treatment dulu, baru buka `DEMO.md` dan kode demo. Jangan menyalin isi demo.
 - Catat semua adaptasi gaya di `CREDITS.md` film.
-- Kredit wajib: **Lemo-Opuscar** — dokumen dan gaya berlisensi **CC BY-NC 4.0**; kode **MIT**. Contoh kalimat: "Gaya Blueprint dari pustaka Lemo-Opuscar (CC BY-NC 4.0); diubah: potret vertikal, topik tangki septik, VO bahasa Indonesia, skor dan foley sendiri."
+- Kredit wajib: **Lemo-Opuscar** — dokumen dan gaya berlisensi **CC BY-NC 4.0**; kode **MIT**. Kredit sudah ada di deskripsi akun, jadi tidak ditulis di layar atau caption; catat gaya, Lemo-Opuscar, dan perubahan di `CREDITS.md` film.
 
 ---
 

@@ -582,8 +582,6 @@ function drawP8(ctx, t) {
   text(ctx, 'Jawa Padat?', 500, 660, { font: '144px Slab', fill: COL.ink, plate: COL.mustard, off: [7, 6], align: 'center', maxW: 900 });
   reg_('t8', 'Kenapa Jawa Padat?', 60, 350, 940, 680);
   ink(ctx, [[230, 720], [770, 720]], 4, { seed: 851, breaks: 0.2 });
-  tx(ctx, 'c8', 'Gaya Mid-century Cartoon dari Lemo-Opuscar (CC BY-NC 4.0).', 470, 770, { font: '400 25px Jost', fill: COL.inkSoft, maxW: 860, pass: true });
-  tx(ctx, 'c8b', 'Diubah: naskah, peta, tokoh Danu, VO, skor.', 470, 806, { font: '400 25px Jost', fill: COL.inkSoft, maxW: 860, pass: true });
   sparkle(ctx, 110, 640, 22, { fill: COL.coral }); sparkle(ctx, 930, 560, 16, { fill: COL.turq }); sparkle(ctx, 150, 880, 14, { fill: COL.turq });
   const lg = globalThis.LOGO;
   if (lg && lg.complete && lg.naturalWidth) { const sw = 140, sh = sw * lg.naturalHeight / lg.naturalWidth; ctx.drawImage(lg, 1030 - sw, 70, sw, sh); }

@@ -13,7 +13,7 @@
 - Bukan kartu panduan produk: film ini penjelasan fakta dan sejarah. Semua gambar dibuat sendiri dengan mesin gaya: peta Indonesia potongan kertas (Jawa coral menyala), panampang gunung api berasap dan berlava, sawah berjajar, kartu tahun 1830, ikon kopi–tebu–nila, kapal, papan nama empat kota, gedung pabrik/kampus/kantor, warga kecil berjalan, grafik batang kepadatan, tiga medali penutup.
 - Warna: kertas krem `#f3ead8`, tinta `#2a2420`, laut biru bubuk `#dfe6e4`, daratan mustard `#d9a441`, Jawa coral `#d9573f`, sawah turquoise `#3e9c98`; latar halaman berganti: krem, biru bubuk, hijau zaitun, plum, biru tua, krem, plum muda, krem.
 - Teks layar bahasa Indonesia: Oleo Script Bold (kicker), Alfa Slab One (judul, kartu babak, angka), Jost 500/600 (label, subtitle). Subtitle di bawah tengah dalam kartu kertas krem bergaris tinta dengan bintang kecil berputar di ujung, Jost 500 40 px, maksimal dua baris.
-- Logo lama Nyasar Lab (`assets/logo.png`) tampil di kanan atas kartu penutup; baris kredit kecil di bawah judul; kartu penutup diam ≥ 4 detik.
+- Logo lama Nyasar Lab (`assets/logo.png`) tampil di kanan atas kartu penutup; kartu penutup diam ≥ 4 detik. Tidak ada baris kredit di layar; kredit Lemo-Opuscar ada di deskripsi akun dan berkas ini.
 - Suara: VO manual ElevenLabs (satu bacaan penuh, digeser 0,40 dtk di `vo.py`), skor combo cool-jazz dan foley disintesis sendiri lewat `scripts/campur.py` (instrumen box, harp, spic, bsn; foley slide, stamp, drop, tick, click, letter, flow, rattle; ambience room), lalu mux `lemo/core/render/mux.sh` ke −14 LUFS dengan grain 4. Ada dua hening musik: sebelum kartu tahun 1830 dan sebelum batang grafik mencapai puncak.
 - Naskah, fakta, waktu, teks, tata letak, skor, dan `timeline.mjs` milik Nyasar Lab.
 
