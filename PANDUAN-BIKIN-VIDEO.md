@@ -75,6 +75,7 @@ Jebakan:
 
 - `timeline.mjs` ada di dua tempat dan isinya harus sama. Setelah mengubah, salin ulang: `cp videos/<slug>/timeline.mjs films/<slug>/timeline.mjs`.
 - `scripts/campur.py` membaca `videos/<slug>/voiceover.mp3`; kalau tidak ada, ia memakai satu-satunya `.mp3` di folder itu, jadi nama unduhan ElevenLabs tidak perlu diganti. `mix.py` di film harus memakai slug yang sama.
+- **Dorong ke GitHub tiap video**: begitu `videos/<slug>/` (`naskah.txt`, `FACTS.md`, `TREATMENT.md`) dan `films/<slug>/assets/catatan-vo.txt` jadi, langsung `git add` berkas itu, commit, lalu `sh scripts/dorong.sh`. Jangan tunggu VO atau render. Dorong lagi setelah film dan render selesai. Tiap video baru wajib ada di GitHub.
 - Format nama berkas di situs: `<nama-dasar>.mp4` dan poster `.png`.
 
 ### Mengirim VO dari HP ke akun Freebuff lain

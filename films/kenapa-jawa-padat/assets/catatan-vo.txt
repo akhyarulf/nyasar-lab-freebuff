@@ -1,0 +1,3 @@
+Simpan hasil rekaman suara di folder ini.
+Nama berkas: vo-mentah.mp3
+Satu bacaan penuh, tanpa jeda lama. Target selesai sebelum 84 detik.

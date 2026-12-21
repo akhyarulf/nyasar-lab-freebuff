@@ -8,7 +8,7 @@ Mesin gambar, render, dan mux memakai pustaka **Lemo-Opuscar** di folder `lemo/`
 
 ## 1. Identitas channel
 
-Nyasar Lab membuat video penjelasan sains pendek: satu pertanyaan, satu gaya gambar dari pustaka Lemo-Opuscar, satu jawaban yang terlihat.
+Nyasar Lab membuat video penjelasan pendek: sains, sejarah, atau fakta lain. Satu pertanyaan, satu gaya gambar dari pustaka Lemo-Opuscar, satu jawaban yang terlihat.
 
 Tiga pengenal yang harus ada di tiap video:
 
@@ -34,7 +34,7 @@ Tiga pengenal yang harus ada di tiap video:
 ## 3. Format teknis
 
 - Vertikal **1080×1920**, **30 fps**.
-- Durasi **30–50 detik** (target sekitar 45 detik; boleh ada ekor hening setelah VO selesai).
+- Durasi **60–120 detik** (target sekitar 90 detik; boleh ada ekor hening setelah VO selesai).
 - Video H.264, 30 fps tetap (format piksel mengikuti keluaran Lemo, bawaan `yuvj420p`).
 - Audio AAC 48 kHz; target **−14 LUFS**, LRA ≤ 11, true peak ≤ −1 dBTP (diatur oleh `lemo/core/render/mux.sh`).
 - Font dan gambar yang dipakai ada di folder film, bukan tautan internet saat render.
@@ -57,6 +57,7 @@ Tiga pengenal yang harus ada di tiap video:
 1. **Topik dan naskah** — tulis `naskah.txt`, cek klaim, catat sumber di `FACTS.md`.
 2. **VO** — buat manual di ElevenLabs, simpan ke `films/<slug>/assets/voiceover.mp3`.
 3. **Treatment** — tulis di `TREATMENT.md`: struktur, logline, benchmark, shot list, beat sheet, bunyi, judul dan subtitle.
+   - **Dorong ke GitHub segera**: begitu folder `videos/<slug>/` (`naskah.txt`, `FACTS.md`, `TREATMENT.md`) dan `films/<slug>/assets/catatan-vo.txt` jadi, commit lalu push dengan `sh scripts/dorong.sh` — jangan tunggu VO atau render. Tiap video baru harus langsung ada di GitHub. Dorong lagi setelah film dan render selesai.
 4. **Film** — folder `films/<slug>/` berisi:
    - `index.html` dan `main.js` — halaman gambar Canvas 2D dengan kontrak halaman Lemo.
    - `timeline.mjs` — satu sumber semua waktu, kamera, cue, teks, label, skor, event, ambience.
@@ -88,7 +89,7 @@ Semua langkah 5–8 bisa dijalankan sekaligus dengan `sh films/<slug>/build.sh` 
 
 ## 7. Naskah dan subtitle
 
-- Panjang **30–50 detik**, sekitar **66–110 kata**.
+- Panjang **60–120 detik**, sekitar **150–280 kata**.
 - Kalimat pertama pertanyaan. Bahasa ngobrol: "kamu", "nih", "ternyata". Tanpa "lho".
 - Angka dan satuan ditulis dengan huruf di naskah dan subtitle.
 - Subtitle mengikuti ucapan VO; teks pada gambar mengikuti kaidah gaya (angka notasi gambar boleh dipakai di lembar/gambar, tidak dibacakan).
@@ -122,6 +123,7 @@ Semua langkah 5–8 bisa dijalankan sekaligus dengan `sh films/<slug>/build.sh` 
 - **Video dan poster** disimpan di GitHub Releases repo ini (satu rilis per video, tag `video/<nama-dasar>`). Batas per berkas di bawah 2 GiB; ukuran video tidak perlu dikecilkan demi kuota.
 - **Katalog dan situs** tetap di Freebuff (`nyasar-lab-video-pt0bm7.freebuff.site`, berkas `situs/`). Entri katalog menyimpan tautan video (`sumber`) dan poster dari Releases.
 - **Pemutaran film di iPhone**: GitHub Releases mengirim berkas sebagai `application/octet-stream`, jadi Safari iPhone menolaknya. Situs memutar tautan Releases lewat rute `/putar?u=...` di worker; worker mengambil ulang berkas lalu mengirimnya sebagai `video/mp4` dengan dukungan Range. Jangan menautkan video Releases langsung ke elemen `<video>`.
+- **GitHub tiap video**: setiap video baru wajib di-commit dan di-push ke GitHub (`sh scripts/dorong.sh`) segera setelah naskah, fakta, treatment, dan catatan VO jadi, lalu sekali lagi setelah film selesai. Jangan biarkan bahan video hanya ada di VM.
 - **Kunci**: `KUNCI_LAB` (katalog situs; skrip membacanya dari Secret, cadangannya `kunci-lab.txt`) dan `GH_TOKEN` (GitHub Releases dan push; pakai `sh scripts/dorong.sh`) hanya di Secrets Freebuff. Tidak pernah di chat, dokumen, atau commit.
 - **Nama**: `<nama-dasar>` huruf kecil, angka, tanda hubung. Judul dan slug tidak boleh sama dengan entri lain; skrip menolak duplikat.
 - **Jangan** menimpa, mengganti, atau menghapus entri lain saat unggah. Hapus entri hanya lewat halaman kelola oleh pemilik.
