@@ -31,7 +31,7 @@ export const T = {
   algorisme: 30.45, arti: 32.45, algoritma: 34.10, langkah: 34.30, pulse: 34.35,
   panS7: 36.70, panS7End: 38.60,
   aplikasi: 37.05, namaA: 40.35, namaB: 40.55, bekerja: 42.60, pulse2: 43.80,
-  credit: 46.30, logo: 46.40,
+  logo: 46.40,
 };
 
 // subtitle: menutup ucapan; t0..t1 = lama tayang, s0..s1 = ucapan VO
@@ -151,7 +151,6 @@ ev(T.namaB, "click", { gain: 0.28 });
 ev(T.bekerja, "click", { gain: 0.32 });
 ev(T.pulse2, "slide", { dur: 1.8, gain: 0.26 });
 [44.1, 44.4, 44.7, 45.0, 45.3, 45.6].forEach((t) => ev(t, "tick", { gain: 0.34 }));
-ev(T.credit, "click", { gain: 0.32 });
 export const EVENTS = E.sort((a, b) => a.t - b.t);
 
 export const AMB = [{ t0: 0.0, t1: DUR, type: "room", gain: 0.35 }];

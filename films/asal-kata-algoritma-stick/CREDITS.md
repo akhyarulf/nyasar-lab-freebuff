@@ -21,7 +21,7 @@
   ke seluruh barisan di penutup.
 - Semua tulisan layar memakai bahasa Indonesia dan satu font Latin Jost (gaya demo memakai Jost + Noto Sans SC);
   subtitle satu baris bahasa Indonesia di kiri bawah dengan palang aksen, tanpa kotak.
-- Logo lama Nyasar Lab (`assets/logo.png`) tampil di kanan atas pada penutup, dan baris kredit kecil di kiri bawah.
+- Logo lama Nyasar Lab (`assets/logo.png`) tampil di kanan atas pada penutup. Baris kredit layar dihapus 22 Desember 2026; kredit cukup di `CREDITS.md` dan deskripsi akun.
 - Naskah, voice over manual (ElevenLabs, berkas lama yang sama), skor, foley, waktu, teks, tata letak, dan `timeline.mjs`
   adalah milik Nyasar Lab.
 - Suara memakai mixer kita `scripts/campur.py` dengan instrumen yang tersedia (box, harp, spic, bsn) dan foley yang ada

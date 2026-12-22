@@ -11,9 +11,9 @@
 - Bukan halaman jurnal naturalis dan bukan peta benua: satu lembar kertas catatan dapur yang halamannya berganti lewat kabut kertas naik (tanpa potongan keras). Kamera hanya mendorong pelan (3,5 %) tiap halaman; tidak ada dolly panorama.
 - Semua subjek dibuat sendiri dengan sapuan kuas: mangkuk bakso (rim, kuah, mie, bakso, daun, uap), piring sambal, mangkuk tepung tapioka, peta cat air (laut, daratan Tiongkok dan Nusantara, rute putus-putus, perahu jung), gerobak bakso, mangkuk restoran.
 - Aksen tunggal vermilion `#cf4f2c` hanya untuk cap "BAKSO" (kecil di halaman judul, besar di penutup). Warna sambal memakai terakota `#b8542f`/`#9c3e24`, bukan aksen.
-- Teks layar bahasa Indonesia: Cormorant Garamond (judul, subtitle italic), Caveat (catatan tangan dengan garis penunjuk), IBM Plex Mono (kicker dan baris kredit). Tidak memakai font CJK karena tidak ada aksara CJK di film.
+- Teks layar bahasa Indonesia: Cormorant Garamond (judul, subtitle italic), Caveat (catatan tangan dengan garis penunjuk), IBM Plex Mono (kicker). Tidak memakai font CJK karena tidak ada aksara CJK di film.
 - Subtitle di bawah tengah, serif italic 46 px, dua baris maksimal, halo warna kertas, tanpa kotak; tidak ada baris bahasa kedua.
-- Logo lama Nyasar Lab (`assets/logo.png`) tampil di kanan atas pada penutup; baris kredit kecil di bawah.
+- Logo lama Nyasar Lab (`assets/logo.png`) tampil di kanan atas pada penutup. Baris kredit layar dihapus 22 Desember 2026; kredit cukup di `CREDITS.md` dan deskripsi akun.
 - Judul kembali dan cap penutup adalah milik Nyasar Lab (bawaan demo: judul + kartu peta + tanda tangan LemoLab, tidak dipakai). Naskah, waktu, teks, tata letak, skor, foley, dan `timeline.mjs` milik Nyasar Lab.
 - Suara memakai mixer kita `scripts/campur.py` (instrumen box, harp, spic, bsn; foley slide, drop, click, tick, letter, stamp), lalu mux `lemo/core/render/mux.sh` ke −14 LUFS tanpa grain.
 

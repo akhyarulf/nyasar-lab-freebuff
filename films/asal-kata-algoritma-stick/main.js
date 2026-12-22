@@ -451,9 +451,6 @@ function drawHud(t) {
   hud('namaA', 'nama seorang ahli', M, 814, { size: 62, w: 600, col: C.sig, track: -1.5 }, T.namaA, 1e9);
   hud('namaB', 'dari Baghdad', M, 886, { size: 62, w: 600, col: C.sig, track: -1.5 }, T.namaB, 1e9);
   hud('bekerja', 'ikut bekerja di dalamnya.', M, 970, { size: 62, w: 600, col: C.ink, track: -1.5 }, T.bekerja, 1e9);
-
-  // kredit kecil di bawah kiri
-  hud('credit', 'Gaya Stick-figure Explainer, Lemo-Opuscar (CC BY-NC 4.0), diubah.', M, 1668, { size: 23, w: 500, col: C.mute, track: .4 }, T.credit, 1e9, 8, true);
 }
 
 function drawSubs(t) {

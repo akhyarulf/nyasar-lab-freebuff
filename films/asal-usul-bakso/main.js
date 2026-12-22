@@ -434,16 +434,6 @@ function drawP7(t, p) {
   serifText('p7-title-a', 'Kenapa Bakso', 540, 375, 106, t, T.endT + .15, T.endT + .65);
   serifText('p7-title-b', 'Disebut Bakso?', 540, 488, 106, t, T.endT + .50, T.endT + 1.0);
   drawSeal('p7-seal', 842, 642, 200, t, T.sealB);
-  // kredit kecil (tidak dihitung waktu baca)
-  const cf = ss(seg(t, T.credit, T.credit + .4));
-  if (cf > 0) {
-    const txt = 'GAYA WATERCOLOR BRUSH · LEMO-OPUSCAR (CC BY-NC 4.0) · DIUBAH · NYASAR LAB';
-    ctx.save(); ctx.globalAlpha = cf * .72; ctx.font = '400 15px "IBM Plex Mono"'; ctx.letterSpacing = '2px';
-    ctx.textAlign = 'center'; ctx.fillStyle = INK;
-    ctx.fillText(txt, 540, 1856);
-    const tw = ctx.measureText(txt).width; ctx.letterSpacing = '0px'; ctx.restore();
-    if (t <= TXT_END) reg('credit', txt, Math.max(0, 540 - tw / 2), 1856 - 15, Math.min(W - 1, 540 + tw / 2), 1860, true);
-  }
   // logo lama Nyasar Lab
   const la = ss(seg(t, T.logo, T.logo + .5));
   if (la > 0) { ctx.save(); ctx.globalAlpha = la; ctx.drawImage(LOGO_IMG, 850, 72 + 8 * (1 - eo(seg(t, T.logo, T.logo + .5))), 140, 140); ctx.restore(); }

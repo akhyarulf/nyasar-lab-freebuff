@@ -41,7 +41,7 @@ export const T = {
   restoranLead: 34.95, restoranLeadEnd: 35.30, restoran: 35.10, restoranEnd: 35.50,
   // halaman 7: penutup
   bowl7: 38.15, bowl7End: 39.55, steam7: 39.50, steam7End: 40.30, note: 39.60, noteEnd: 40.20,
-  sealB: 45.02, endT: 45.15, logo: 45.10, credit: 45.95,
+  sealB: 45.02, endT: 45.15, logo: 45.10,
 };
 
 // selang tayang halaman (kabut kertas menutup halaman lama lalu membuka halaman baru)
